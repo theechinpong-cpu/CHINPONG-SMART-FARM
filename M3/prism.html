@@ -1,0 +1,1063 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>3D Geometry Lab: พีระมิด & ปริซึม ม.3 — พระจอมเกล้าติวเตอร์</title>
+<style>
+  :root {
+    --bg: #090d16;
+    --bg-card: #111827;
+    --bg-elevated: #1e293b;
+    --cyan: #06b6d4;
+    --cyan-glow: rgba(6, 182, 212, 0.35);
+    --purple: #8b5cf6;
+    --purple-glow: rgba(139, 92, 246, 0.35);
+    --amber: #f59e0b;
+    --emerald: #10b981;
+    --rose: #f43f5e;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --border: rgba(148, 163, 184, 0.18);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background-color: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    overflow-x: hidden;
+  }
+
+  /* Navigation Bar */
+  nav {
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    background: rgba(9, 13, 22, 0.88);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 24px;
+  }
+  .nav-inner {
+    max-width: 1280px;
+    margin: 0 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .logo {
+    font-weight: 800;
+    font-size: 1.15rem;
+    background: linear-gradient(90deg, var(--cyan), var(--purple));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    letter-spacing: 0.5px;
+  }
+  .nav-links {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .nav-links a {
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 0.9rem;
+    font-weight: 600;
+    transition: 0.2s;
+  }
+  .nav-links a:hover { color: var(--cyan); }
+
+  /* Hero Section */
+  .hero {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 48px 24px 32px;
+    text-align: center;
+    position: relative;
+  }
+  .hero-badge {
+    display: inline-block;
+    padding: 6px 16px;
+    border-radius: 999px;
+    background: rgba(6, 182, 212, 0.12);
+    border: 1px solid var(--cyan);
+    color: var(--cyan);
+    font-size: 0.85rem;
+    font-weight: 700;
+    margin-bottom: 16px;
+  }
+  .hero h1 {
+    font-size: clamp(2rem, 4.5vw, 3.3rem);
+    font-weight: 900;
+    line-height: 1.2;
+    margin-bottom: 16px;
+    background: linear-gradient(135deg, #ffffff 20%, #38bdf8 60%, #a855f7 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .hero p {
+    max-width: 760px;
+    margin: 0 auto;
+    color: var(--muted);
+    font-size: 1.08rem;
+  }
+
+  .container {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 0 24px 60px;
+  }
+
+  /* Section Headings */
+  .sec-header {
+    margin: 48px 0 24px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .sec-num {
+    background: linear-gradient(135deg, var(--cyan), var(--purple));
+    color: #fff;
+    font-weight: 900;
+    padding: 6px 14px;
+    border-radius: 10px;
+    font-size: 1rem;
+  }
+  .sec-title {
+    font-size: 1.65rem;
+    font-weight: 800;
+    color: #fff;
+  }
+
+  /* Cards */
+  .card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 24px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.35);
+    margin-bottom: 24px;
+  }
+
+  /* Interactive 3D Lab Grid */
+  .lab-grid {
+    display: grid;
+    grid-template-columns: 1.15fr 0.85fr;
+    gap: 24px;
+    align-items: stretch;
+  }
+  @media (max-width: 960px) {
+    .lab-grid { grid-template-columns: 1fr; }
+  }
+
+  .canvas-wrapper {
+    background: radial-gradient(circle at center, #162238 0%, #090d16 100%);
+    border: 1px solid rgba(6, 182, 212, 0.3);
+    border-radius: 16px;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 430px;
+  }
+  #geoCanvas {
+    width: 100%;
+    height: 430px;
+    cursor: grab;
+    touch-action: none;
+  }
+  #geoCanvas:active { cursor: grabbing; }
+  .canvas-hint {
+    position: absolute;
+    bottom: 12px;
+    left: 16px;
+    right: 16px;
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.78rem;
+    color: var(--muted);
+    pointer-events: none;
+  }
+
+  /* Controls Panel */
+  .control-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .mode-tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .tab-btn {
+    padding: 12px;
+    border-radius: 12px;
+    border: 2px solid var(--border);
+    background: var(--bg-elevated);
+    color: var(--muted);
+    font-weight: 800;
+    font-size: 0.95rem;
+    cursor: pointer;
+    transition: 0.2s;
+  }
+  .tab-btn.active-pyramid {
+    border-color: var(--amber);
+    background: rgba(245, 158, 11, 0.16);
+    color: #fbbf24;
+    box-shadow: 0 0 18px rgba(245, 158, 11, 0.25);
+  }
+  .tab-btn.active-prism {
+    border-color: var(--cyan);
+    background: rgba(6, 182, 212, 0.16);
+    color: #38bdf8;
+    box-shadow: 0 0 18px var(--cyan-glow);
+  }
+
+  .slider-group {
+    background: var(--bg-elevated);
+    padding: 14px 16px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+  }
+  .slider-header {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.9rem;
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+  .slider-val {
+    color: var(--cyan);
+    font-family: 'Courier New', monospace;
+    font-size: 1rem;
+  }
+  input[type="range"] {
+    width: 100%;
+    accent-color: var(--cyan);
+    cursor: pointer;
+  }
+
+  .toggle-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .chip-btn {
+    flex: 1;
+    min-width: 120px;
+    padding: 9px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--bg-elevated);
+    color: var(--text);
+    font-size: 0.84rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: 0.2s;
+  }
+  .chip-btn.on {
+    background: var(--purple);
+    border-color: #c084fc;
+    color: #fff;
+  }
+
+  /* Live Metrics Readout */
+  .metrics-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+  .metric-box {
+    background: rgba(15, 23, 42, 0.9);
+    border: 1px solid var(--border);
+    padding: 12px;
+    border-radius: 12px;
+  }
+  .metric-label { font-size: 0.78rem; color: var(--muted); }
+  .metric-num {
+    font-size: 1.25rem;
+    font-weight: 800;
+    color: var(--emerald);
+    font-family: 'Courier New', monospace;
+  }
+
+  /* 3:1 Volume Ratio Simulator */
+  .ratio-stage {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    align-items: center;
+  }
+  @media (max-width: 820px) {
+    .ratio-stage { grid-template-columns: 1fr; }
+  }
+  .pour-visual {
+    background: #090d16;
+    border-radius: 14px;
+    padding: 20px;
+    border: 1px solid var(--border);
+    text-align: center;
+  }
+  .pour-btn {
+    background: linear-gradient(135deg, var(--amber), #ea580c);
+    color: #fff;
+    border: none;
+    padding: 12px 22px;
+    border-radius: 12px;
+    font-weight: 800;
+    font-size: 1rem;
+    cursor: pointer;
+    box-shadow: 0 4px 15px rgba(245, 158, 11, 0.35);
+    transition: 0.2s;
+  }
+  .pour-btn:hover { transform: translateY(-2px); }
+
+  /* History Timeline */
+  .timeline-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 18px;
+  }
+  .era-card {
+    background: var(--bg-elevated);
+    border-radius: 14px;
+    padding: 20px;
+    border-top: 4px solid var(--cyan);
+    transition: 0.25s;
+  }
+  .era-card:nth-child(2) { border-top-color: var(--purple); }
+  .era-card:nth-child(3) { border-top-color: var(--amber); }
+  .era-card:nth-child(4) { border-top-color: var(--emerald); }
+  .era-card:hover { transform: translateY(-4px); }
+  .era-year {
+    font-size: 0.8rem;
+    font-weight: 800;
+    color: var(--cyan);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+  .era-card h3 { font-size: 1.15rem; margin: 6px 0 10px; color: #fff; }
+  .era-card p { font-size: 0.92rem; color: #cbd5e1; }
+
+  /* Deep Knowledge & Formulas */
+  .compare-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+  }
+  @media (max-width: 860px) {
+    .compare-grid { grid-template-columns: 1fr; }
+  }
+  .formula-pill {
+    background: #090d16;
+    border-left: 4px solid var(--cyan);
+    padding: 12px 16px;
+    border-radius: 8px;
+    margin: 10px 0;
+    font-family: 'Courier New', monospace;
+    font-weight: 700;
+    color: #38bdf8;
+    font-size: 0.98rem;
+  }
+  .formula-pill.amber {
+    border-left-color: var(--amber);
+    color: #fbbf24;
+  }
+
+  /* Worked Example Step-by-Step */
+  .step-box {
+    background: var(--bg-elevated);
+    border-radius: 12px;
+    padding: 16px 20px;
+    margin-bottom: 12px;
+    border-left: 4px solid var(--emerald);
+  }
+  .step-tag {
+    font-weight: 800;
+    color: var(--emerald);
+    font-size: 0.88rem;
+    margin-bottom: 4px;
+  }
+
+  /* Interactive Mini Challenge */
+  .quiz-opts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 12px;
+    margin-top: 14px;
+  }
+  .q-opt {
+    padding: 12px 16px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--bg-elevated);
+    color: #fff;
+    font-weight: 700;
+    cursor: pointer;
+    text-align: left;
+    transition: 0.2s;
+  }
+  .q-opt:hover { border-color: var(--cyan); }
+  .q-opt.correct { background: rgba(16, 185, 129, 0.22); border-color: var(--emerald); color: #6ee7b7; }
+  .q-opt.wrong { background: rgba(244, 63, 94, 0.22); border-color: var(--rose); color: #fda4af; }
+
+  footer {
+    text-align: center;
+    padding: 28px;
+    border-top: 1px solid var(--border);
+    color: var(--muted);
+    font-weight: 700;
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-inner">
+    <div class="logo">⚡ 3D GEOMETRY LAB • ม.3</div>
+    <div class="nav-links">
+      <a href="#lab">ห้องทดลอง 3D</a>
+      <a href="#ratio">พิสูจน์สูตร 1/3</a>
+      <a href="#history">ประวัติศาสตร์โลก</a>
+      <a href="#theory">สรุปสูตร & จุดตาย</a>
+      <a href="#practice">โจทย์ประยุกต์ & ควิซ</a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="hero-badge">คณิตศาสตร์ ม.3 เทอม 2 • ฉบับเข้าใจทะลุปรุโปร่ง</div>
+  <h1>เจาะลึก พีระมิด & ปริซึม<br>จากอารยธรรมโบราณ สู่โลก 3D Interactive</h1>
+  <p>เลิกท่องจำสูตรแบบนกแก้วนกขุนทอง! มาหมุนดูโครงสร้าง 3 มิติ คลี่แผ่นรูปทรง ปรับขนาดเรียลไทม์ และพิสูจน์ที่มาของสูตรพื้นที่ผิวและปริมาตรแบบเห็นกับตา</p>
+</header>
+
+<div class="container">
+
+  <!-- SECTION 1: INTERACTIVE 3D SANDBOX -->
+  <div class="sec-header" id="lab">
+    <span class="sec-num">01</span>
+    <h2 class="sec-title">ห้องทดลอง 3 มิติ (Interactive 3D Geometry Sandbox)</h2>
+  </div>
+
+  <div class="card">
+    <div class="lab-grid">
+      <!-- 3D Canvas -->
+      <div class="canvas-wrapper">
+        <canvas id="geoCanvas" width="640" height="430"></canvas>
+        <div class="canvas-hint">
+          <span>🖱️ คลิกค้างแล้วลากเพื่อหมุน 360°</span>
+          <span id="shapeBadgeText">พีระมิดฐานสี่เหลี่ยมจัตุรัส</span>
+        </div>
+      </div>
+
+      <!-- Controls & Live Formulas -->
+      <div class="control-panel">
+        <div class="mode-tabs">
+          <button class="tab-btn active-pyramid" id="btnPyramid" onclick="setShape('pyramid')">🔺 พีระมิด (Pyramid)</button>
+          <button class="tab-btn" id="btnPrism" onclick="setShape('prism')">🧊 ปริซึม (Prism)</button>
+        </div>
+
+        <div class="slider-group">
+          <div class="slider-header">
+            <span>จำนวนเหลี่ยมของฐาน (n-gon)</span>
+            <span class="slider-val" id="valSides">4 เหลี่ยม</span>
+          </div>
+          <input type="range" id="sliderSides" min="3" max="8" value="4" oninput="updateParams()">
+        </div>
+
+        <div class="slider-group">
+          <div class="slider-header">
+            <span>ความยาวด้านฐาน (a)</span>
+            <span class="slider-val" id="valBase">6.0 ซม.</span>
+          </div>
+          <input type="range" id="sliderBase" min="3" max="12" step="0.5" value="6" oninput="updateParams()">
+        </div>
+
+        <div class="slider-group">
+          <div class="slider-header">
+            <span>ความสูงตรง (h)</span>
+            <span class="slider-val" id="valHeight">8.0 ซม.</span>
+          </div>
+          <input type="range" id="sliderHeight" min="3" max="14" step="0.5" value="8" oninput="updateParams()">
+        </div>
+
+        <div class="slider-group">
+          <div class="slider-header">
+            <span>คลี่รูปทรง 3D เป็นรูปคลี่ 2D (Net Unfold)</span>
+            <span class="slider-val" id="valUnfold">0%</span>
+          </div>
+          <input type="range" id="sliderUnfold" min="0" max="100" value="0" oninput="updateParams()">
+        </div>
+
+        <div class="toggle-row">
+          <button class="chip-btn on" id="btnAutoSpin" onclick="toggleSpin()">🔄 หมุนอัตโนมัติ: เปิด</button>
+          <button class="chip-btn on" id="btnXray" onclick="toggleXray()">📐 เส้นสูงตรง & สูงเอียง</button>
+        </div>
+
+        <div class="metrics-grid">
+          <div class="metric-box">
+            <div class="metric-label">พื้นที่ฐาน (Base Area)</div>
+            <div class="metric-num" id="outBaseArea">36.00 ตร.ซม.</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label" id="lblSlantOrPerim">สูงเอียง (l)</div>
+            <div class="metric-num" id="outSlantOrPerim" style="color:#fbbf24;">8.54 ซม.</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">พื้นที่ผิวทั้งหมด (Surface Area)</div>
+            <div class="metric-num" id="outSurfaceArea" style="color:#38bdf8;">138.53 ตร.ซม.</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">ปริมาตร (Volume)</div>
+            <div class="metric-num" id="outVolume" style="color:#c084fc;">96.00 ลบ.ซม.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 2: 1/3 VOLUME PROOF ANIMATION -->
+  <div class="sec-header" id="ratio">
+    <span class="sec-num">02</span>
+    <h2 class="sec-title">พิสูจน์ให้เห็นกับตา: ทำไมปริมาตรพีระมิดต้องคูณ 1/3 ?</h2>
+  </div>
+
+  <div class="card">
+    <div class="ratio-stage">
+      <div class="pour-visual">
+        <svg id="pourSvg" viewBox="0 0 460 230" width="100%" height="230">
+          <!-- Pyramid Container -->
+          <polygon points="100,45 45,185 155,185" fill="rgba(245, 158, 11, 0.15)" stroke="#f59e0b" stroke-width="3"/>
+          <polygon id="pyrLiquid" points="100,45 45,185 155,185" fill="rgba(245, 158, 11, 0.75)"/>
+          <text x="100" y="210" text-anchor="middle" fill="#fbbf24" font-size="13" font-weight="bold">พีระมิด (ฐาน a, สูง h)</text>
+
+          <!-- Arrow -->
+          <path d="M 185 115 L 255 115" stroke="#38bdf8" stroke-width="4" stroke-dasharray="6,4"/>
+          <polygon points="255,107 272,115 255,123" fill="#38bdf8"/>
+          <text x="225" y="98" text-anchor="middle" fill="#38bdf8" font-size="12" font-weight="bold">เทน้ำใส่ปริซึม</text>
+
+          <!-- Prism Container -->
+          <rect x="295" y="45" width="110" height="140" fill="rgba(6, 182, 212, 0.12)" stroke="#06b6d4" stroke-width="3"/>
+          <!-- 1/3 markers -->
+          <line x1="295" y1="138" x2="405" y2="138" stroke="#64748b" stroke-dasharray="4,4"/>
+          <line x1="295" y1="92" x2="405" y2="92" stroke="#64748b" stroke-dasharray="4,4"/>
+          <text x="415" y="142" fill="#94a3b8" font-size="11">1/3</text>
+          <text x="415" y="96" fill="#94a3b8" font-size="11">2/3</text>
+          <text x="415" y="52" fill="#10b981" font-size="11" font-weight="bold">3/3 เต็ม!</text>
+
+          <!-- Prism Liquid -->
+          <rect id="prismLiquid" x="297" y="185" width="106" height="0" fill="rgba(6, 182, 212, 0.75)"/>
+          <text x="350" y="210" text-anchor="middle" fill="#38bdf8" font-size="13" font-weight="bold">ปริซึม (ฐาน a, สูง h เท่ากัน)</text>
+        </svg>
+      </div>
+
+      <div>
+        <h3 style="font-size:1.25rem; color:#fff; margin-bottom:10px;">การทดลองตวงน้ำเปรียบเทียบ (ฐานเท่ากัน + สูงเท่ากัน)</h3>
+        <p style="color:#cbd5e1; margin-bottom:14px;">ลองจินตนาการว่าเรามีแก้วทรง <strong>พีระมิด</strong> และแก้วทรง <strong>ปริซึม</strong> ที่มีพื้นที่ฐานเท่ากันเป๊ะ และมีความสูงเท่ากันเป๊ะ เมื่อเราตักน้ำเต็มแก้วพีระมิดแล้วเทลงในปริซึม จะต้องเททั้งหมด <strong>3 ครั้งพอดี</strong> จึงจะเต็มปริซึม!</p>
+        <div class="formula-pill amber" id="pourStatusText">สถานะ: เทไปแล้ว 0 / 3 ครั้ง (ปริมาตร = 0% ของปริซึม)</div>
+        <div style="display:flex; gap:10px; margin-top:14px; flex-wrap:wrap;">
+          <button class="pour-btn" onclick="pourWater()">💧 ตักน้ำจากพีระมิดเทใส่ปริซึม (+1 ครั้ง)</button>
+          <button class="chip-btn" style="max-width:120px;" onclick="resetPour()">รีเซ็ตน้ำ</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 3: HISTORY & EVOLUTION -->
+  <div class="sec-header" id="history">
+    <span class="sec-num">03</span>
+    <h2 class="sec-title">ประวัติความเป็นมา: จากสิ่งมหัศจรรย์ของโลก สู่เทคโนโลยีล้ำสมัย</h2>
+  </div>
+
+  <div class="timeline-grid">
+    <div class="era-card">
+      <div class="era-year">~2,560 ปีก่อนคริสตกาล • อียิปต์โบราณ</div>
+      <h3>มหาพีระมิดแห่งกิซา & บันทึก Rhind Papyrus</h3>
+      <p>ชาวอียิปต์โบราณสร้างมหาพีระมิดคูฟูด้วยความแม่นยำทางเรขาคณิตที่น่าทึ่ง ฐานเป็นสี่เหลี่ยมจัตุรัสที่คลาดเคลื่อนไม่ถึง 0.05% และในบันทึกกระดาษปาปิรุสไรนด์ (Rhind Mathematical Papyrus) ยังพบสูตรคำนวณปริมาตรและมุมเอียง (Seked) ของพีระมิดอีกด้วย</p>
+    </div>
+
+    <div class="era-card">
+      <div class="era-year">~400–300 ปีก่อนคริสตกาล • กรีกโบราณ</div>
+      <h3>ดีโมครีตัส ยูดอกซัส และตำรา Elements ของยูคลิด</h3>
+      <p><strong>ดีโมครีตัส (Democritus)</strong> เป็นนักปราชญ์คนแรกที่ค้นพบว่าปริมาตรของพีระมิดเท่ากับ 1/3 ของปริซึมที่มีฐานและสูงเท่ากัน ต่อมา <strong>ยูดอกซัส</strong> ได้พิสูจน์อย่างเป็นระบบ และ <strong>ยูคลิด (Euclid)</strong> ได้รวบรวมนิยามของปริซึมและพีระมิดไว้ในหนังสือ <em>Elements เล่มที่ 11–12</em></p>
+    </div>
+
+    <div class="era-card">
+      <div class="era-year">ค.ศ. 1666 • การปฏิวัติทางวิทยาศาสตร์</div>
+      <h3>เซอร์ ไอแซก นิวตัน กับ "ปริซึมแยกแสง"</h3>
+      <p>นิวตันใช้แท่งแก้ว <strong>ปริซึมฐานสามเหลี่ยม</strong> ทดลองหักเหแสงอาทิตย์สีขาวจนแยกออกเป็นแถบสีรุ้ง 7 สี (สเปกตรัม) พิสูจน์ว่าแสงขาวเกิดจากการรวมตัวของแสงหลายความยาวคลื่น เป็นรากฐานของวิชาทัศนศาสตร์และกล้องถ่ายรูป</p>
+    </div>
+
+    <div class="era-card">
+      <div class="era-year">ยุคปัจจุบัน • เกม 3D & สถาปัตยกรรม</div>
+      <h3>Polygon Mesh ในเกมและวิศวกรรมโครงสร้าง</h3>
+      <p>ทุกตัวละครและฉากในเกม 3D (เช่น Minecraft, Roblox, Unreal Engine) ล้วนสร้างขึ้นจากรูปหลายเหลี่ยมพื้นฐานอย่างปริซึมและพีระมิด ส่วนโครงสร้างรูปสามเหลี่ยมของพีระมิดยังถูกใช้ในหลังคาพิพิธภัณฑ์ลูฟวร์และโครงสร้างต้านแรงลม</p>
+    </div>
+  </div>
+
+  <!-- SECTION 4: DEEP DIVE THEORY & FORMULAS -->
+  <div class="sec-header" id="theory">
+    <span class="sec-num">04</span>
+    <h2 class="sec-title">เจาะลึกนิยาม ส่วนประกอบ และสูตรคำนวณ (ฉบับไม่พลาดจุดตาย)</h2>
+  </div>
+
+  <div class="compare-grid">
+    <!-- Prism Card -->
+    <div class="card" style="border-top: 4px solid var(--cyan);">
+      <h3 style="color:var(--cyan); font-size:1.3rem; margin-bottom:10px;">🧊 ปริซึม (Prism)</h3>
+      <p style="color:#cbd5e1; font-size:0.95rem;">รูปเรขาคณิตสามมิติที่มี <strong>ฐานทั้งสองเป็นรูปหลายเหลี่ยมที่เท่ากันทุกประการ</strong> และอยู่ในระนาบที่ขนานกัน โดยมี <strong>ด้านข้างทุกด้านเป็นรูปสี่เหลี่ยมด้านขนาน</strong> (ถ้าเป็นปริซึมตรง ด้านข้างจะเป็นรูปสี่เหลี่ยมผืนผ้า)</p>
+      
+      <div class="formula-pill">1. พื้นที่ผิวข้าง = ความยาวรอบฐาน × สูง (h)</div>
+      <div class="formula-pill">2. พื้นที่ผิวทั้งหมด = (2 × พื้นที่ฐาน) + พื้นที่ผิวข้าง</div>
+      <div class="formula-pill">3. ปริมาตรปริซึม = พื้นที่ฐาน × สูง (h)</div>
+
+      <p style="color:#94a3b8; font-size:0.88rem; margin-top:10px;">⚠️ <strong>จุดสังเกตสำคัญ:</strong> ชื่อของปริซึมเรียกตามลักษณะของ "ฐาน" เช่น ปริซึมฐานสามเหลี่ยม ปริซึมห้าเหลี่ยม แม้จะวางตะแคงนอนอยู่ก็ตาม!</p>
+    </div>
+
+    <!-- Pyramid Card -->
+    <div class="card" style="border-top: 4px solid var(--amber);">
+      <h3 style="color:#fbbf24; font-size:1.3rem; margin-bottom:10px;">🔺 พีระมิด (Pyramid)</h3>
+      <p style="color:#cbd5e1; font-size:0.95rem;">รูปเรขาคณิตสามมิติที่มี <strong>ฐานเป็นรูปหลายเหลี่ยมใดๆ</strong> มี <strong>ยอดแหลม</strong> ที่ไม่อยู่บนระนาบเดียวกันกับฐาน และมี <strong>หน้าข้างทุกหน้าเป็นรูปสามเหลี่ยม</strong> ที่มีจุดยอดร่วมกันที่ยอดแหลมนั้น</p>
+      
+      <div class="formula-pill amber">1. พื้นที่ผิวข้าง = (1/2) × ความยาวรอบฐาน × สูงเอียง (l)</div>
+      <div class="formula-pill amber">2. พื้นที่ผิวทั้งหมด = พื้นที่ฐาน + พื้นที่ผิวข้าง</div>
+      <div class="formula-pill amber">3. ปริมาตรพีระมิด = (1/3) × พื้นที่ฐาน × สูงตรง (h)</div>
+
+      <p style="color:#fca5a5; font-size:0.88rem; margin-top:10px;">🔥 <strong>จุดตายในห้องสอบ (ห้ามสลับเด็ดขาด!):</strong><br>
+      • หา <strong>พื้นที่ผิวข้าง</strong> ใช้ <strong>สูงเอียง (l)</strong><br>
+      • หา <strong>ปริมาตร</strong> ใช้ <strong>สูงตรง (h)</strong><br>
+      • ความสัมพันธ์พีทาโกรัส (ฐานจัตุรัสด้านยาว a): <strong>l² = h² + (a/2)²</strong></p>
+    </div>
+  </div>
+
+  <!-- SECTION 5: WORKED EXAMPLE & INTERACTIVE MINI-QUIZ -->
+  <div class="sec-header" id="practice">
+    <span class="sec-num">05</span>
+    <h2 class="sec-title">ตัวอย่างโจทย์ข้อสอบจริง & ควิซทดสอบความเข้าใจ</h2>
+  </div>
+
+  <div class="card">
+    <h3 style="color:#fff; margin-bottom:12px;">📝 ตัวอย่างโจทย์ระดับข้อสอบกลางภาค ม.3</h3>
+    <p style="background:var(--bg-elevated); padding:14px; border-radius:10px; margin-bottom:16px; border:1px solid var(--border);">
+      <strong>โจทย์:</strong> พีระมิดฐานสี่เหลี่ยมจัตุรัสมีฐานยาวด้านละ <strong>12 เซนติเมตร</strong> และมีความสูงตรง <strong>8 เซนติเมตร</strong> จงหา <u>พื้นที่ผิวทั้งหมด</u> และ <u>ปริมาตร</u> ของพีระมิดนี้
+    </p>
+
+    <div class="step-box">
+      <div class="step-tag">ขั้นที่ 1: หา "สูงเอียง (l)" ด้วยทฤษฎีบทพีทาโกรัส</div>
+      <div>ครึ่งหนึ่งของด้านฐาน = 12 ÷ 2 = 6 ซม. และสูงตรง h = 8 ซม.<br>
+      จาก <strong>l² = h² + (a/2)²</strong> → l² = 8² + 6² = 64 + 36 = 100 → <strong>l = 10 เซนติเมตร</strong></div>
+    </div>
+
+    <div class="step-box" style="border-left-color: var(--cyan);">
+      <div class="step-tag" style="color:var(--cyan);">ขั้นที่ 2: คำนวณพื้นที่ผิวทั้งหมด (ใช้สูงเอียง l = 10)</div>
+      <div>• พื้นที่ฐาน = 12 × 12 = <strong>144 ตร.ซม.</strong><br>
+      • พื้นที่ผิวข้าง = (1/2) × (4 × 12) × 10 = (1/2) × 48 × 10 = <strong>240 ตร.ซม.</strong><br>
+      • พื้นที่ผิวทั้งหมด = 144 + 240 = <strong>384 ตารางเซนติเมตร</strong></div>
+    </div>
+
+    <div class="step-box" style="border-left-color: var(--purple);">
+      <div class="step-tag" style="color:#c084fc;">ขั้นที่ 3: คำนวณปริมาตร (ใช้สูงตรง h = 8)</div>
+      <div>• ปริมาตร = (1/3) × พื้นที่ฐาน × สูงตรง = (1/3) × 144 × 8 = 48 × 8 = <strong>384 ลูกบาศก์เซนติเมตร</strong></div>
+    </div>
+  </div>
+
+  <!-- Mini Interactive Check -->
+  <div class="card" style="border: 1px solid rgba(139, 92, 246, 0.4);">
+    <h3 style="color:#c084fc; margin-bottom:8px;">🎯 Quick Check: ลองเช็กความเข้าใจ 1 ข้อ!</h3>
+    <p>ปริซึมฐานสามเหลี่ยมมุมฉากที่มีด้านประกอบมุมฉากยาว <strong>3 ซม.</strong> และ <strong>4 ซม.</strong> มีความสูงของปริซึม <strong>10 ซม.</strong> ปริซึมนี้มี <strong>พื้นที่ผิวทั้งหมด</strong> เท่ากับกี่ตารางเซนติเมตร?</p>
+    <div class="quiz-opts" id="miniQuizOpts">
+      <button class="q-opt" onclick="checkMiniQuiz(this, false)">A. 120 ตารางเซนติเมตร</button>
+      <button class="q-opt" onclick="checkMiniQuiz(this, true)">B. 132 ตารางเซนติเมตร</button>
+      <button class="q-opt" onclick="checkMiniQuiz(this, false)">C. 126 ตารางเซนติเมตร</button>
+      <button class="q-opt" onclick="checkMiniQuiz(this, false)">D. 60 ตารางเซนติเมตร</button>
+    </div>
+    <div id="miniQuizFeedback" style="margin-top:12px; font-size:0.95rem; display:none; padding:12px; border-radius:8px; background:var(--bg-elevated);"></div>
+  </div>
+
+</div>
+
+<footer>
+  เขียนโดย พระจอมเกล้าติวเตอร์
+</footer>
+
+<script>
+// ==========================================
+// 1. REAL-TIME 3D PROJECTION & UNFOLD ENGINE
+// ==========================================
+const canvas = document.getElementById('geoCanvas');
+const ctx = canvas.getContext('2d');
+
+let state = {
+  shape: 'pyramid', // 'pyramid' or 'prism'
+  sides: 4,
+  base: 6,
+  height: 8,
+  unfold: 0, // 0 to 1
+  rotX: -0.42,
+  rotY: 0.55,
+  autoSpin: true,
+  showXray: true
+};
+
+let isDragging = false;
+let lastMouse = { x: 0, y: 0 };
+
+canvas.addEventListener('mousedown', e => {
+  isDragging = true;
+  lastMouse = { x: e.clientX, y: e.clientY };
+});
+window.addEventListener('mouseup', () => { isDragging = false; });
+window.addEventListener('mousemove', e => {
+  if (!isDragging) return;
+  const dx = e.clientX - lastMouse.x;
+  const dy = e.clientY - lastMouse.y;
+  state.rotY += dx * 0.01;
+  state.rotX += dy * 0.01;
+  state.rotX = Math.max(-1.4, Math.min(1.4, state.rotX));
+  lastMouse = { x: e.clientX, y: e.clientY };
+});
+
+canvas.addEventListener('touchstart', e => {
+  if (e.touches.length === 1) {
+    isDragging = true;
+    lastMouse = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+  }
+}, { passive: true });
+canvas.addEventListener('touchend', () => { isDragging = false; });
+canvas.addEventListener('touchmove', e => {
+  if (!isDragging || e.touches.length !== 1) return;
+  const dx = e.touches[0].clientX - lastMouse.x;
+  const dy = e.touches[0].clientY - lastMouse.y;
+  state.rotY += dx * 0.012;
+  state.rotX += dy * 0.012;
+  state.rotX = Math.max(-1.4, Math.min(1.4, state.rotX));
+  lastMouse = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+}, { passive: true });
+
+function setShape(type) {
+  state.shape = type;
+  document.getElementById('btnPyramid').className = type === 'pyramid' ? 'tab-btn active-pyramid' : 'tab-btn';
+  document.getElementById('btnPrism').className = type === 'prism' ? 'tab-btn active-prism' : 'tab-btn';
+  updateParams();
+}
+
+function toggleSpin() {
+  state.autoSpin = !state.autoSpin;
+  const btn = document.getElementById('btnAutoSpin');
+  btn.textContent = state.autoSpin ? '🔄 หมุนอัตโนมัติ: เปิด' : '⏸️ หมุนอัตโนมัติ: ปิด';
+  btn.classList.toggle('on', state.autoSpin);
+}
+
+function toggleXray() {
+  state.showXray = !state.showXray;
+  const btn = document.getElementById('btnXray');
+  btn.classList.toggle('on', state.showXray);
+}
+
+function updateParams() {
+  state.sides = parseInt(document.getElementById('sliderSides').value, 10);
+  state.base = parseFloat(document.getElementById('sliderBase').value);
+  state.height = parseFloat(document.getElementById('sliderHeight').value);
+  state.unfold = parseInt(document.getElementById('sliderUnfold').value, 10) / 100;
+
+  document.getElementById('valSides').textContent = `${state.sides} เหลี่ยม`;
+  document.getElementById('valBase').textContent = `${state.base.toFixed(1)} ซม.`;
+  document.getElementById('valHeight').textContent = `${state.height.toFixed(1)} ซม.`;
+  document.getElementById('valUnfold').textContent = `${Math.round(state.unfold * 100)}%`;
+
+  const n = state.sides;
+  const a = state.base;
+  const h = state.height;
+
+  // Regular n-gon geometry
+  const apothem = a / (2 * Math.tan(Math.PI / n));
+  const baseArea = 0.5 * (n * a) * apothem;
+  const perim = n * a;
+
+  const shapeNames = {
+    3: 'สามเหลี่ยมด้านเท่า',
+    4: 'สี่เหลี่ยมจัตุรัส',
+    5: 'ห้าเหลี่ยมด้านเท่า',
+    6: 'หกเหลี่ยมด้านเท่า',
+    7: 'เจ็ดเหลี่ยมด้านเท่า',
+    8: 'แปดเหลี่ยมด้านเท่า'
+  };
+
+  if (state.shape === 'pyramid') {
+    const slant = Math.sqrt(h * h + apothem * apothem);
+    const lateralArea = 0.5 * perim * slant;
+    const totalArea = baseArea + lateralArea;
+    const volume = (1 / 3) * baseArea * h;
+
+    document.getElementById('shapeBadgeText').textContent = `พีระมิดฐาน${shapeNames[n]}`;
+    document.getElementById('lblSlantOrPerim').textContent = 'สูงเอียง (l)';
+    document.getElementById('outSlantOrPerim').textContent = `${slant.toFixed(2)} ซม.`;
+    document.getElementById('outBaseArea').textContent = `${baseArea.toFixed(2)} ตร.ซม.`;
+    document.getElementById('outSurfaceArea').textContent = `${totalArea.toFixed(2)} ตร.ซม.`;
+    document.getElementById('outVolume').textContent = `${volume.toFixed(2)} ลบ.ซม.`;
+  } else {
+    const lateralArea = perim * h;
+    const totalArea = 2 * baseArea + lateralArea;
+    const volume = baseArea * h;
+
+    document.getElementById('shapeBadgeText').textContent = `ปริซึมฐาน${shapeNames[n]}`;
+    document.getElementById('lblSlantOrPerim').textContent = 'ความยาวรอบฐาน';
+    document.getElementById('outSlantOrPerim').textContent = `${perim.toFixed(2)} ซม.`;
+    document.getElementById('outBaseArea').textContent = `${baseArea.toFixed(2)} ตร.ซม.`;
+    document.getElementById('outSurfaceArea').textContent = `${totalArea.toFixed(2)} ตร.ซม.`;
+    document.getElementById('outVolume').textContent = `${volume.toFixed(2)} ลบ.ซม.`;
+  }
+}
+
+function project3D(pt) {
+  // Rotate around Y then X
+  const cosY = Math.cos(state.rotY), sinY = Math.sin(state.rotY);
+  const cosX = Math.cos(state.rotX), sinX = Math.sin(state.rotX);
+
+  let x1 = pt.x * cosY - pt.z * sinY;
+  let z1 = pt.x * sinY + pt.z * cosY;
+  let y2 = pt.y * cosX - z1 * sinX;
+  let z2 = pt.y * sinX + z1 * cosX;
+
+  const fov = 420;
+  const dist = 26;
+  const scale = fov / (dist + z2);
+  return {
+    x: canvas.width / 2 + x1 * scale,
+    y: canvas.height / 2 + y2 * scale + 25,
+    z: z2
+  };
+}
+
+function rotateAroundAxis(pt, p1, p2, angle) {
+  // Rodrigues' rotation formula around axis (p2 - p1)
+  const ux = p2.x - p1.x, uy = p2.y - p1.y, uz = p2.z - p1.z;
+  const len = Math.hypot(ux, uy, uz) || 1;
+  const ax = ux / len, ay = uy / len, az = uz / len;
+
+  const vx = pt.x - p1.x, vy = pt.y - p1.y, vz = pt.z - p1.z;
+  const c = Math.cos(angle), s = Math.sin(angle);
+  const dot = ax * vx + ay * vy + az * vz;
+
+  const rx = vx * c + (ay * vz - az * vy) * s + ax * dot * (1 - c);
+  const ry = vy * c + (az * vx - ax * vz) * s + ay * dot * (1 - c);
+  const rz = vz * c + (ax * vy - ay * vx) * s + az * dot * (1 - c);
+
+  return { x: p1.x + rx, y: p1.y + ry, z: p1.z + rz };
+}
+
+function render3D() {
+  if (state.autoSpin && !isDragging) {
+    state.rotY += 0.008;
+  }
+
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  const n = state.sides;
+  const a = state.base * 0.85;
+  const h = state.height * 0.85;
+  const R = a / (2 * Math.sin(Math.PI / n));
+  const apothem = R * Math.cos(Math.PI / n);
+  const yBase = h * 0.45;
+  const yTop = -h * 0.55;
+
+  // Base vertices on y = yBase
+  const baseVerts = [];
+  for (let i = 0; i < n; i++) {
+    const theta = (2 * Math.PI * i) / n + Math.PI / n;
+    baseVerts.push({ x: R * Math.cos(theta), y: yBase, z: R * Math.sin(theta) });
+  }
+
+  const faces = [];
+
+  // Base polygon
+  faces.push({
+    pts: baseVerts,
+    fill: state.shape === 'pyramid' ? 'rgba(245, 158, 11, 0.25)' : 'rgba(6, 182, 212, 0.25)',
+    stroke: state.shape === 'pyramid' ? '#fbbf24' : '#38bdf8'
+  });
+
+  if (state.shape === 'pyramid') {
+    const apex = { x: 0, y: yTop, z: 0 };
+    const slantAngle = Math.atan2(h, apothem);
+    // Unfold outward from vertical tilt to flat yBase plane
+    const openAngle = state.unfold * (Math.PI - slantAngle);
+
+    for (let i = 0; i < n; i++) {
+      const p1 = baseVerts[i];
+      const p2 = baseVerts[(i + 1) % n];
+      const unfoldedApex = rotateAroundAxis(apex, p2, p1, openAngle);
+      faces.push({
+        pts: [p1, p2, unfoldedApex],
+        fill: 'rgba(245, 158, 11, 0.18)',
+        stroke: '#f59e0b'
+      });
+    }
+  } else {
+    // Prism side rectangles & top lid
+    const openAngle = state.unfold * (Math.PI / 2);
+    for (let i = 0; i < n; i++) {
+      const p1 = baseVerts[i];
+      const p2 = baseVerts[(i + 1) % n];
+      const t1 = { x: p1.x, y: yTop, z: p1.z };
+      const t2 = { x: p2.x, y: yTop, z: p2.z };
+
+      const ut1 = rotateAroundAxis(t1, p2, p1, openAngle);
+      const ut2 = rotateAroundAxis(t2, p2, p1, openAngle);
+
+      faces.push({
+        pts: [p1, p2, ut2, ut1],
+        fill: 'rgba(6, 182, 212, 0.16)',
+        stroke: '#06b6d4'
+      });
+
+      // Attach top lid to edge 0
+      if (i === 0) {
+        const lidVerts = baseVerts.map(v => {
+          const topV = { x: v.x, y: yTop, z: v.z };
+          // First fold along edge 0 by openAngle, then flip lid outward by another openAngle
+          const step1 = rotateAroundAxis(topV, p2, p1, openAngle);
+          return rotateAroundAxis(step1, ut2, ut1, openAngle);
+        });
+        faces.push({
+          pts: lidVerts,
+          fill: 'rgba(139, 92, 246, 0.25)',
+          stroke: '#a855f7'
+        });
+      }
+    }
+  }
+
+  // Painter's algorithm depth sort
+  const projectedFaces = faces.map(f => {
+    const pPts = f.pts.map(project3D);
+    const avgZ = pPts.reduce((acc, p) => acc + p.z, 0) / pPts.length;
+    return { ...f, pPts, avgZ };
+  }).sort((a, b) => b.avgZ - a.avgZ);
+
+  projectedFaces.forEach(f => {
+    ctx.beginPath();
+    f.pPts.forEach((p, idx) => {
+      if (idx === 0) ctx.moveTo(p.x, p.y);
+      else ctx.lineTo(p.x, p.y);
+    });
+    ctx.closePath();
+    ctx.fillStyle = f.fill;
+    ctx.fill();
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = f.stroke;
+    ctx.stroke();
+  });
+
+  // Draw X-Ray internal height (h) & slant height (l) when closed
+  if (state.showXray && state.unfold < 0.05) {
+    const centerBase = project3D({ x: 0, y: yBase, z: 0 });
+    const centerTop = project3D({ x: 0, y: yTop, z: 0 });
+
+    // Height line (h)
+    ctx.save();
+    ctx.setLineDash([5, 4]);
+    ctx.beginPath();
+    ctx.moveTo(centerBase.x, centerBase.y);
+    ctx.lineTo(centerTop.x, centerTop.y);
+    ctx.strokeStyle = '#10b981';
+    ctx.lineWidth = 2.5;
+    ctx.stroke();
+    ctx.fillStyle = '#10b981';
+    ctx.font = 'bold 13px sans-serif';
+    ctx.fillText('h (สูงตรง)', centerBase.x + 8, (centerBase.y + centerTop.y) / 2);
+
+    if (state.shape === 'pyramid') {
+      const midEdge = {
+        x: (baseVerts[0].x + baseVerts[1].x) / 2,
+        y: yBase,
+        z: (baseVerts[0].z + baseVerts[1].z) / 2
+      };
+      const pMid = project3D(midEdge);
+      // Apothem line
+      ctx.beginPath();
+      ctx.moveTo(centerBase.x, centerBase.y);
+      ctx.lineTo(pMid.x, pMid.y);
+      ctx.strokeStyle = '#94a3b8';
+      ctx.stroke();
+
+      // Slant height (l)
+      ctx.setLineDash([]);
+      ctx.beginPath();
+      ctx.moveTo(centerTop.x, centerTop.y);
+      ctx.lineTo(pMid.x, pMid.y);
+      ctx.strokeStyle = '#f43f5e';
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+      ctx.fillStyle = '#fda4af';
+      ctx.fillText('l (สูงเอียง)', (centerTop.x + pMid.x) / 2 + 8, (centerTop.y + pMid.y) / 2);
+    }
+    ctx.restore();
+  }
+
+  requestAnimationFrame(render3D);
+}
+
+// ==========================================
+// 2. POURING 3:1 VOLUME SIMULATOR
+// ==========================================
+let pourCount = 0;
+
+function pourWater() {
+  if (pourCount >= 3) {
+    pourCount = 0;
+  }
+  pourCount++;
+  updatePourVisual();
+}
+
+function resetPour() {
+  pourCount = 0;
+  updatePourVisual();
+}
+
+function updatePourVisual() {
+  const maxH = 140;
+  const fillH = (maxH / 3) * pourCount;
+  const rect = document.getElementById('prismLiquid');
+  rect.setAttribute('y', 185 - fillH);
+  rect.setAttribute('height', fillH);
+
+  const pct = Math.round((pourCount / 3) * 100);
+  const status = document.getElementById('pourStatusText');
+  if (pourCount < 3) {
+    status.textContent = `สถานะ: เทไปแล้ว ${pourCount} / 3 ครั้ง (ปริมาตร = ${pourCount}/3 หรือ ${pct}% ของปริซึม)`;
+  } else {
+    status.textContent = `🎉 เทครบ 3 ครั้งเต็มปริซึมพอดี! สรุป: ปริมาตรพีระมิด = (1/3) × ปริมาตรปริซึม`;
+  }
+}
+
+// ==========================================
+// 3. MINI QUIZ CHECKER
+// ==========================================
+function checkMiniQuiz(btn, isCorrect) {
+  const all = document.querySelectorAll('#miniQuizOpts .q-opt');
+  all.forEach(b => b.disabled = true);
+  btn.classList.add(isCorrect ? 'correct' : 'wrong');
+
+  const fb = document.getElementById('miniQuizFeedback');
+  fb.style.display = 'block';
+  fb.innerHTML = isCorrect
+    ? `<strong style="color:#10b981;">✅ ถูกต้องครับ!</strong> ฐานสามเหลี่ยมมุมฉาก (3, 4, 5) มีพื้นที่ฐาน = (1/2)×3×4 = 6 ตร.ซม. (2 ฐาน = 12 ตร.ซม.) และความยาวรอบฐาน = 3+4+5 = 12 ซม. → พื้นที่ผิวข้าง = 12×10 = 120 ตร.ซม. รวมพื้นที่ผิวทั้งหมด = 12 + 120 = <strong>132 ตร.ซม.</strong>`
+    : `<strong style="color:#f43f5e;">❌ ยังไม่ถูกครับ:</strong> อย่าลืมว่าด้านตรงข้ามมุมฉากของสามเหลี่ยม (3, 4) คือ <strong>5 ซม.</strong> ดังนั้นความยาวรอบฐาน = 3+4+5 = 12 ซม. → พื้นที่ผิวข้าง = 12×10 = 120 บวกพื้นที่ฐาน 2 หน้า (6×2 = 12) รวมเป็น <strong>132 ตร.ซม.</strong>`;
+}
+
+// Initialize
+updateParams();
+render3D();
+</script>
+</body>
+</html>
