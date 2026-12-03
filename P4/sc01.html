@@ -82,10 +82,40 @@
 
     #spinnerCanvas {
       width: 100%;
-      max-width: 340px;
+      max-width: 280px;
       height: auto;
       aspect-ratio: 1 / 1;
       margin: 0 auto;
+      position: relative;
+      z-index: 10;
+      pointer-events: auto;
+      touch-action: manipulation;
+    }
+
+    @media (min-width: 1024px) {
+      .quiz-two-frame {
+        display: grid;
+        grid-template-columns: 350px minmax(0, 1fr);
+        gap: 1.25rem;
+        align-items: start;
+      }
+      .spinner-fixed-frame {
+        position: sticky;
+        top: 5.5rem;
+        z-index: 30;
+        max-height: calc(100vh - 6.25rem);
+        overflow-y: auto;
+      }
+    }
+
+    @keyframes pulseRing {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(251, 191, 36, 0.65); }
+      50% { box-shadow: 0 0 0 10px rgba(251, 191, 36, 0); }
+    }
+
+    .wheel-attention-pulse {
+      animation: pulseRing 1.1s ease-in-out 2;
+      border-color: #fbbf24 !important;
     }
 
     input[type="range"] {
@@ -119,7 +149,7 @@
   </div>
 
   <!-- Top Header & Navigation -->
-  <header class="sticky top-0 z-40 border-b border-slate-800/90 bg-slate-950/90 backdrop-blur-md">
+  <header id="mainSiteHeader" class="sticky top-0 z-40 border-b border-slate-800/90 bg-slate-950/90 backdrop-blur-md">
     <div class="mx-auto max-w-7xl px-3 py-3 sm:px-6">
       <div class="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
         <!-- Brand Identity -->
@@ -163,6 +193,81 @@
       </div>
     </div>
   </header>
+
+  <!-- Sticky Top Scoreboard Bar (Visible & Pinned at Top during Quiz Tab) -->
+  <div id="quizStickyScoreboard" class="sticky top-0 z-50 hidden border-b-2 border-amber-400/50 bg-slate-950/95 shadow-[0_10px_30px_rgba(0,0,0,0.75)] backdrop-blur-md">
+    <div class="mx-auto max-w-7xl px-3 py-2.5 sm:px-6">
+      <div class="grid grid-cols-1 gap-2 md:grid-cols-12 md:items-center">
+        <!-- Player 1: เบ็นเท็น -->
+        <div id="playerCardBen10" class="md:col-span-4 flex items-center justify-between rounded-xl border-2 border-emerald-400/45 bg-gradient-to-r from-emerald-500/20 to-slate-900 px-3 py-2 transition-all">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-emerald-400/20 text-lg border border-emerald-400/40">⌚</span>
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5">
+                <span id="ben10NameLabel" class="truncate text-sm sm:text-base font-extrabold text-white">เบ็นเท็น</span>
+                <button id="editBen10NameBtn" title="แก้ไขชื่อผู้เล่นที่ 1" class="rounded bg-slate-800/90 px-1.5 py-0.5 text-[11px] text-slate-300 hover:text-amber-300 border border-slate-700">✏️</button>
+                <span id="ben10TurnBadge" class="hidden shrink-0 rounded-full bg-emerald-400 px-2 py-0.5 text-[10px] font-extrabold text-slate-950">ตาตอบ!</span>
+              </div>
+              <div class="text-[11px] text-emerald-300/90">ผู้เล่นที่ 1</div>
+            </div>
+          </div>
+          <div class="text-right shrink-0 pl-2">
+            <div class="flex items-center justify-end gap-1">
+              <span id="ben10ScoreDisplay" class="font-mono text-lg sm:text-xl font-extrabold text-emerald-300">0.0</span>
+              <span id="ben10DeltaBadge" class="hidden rounded px-1.5 py-0.5 font-mono text-xs font-extrabold"></span>
+            </div>
+            <div class="text-[10px] text-slate-400">คะแนนสะสม</div>
+          </div>
+        </div>
+
+        <!-- Center Turn Status & Quick Nav -->
+        <div class="md:col-span-4 flex flex-col items-center justify-center rounded-xl border border-amber-400/35 bg-slate-900/90 px-3 py-1.5 text-center">
+          <div id="stickyTopTurnText" class="text-xs sm:text-sm font-extrabold text-amber-300 leading-tight">
+            🎡 หมุนป้ายวงกลมด้านซ้ายก่อนตอบ!
+          </div>
+          <div class="mt-1 flex flex-wrap items-center justify-center gap-2 text-[11px] text-slate-300">
+            <span>ทำแล้ว <strong id="stickyProgressCounter" class="text-white">0/35</strong> ข้อ</span>
+            <span class="text-slate-600">|</span>
+            <button id="stickyBackToLessonsBtn" class="font-bold text-sky-300 hover:underline">← กลับหน้าบทเรียน</button>
+          </div>
+        </div>
+
+        <!-- Player 2: เพื่อนใหม่ -->
+        <div id="playerCardFriend" class="md:col-span-4 flex items-center justify-between rounded-xl border-2 border-sky-400/45 bg-gradient-to-r from-sky-500/20 to-slate-900 px-3 py-2 transition-all">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-sky-400/20 text-lg border border-sky-400/40">🚀</span>
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5">
+                <span id="friendNameLabel" class="truncate text-sm sm:text-base font-extrabold text-white">เพื่อนใหม่</span>
+                <button id="editFriendNameBtn" title="แก้ไขชื่อผู้เล่นที่ 2" class="rounded bg-slate-800/90 px-1.5 py-0.5 text-[11px] text-slate-300 hover:text-amber-300 border border-slate-700">✏️</button>
+                <span id="friendTurnBadge" class="hidden shrink-0 rounded-full bg-sky-400 px-2 py-0.5 text-[10px] font-extrabold text-slate-950">ตาตอบ!</span>
+              </div>
+              <div class="text-[11px] text-sky-300/90">ผู้เล่นที่ 2</div>
+            </div>
+          </div>
+          <div class="text-right shrink-0 pl-2">
+            <div class="flex items-center justify-end gap-1">
+              <span id="friendScoreDisplay" class="font-mono text-lg sm:text-xl font-extrabold text-sky-300">0.0</span>
+              <span id="friendDeltaBadge" class="hidden rounded px-1.5 py-0.5 font-mono text-xs font-extrabold"></span>
+            </div>
+            <div class="text-[10px] text-slate-400">คะแนนสะสม</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Inline Rename Modal (Replaces prompt/alert safely) -->
+  <div id="renamePlayerModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 p-4 backdrop-blur-sm">
+    <div class="glass-panel w-full max-w-sm border border-amber-400/40 p-5 shadow-2xl">
+      <h3 id="renameModalTitle" class="text-base font-extrabold text-amber-300">แก้ไขชื่อผู้เล่น</h3>
+      <input id="renamePlayerInput" type="text" maxlength="20" class="mt-3 w-full rounded-xl border border-slate-700 bg-slate-900 px-3.5 py-2.5 text-sm font-bold text-white focus:border-amber-400 focus:outline-none" placeholder="พิมพ์ชื่อผู้เล่น..." />
+      <div class="mt-4 flex justify-end gap-2">
+        <button id="cancelRenameBtn" class="rounded-xl bg-slate-800 px-4 py-2 text-xs font-semibold text-slate-300 hover:bg-slate-700">ยกเลิก</button>
+        <button id="confirmRenameBtn" class="rounded-xl bg-amber-400 px-4 py-2 text-xs font-extrabold text-slate-950 hover:bg-amber-300">บันทึกชื่อ</button>
+      </div>
+    </div>
+  </div>
 
   <!-- Main Workspace -->
   <main class="mx-auto max-w-7xl px-3 py-5 sm:px-6 sm:py-7">
@@ -240,480 +345,104 @@
     </details>
 
     <!-- ========================================================= -->
-    <!-- TAB 1: ระบบสุริยะ (SOLAR SYSTEM)                            -->
+    <!-- TAB 5: ข้อสอบ 35 ข้อ + ป้ายวงกลม Fixed อยู่กับที่         -->
     <!-- ========================================================= -->
-    <section id="section-lab1" class="tab-section space-y-6">
-      <div class="glass-panel p-5 sm:p-6">
-        <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-          <div>
-            <span class="text-xs font-bold uppercase tracking-wider text-amber-400">บทเรียนที่ 1 • ดาราศาสตร์และอวกาศ</span>
-            <h2 class="mt-1 text-xl font-extrabold text-white sm:text-2xl">
-              ระบบสุริยะ: ดวงอาทิตย์เป็นศูนย์กลาง &amp; ดาวเคราะห์บริวาร 8 ดวง
-            </h2>
-            <p class="mt-1.5 max-w-3xl text-sm leading-relaxed text-slate-300">
-              เรียงจากใกล้ไปไกล: <strong class="text-sky-300">พุธ ศุกร์ โลก อังคาร พฤหัสบดี เสาร์ ยูเรนัส เนปจูน</strong> • ปรับความเร็ววงโคจร ซูมเข้า-ออก และคลิกสำรวจข้อมูลเปรียบเทียบดาวแต่ละดวงได้ทันที
-            </p>
-          </div>
-          <div class="flex flex-wrap gap-2">
-            <button id="toggleOrbitsBtn" class="rounded-xl bg-amber-400 px-4 py-2 text-sm font-bold text-slate-950 hover:bg-amber-300 transition">
-              ⏸ หยุด/เดินวงโคจร
-            </button>
-            <button id="showAllOrbitsBtn" class="rounded-xl bg-slate-800 px-4 py-2 text-sm font-semibold text-slate-200 border border-slate-700 hover:bg-slate-700 transition">
-              แสดงเส้นวงโคจร
-            </button>
-          </div>
-        </div>
-
-        <div class="mt-4 rounded-xl border border-amber-400/30 bg-amber-500/10 p-3.5 text-sm text-amber-100">
-          <span class="font-bold text-amber-300">💡 เทคนิคจำลำดับดาวเคราะห์ของครูตู่:</span>
-          “<strong class="text-white">พุธ</strong>กินข้าว <strong class="text-white">ศุกร์</strong>ไปเที่ยว <strong class="text-white">โลก</strong>สวยงาม <strong class="text-white">อังคาร</strong>ยิ้มร่า <strong class="text-white">พฤหัส</strong>ใจดี <strong class="text-white">เสาร์</strong>วงแหวนสวย <strong class="text-white">ยูเรนัส</strong>นอนตะแคง <strong class="text-white">เนปจูน</strong>สีน้ำเงินเข้ม”
-        </div>
-      </div>
-
-      <!-- Interactive Orbit Animation + Planet Inspector -->
-      <div class="grid grid-cols-1 gap-6 xl:grid-cols-12">
-        <div class="glass-panel p-4 sm:p-5 xl:col-span-7 flex flex-col justify-between">
-          <div>
-            <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
-              <div class="flex flex-wrap items-center gap-3">
-                <div class="flex items-center gap-1.5">
-                  <label for="orbitSpeedRange" class="text-xs text-slate-300">ความเร็วโคจร:</label>
-                  <input id="orbitSpeedRange" type="range" min="0" max="3" step="0.25" value="1" class="w-20 sm:w-24" />
-                  <span id="orbitSpeedLabel" class="w-9 text-right text-xs font-bold text-amber-300">1.0x</span>
-                </div>
-                <div class="flex items-center gap-1.5">
-                  <label for="solarZoomRange" class="text-xs text-slate-300">ซูม:</label>
-                  <input id="solarZoomRange" type="range" min="0.75" max="1.65" step="0.05" value="1" class="w-20 sm:w-24" />
-                  <span id="solarZoomLabel" class="w-10 text-right text-xs font-bold text-sky-300">100%</span>
-                </div>
-              </div>
-              <span class="text-xs text-slate-400">คลิกที่ดาวบนจอเพื่อดูข้อมูล</span>
+    <section id="section-quiz" class="tab-section hidden space-y-5">
+      <!-- Two-Frame Split Layout: Left = Fixed/Sticky Spinner Wheel, Right = Scrollable 35 Questions -->
+      <div class="quiz-two-frame">
+        <!-- LEFT FRAME: Stationary/Fixed Circular Spinner Wheel -->
+        <aside id="spinnerFixedFrame" class="spinner-fixed-frame glass-panel border-2 border-amber-400/35 p-4 sm:p-5 shadow-2xl mb-5 lg:mb-0">
+          <div class="flex items-center justify-between gap-2 border-b border-slate-800 pb-2.5">
+            <div>
+              <span class="text-[11px] font-bold uppercase tracking-wider text-amber-400">ป้ายวงกลมติดหน้าจอ (ไม่เลื่อนหนี)</span>
+              <h2 class="text-base font-extrabold text-white">🎡 สุ่มผู้เล่น &amp; คะแนนเดิมพัน</h2>
             </div>
-
-            <div class="relative overflow-hidden rounded-2xl border border-slate-800 bg-[#040711]">
-              <canvas id="solarCanvas" height="440"></canvas>
-            </div>
-          </div>
-
-          <div class="mt-4">
-            <div class="mb-2 text-xs font-semibold text-slate-400">เลือกวัตถุท้องฟ้าเพื่อดูรายละเอียดและเปรียบเทียบ:</div>
-            <div id="planetButtonsContainer" class="flex flex-wrap gap-1.5 sm:gap-2"></div>
-          </div>
-        </div>
-
-        <div class="glass-panel p-5 sm:p-6 xl:col-span-5 flex flex-col justify-between">
-          <div id="planetDetailPanel"></div>
-        </div>
-      </div>
-
-      <!-- Comparison Table of All 8 Planets -->
-      <div class="glass-panel p-5 sm:p-6 overflow-x-auto">
-        <h3 class="text-base font-extrabold text-white sm:text-lg mb-3">
-          📊 ตารางเปรียบเทียบดาวเคราะห์ทั้ง 8 ดวง (เรียงจากใกล้ไปไกลดวงอาทิตย์)
-        </h3>
-        <table class="w-full min-w-[680px] text-left text-xs sm:text-sm text-slate-200 border-collapse">
-          <thead>
-            <tr class="border-b border-slate-700 text-amber-300">
-              <th class="py-2.5 px-3">ลำดับ</th>
-              <th class="py-2.5 px-3">ชื่อดาวเคราะห์</th>
-              <th class="py-2.5 px-3">ประเภท</th>
-              <th class="py-2.5 px-3">ดวงจันทร์บริวาร</th>
-              <th class="py-2.5 px-3">จุดเด่นสำคัญที่ข้อสอบชอบออก</th>
-            </tr>
-          </thead>
-          <tbody id="planetComparisonTableBody" class="divide-y divide-slate-800/80"></tbody>
-        </table>
-      </div>
-
-      <!-- Other Objects in the Solar System -->
-      <div class="glass-panel p-5 sm:p-6">
-        <h3 class="text-base font-extrabold text-white sm:text-lg mb-4">
-          ☄️ วัตถุท้องฟ้าอื่นๆ ในระบบสุริยะที่ต้องรู้จัก
-        </h3>
-        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <div class="glass-card p-4">
-            <div class="text-2xl">🌕</div>
-            <h4 class="mt-2 font-bold text-amber-300">ดวงจันทร์บริวาร (Moons)</h4>
-            <p class="mt-1 text-xs sm:text-sm text-slate-300 leading-relaxed">
-              วัตถุท้องฟ้าที่โคจรรอบดาวเคราะห์ เช่น ดวงจันทร์ของโลก โลกมี 1 ดวง ส่วนดาวพฤหัสบดีและดาวเสาร์มีหลายสิบดวง
-            </p>
-          </div>
-          <div class="glass-card p-4">
-            <div class="text-2xl">🪨</div>
-            <h4 class="mt-2 font-bold text-emerald-300">ดาวเคราะห์น้อย (Asteroids)</h4>
-            <p class="mt-1 text-xs sm:text-sm text-slate-300 leading-relaxed">
-              วัตถุที่เป็นหินและโลหะขนาดเล็กกว่าดาวเคราะห์ ส่วนใหญ่อยู่รวมกันเป็น <strong class="text-white">แถบดาวเคราะห์น้อย</strong> ระหว่างวงโคจรดาวอังคารกับดาวพฤหัสบดี
-            </p>
-          </div>
-          <div class="glass-card p-4">
-            <div class="text-2xl">☄️</div>
-            <h4 class="mt-2 font-bold text-sky-300">ดาวหาง (Comets)</h4>
-            <p class="mt-1 text-xs sm:text-sm text-slate-300 leading-relaxed">
-              ก้อนน้ำแข็ง ฝุ่น และแก๊ส เมื่อโคจรเข้าใกล้ดวงอาทิตย์ความร้อนจะทำให้เกิด <strong class="text-white">หัวและหางสว่าง</strong> โดยหางดาวหางจะชี้ไปทางตรงข้ามดวงอาทิตย์เสมอ
-            </p>
-          </div>
-          <div class="glass-card p-4">
-            <div class="text-2xl">🪐</div>
-            <h4 class="mt-2 font-bold text-purple-300">ดาวเคราะห์แคระ (Dwarf Planets)</h4>
-            <p class="mt-1 text-xs sm:text-sm text-slate-300 leading-relaxed">
-              วัตถุทรงกลมที่โคจรรอบดวงอาทิตย์ แต่ขนาดเล็กและยังไม่สามารถกวาดล้างวัตถุรอบวงโคจรได้หมด เช่น <strong class="text-white">พลูโต ซีรีส</strong>
-            </p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ========================================================= -->
-    <!-- TAB 2: การเกิดกลางวันและกลางคืน (DAY & NIGHT)               -->
-    <!-- ========================================================= -->
-    <section id="section-lab2" class="tab-section hidden space-y-6">
-      <div class="glass-panel p-5 sm:p-6">
-        <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-          <div>
-            <span class="text-xs font-bold uppercase tracking-wider text-sky-400">บทเรียนที่ 2 • ปรากฏการณ์ของโลก</span>
-            <h2 class="mt-1 text-xl font-extrabold text-white sm:text-2xl">
-              การเกิดกลางวันและกลางคืน: โลกหมุนรอบตัวเอง (แกนเอียง 23.5°)
-            </h2>
-            <p class="mt-1.5 max-w-3xl text-sm leading-relaxed text-slate-300">
-              โลกหมุนรอบตัวเองครบรอบใช้เวลาประมาณ <strong class="text-amber-300">24 ชั่วโมง (1 วัน)</strong> จาก<strong class="text-emerald-300">ทิศตะวันตกไปทิศตะวันออก</strong> (ทวนเข็มนาฬิกาเมื่อมองจากขั้วโลกเหนือ) แกนโลกเอียง <strong class="text-sky-300">23.5°</strong> สังเกตหมุด <strong class="text-rose-300">ประเทศไทย 🇹🇭</strong> หมุนผ่านเส้นแบ่งกลางวัน–กลางคืนจริง
-            </p>
-          </div>
-          <div class="flex flex-wrap gap-2">
-            <button id="toggleDayNightBtn" class="rounded-xl bg-sky-400 px-4 py-2 text-sm font-bold text-slate-950 hover:bg-sky-300 transition">
-              ⏸ หยุด/หมุนโลก
-            </button>
-            <button id="toggleTerminatorBtn" class="rounded-xl bg-slate-800 px-4 py-2 text-sm font-semibold text-slate-200 border border-slate-700 hover:bg-slate-700 transition">
-              เส้น Terminator: เปิด
-            </button>
-            <button id="toggleTiltBtn" class="rounded-xl bg-slate-800 px-4 py-2 text-sm font-semibold text-slate-200 border border-slate-700 hover:bg-slate-700 transition">
-              แกนเอียง 23.5°: เปิด
+            <button id="spinnerSoundQuickBtn" title="เปิด/ปิดเสียงวงล้อ" class="rounded-lg bg-slate-800 px-2.5 py-1 text-xs font-bold text-emerald-300 border border-slate-700 hover:bg-slate-700">
+              🔊
             </button>
           </div>
-        </div>
-      </div>
 
-      <div class="grid grid-cols-1 gap-6 xl:grid-cols-12">
-        <div class="glass-panel p-4 sm:p-5 xl:col-span-8">
-          <div class="mb-3 flex flex-wrap items-center justify-between gap-3">
-            <div class="flex items-center gap-2">
-              <span class="rounded-lg bg-sky-400/20 px-2.5 py-1 text-xs font-bold text-sky-300">
-                จำลองโลกหมุนรอบตัวเอง &amp; หมุดตำแหน่งประเทศไทย
-              </span>
-            </div>
-            <div class="flex items-center gap-2">
-              <label for="earthSpinRange" class="text-xs text-slate-300">ความเร็วหมุน:</label>
-              <input id="earthSpinRange" type="range" min="0" max="4" step="0.25" value="1" class="w-24 sm:w-32" />
-              <span id="earthSpinLabel" class="w-10 text-right text-xs font-bold text-sky-300">1.0x</span>
-            </div>
-          </div>
-
-          <div class="relative overflow-hidden rounded-2xl border border-slate-800 bg-[#050814]">
-            <canvas id="dayNightCanvas" height="430"></canvas>
-          </div>
-
-          <div class="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-slate-900/80 p-3 border border-slate-800">
-            <span class="text-xs sm:text-sm font-semibold text-slate-200">
-              📍 เลือกตำแหน่งหมุดสังเกตบนโลก:
-            </span>
-            <div class="flex flex-wrap gap-2">
-              <button data-obs-offset="0" class="obs-pos-btn rounded-lg bg-amber-400/20 px-3 py-1.5 text-xs font-bold text-amber-300 border border-amber-400/40">
-                🇹🇭 ประเทศไทย (จุดที่ 1)
-              </button>
-              <button data-obs-offset="90" class="obs-pos-btn rounded-lg bg-slate-800 px-3 py-1.5 text-xs font-semibold text-slate-300 border border-slate-700 hover:bg-slate-700">
-                ห่างไป +90° (ตะวันออก)
-              </button>
-              <button data-obs-offset="180" class="obs-pos-btn rounded-lg bg-slate-800 px-3 py-1.5 text-xs font-semibold text-slate-300 border border-slate-700 hover:bg-slate-700">
-                ฝั่งตรงข้ามโลก (+180°)
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <div class="glass-panel p-5 sm:p-6 xl:col-span-4 flex flex-col justify-between space-y-4">
-          <div>
-            <h3 class="text-base font-extrabold text-white">สถานะหมุดสังเกตแบบเรียลไทม์</h3>
-            <div id="observerStatusBox" class="mt-3 rounded-2xl border border-amber-400/30 bg-gradient-to-br from-amber-500/15 to-indigo-950/50 p-4"></div>
-
-            <div class="mt-4 space-y-3 text-sm text-slate-300">
-              <div class="rounded-xl bg-slate-900/75 p-3.5 border border-slate-800">
-                <div class="font-bold text-emerald-300">🔄 ทิศทางการหมุนของโลก</div>
-                <p class="mt-1 text-xs sm:text-sm leading-relaxed">
-                  หมุนจาก<strong class="text-white">ตะวันตก → ตะวันออก</strong> หากมองจากเหนือขั้วโลกเหนือจะเห็นหมุน<strong class="text-white">ทวนเข็มนาฬิกา</strong>
-                </p>
-              </div>
-              <div class="rounded-xl bg-slate-900/75 p-3.5 border border-slate-800">
-                <div class="font-bold text-sky-300">📐 แกนหมุนของโลกเอียง 23.5°</div>
-                <p class="mt-1 text-xs sm:text-sm leading-relaxed">
-                  แกนหมุนที่เชื่อมขั้วโลกเหนือและขั้วโลกใต้เอียงทำมุม <strong class="text-white">23.5 องศา</strong> กับแนวตั้งฉากของระนาบวงโคจร
-                </p>
-              </div>
-              <div class="rounded-xl bg-slate-900/75 p-3.5 border border-slate-800">
-                <div class="font-bold text-amber-300">🌗 เส้นแบ่งกลางวัน–กลางคืน (Terminator)</div>
-                <p class="mt-1 text-xs sm:text-sm leading-relaxed">
-                  แนวรอยต่อระหว่างซีกสว่างและซีกมืด บริเวณใกล้เส้นนี้จะเป็นช่วง<strong class="text-white">เช้าตรู่ (รุ่งอรุณ)</strong> หรือ<strong class="text-white">พลบค่ำ (สนธยา)</strong>
-                </p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ========================================================= -->
-    <!-- TAB 3: การขึ้นและตกของดวงอาทิตย์และการเกิดทิศ (SUN & DIRS) -->
-    <!-- ========================================================= -->
-    <section id="section-lab3" class="tab-section hidden space-y-6">
-      <div class="glass-panel p-5 sm:p-6">
-        <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-          <div>
-            <span class="text-xs font-bold uppercase tracking-wider text-emerald-400">บทเรียนที่ 3 • ปรากฏการณ์ของโลกและการหาทิศ</span>
-            <h2 class="mt-1 text-xl font-extrabold text-white sm:text-2xl">
-              การขึ้นและตกของดวงอาทิตย์ การเกิดทิศ เข็มทิศ 4 ทิศ และเงาของวัตถุ
-            </h2>
-            <p class="mt-1.5 max-w-3xl text-sm leading-relaxed text-slate-300">
-              ผู้สังเกตยืน<strong class="text-emerald-300">หันหน้าไปทางทิศเหนือ</strong>: ขวามือเป็น<strong class="text-sky-300">ทิศตะวันออก</strong> ซ้ายมือเป็น<strong class="text-amber-300">ทิศตะวันตก</strong> ด้านหลังเป็น<strong class="text-rose-300">ทิศใต้</strong> ดวงอาทิตย์ขึ้นทางทิศตะวันออก ผ่านกลางฟ้า และตกทางทิศตะวันตก
-            </p>
-          </div>
-          <div class="flex flex-wrap gap-2">
-            <button data-preset-time="07:00" class="time-preset-btn rounded-xl bg-amber-400/20 px-3.5 py-2 text-xs sm:text-sm font-bold text-amber-300 border border-amber-400/40 hover:bg-amber-400/30">
-              🌅 เช้า (07:00)
-            </button>
-            <button data-preset-time="12:00" class="time-preset-btn rounded-xl bg-sky-400/20 px-3.5 py-2 text-xs sm:text-sm font-bold text-sky-300 border border-sky-400/40 hover:bg-sky-400/30">
-              ☀️ เที่ยง (12:00)
-            </button>
-            <button data-preset-time="17:30" class="time-preset-btn rounded-xl bg-orange-500/20 px-3.5 py-2 text-xs sm:text-sm font-bold text-orange-300 border border-orange-500/40 hover:bg-orange-500/30">
-              🌇 เย็น (17:30)
-            </button>
-          </div>
-        </div>
-      </div>
-
-      <div class="grid grid-cols-1 gap-6 xl:grid-cols-12">
-        <div class="glass-panel p-4 sm:p-5 xl:col-span-8">
-          <div class="mb-3 flex flex-wrap items-center justify-between gap-3">
-            <div class="flex items-center gap-2">
-              <span class="rounded-lg bg-emerald-400/20 px-2.5 py-1 text-xs font-bold text-emerald-300">
-                จำลองท้องฟ้า เข็มทิศ 4 ทิศ &amp; เงาผู้สังเกต
-              </span>
-            </div>
-            <div class="flex items-center gap-2">
-              <label for="dayTimeSlider" class="text-xs text-slate-300">เลื่อนเวลา:</label>
-              <input id="dayTimeSlider" type="range" min="360" max="1080" step="10" value="420" class="w-32 sm:w-44" />
-              <span id="dayTimeReadout" class="w-16 text-right text-sm font-extrabold text-amber-300">07:00 น.</span>
-            </div>
-          </div>
-
-          <div class="relative overflow-hidden rounded-2xl border border-slate-800">
-            <canvas id="sunDirectionCanvas" height="440"></canvas>
-          </div>
-
-          <div class="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-slate-900/80 p-3 border border-slate-800">
-            <button id="toggleSunSweepBtn" class="rounded-xl bg-emerald-400 px-4 py-2 text-xs sm:text-sm font-bold text-slate-950 hover:bg-emerald-300 transition">
-              ▶ เล่นการเคลื่อนที่ตลอดวัน
-            </button>
-            <span class="text-xs sm:text-sm text-slate-300">
-              สังเกต: <strong class="text-amber-300">เงาเกิดด้านตรงข้ามกับดวงอาทิตย์เสมอ</strong> และสั้นที่สุดช่วงเที่ยง!
-            </span>
-          </div>
-        </div>
-
-        <div class="glass-panel p-5 sm:p-6 xl:col-span-4 flex flex-col justify-between space-y-4">
-          <div>
-            <h3 class="text-base font-extrabold text-white">วิเคราะห์ช่วงเวลานี้ &amp; เข็มทิศ</h3>
-            <div id="sunAnalysisBox" class="mt-3 rounded-2xl border border-emerald-400/30 bg-slate-900/85 p-4 space-y-2 text-sm"></div>
-
-            <div class="mt-4 rounded-xl bg-slate-900/75 p-4 border border-slate-800 space-y-2.5 text-xs sm:text-sm text-slate-300">
-              <div class="font-bold text-amber-300">🧭 หลักการหันหน้าหาทิศทั้ง 4</div>
-              <div class="grid grid-cols-2 gap-2 pt-1">
-                <div class="rounded-lg bg-slate-950/70 p-2.5 border border-slate-800">
-                  <span class="text-emerald-300 font-bold">หน้า</span> = เหนือ (N)
-                </div>
-                <div class="rounded-lg bg-slate-950/70 p-2.5 border border-slate-800">
-                  <span class="text-rose-300 font-bold">หลัง</span> = ใต้ (S)
-                </div>
-                <div class="rounded-lg bg-slate-950/70 p-2.5 border border-slate-800">
-                  <span class="text-sky-300 font-bold">ขวา</span> = ตะวันออก (E)
-                </div>
-                <div class="rounded-lg bg-slate-950/70 p-2.5 border border-slate-800">
-                  <span class="text-amber-300 font-bold">ซ้าย</span> = ตะวันตก (W)
-                </div>
-              </div>
-              <p class="pt-1 leading-relaxed">
-                <strong class="text-white">ความยาวเงา:</strong> ตอนเช้าและเย็นดวงอาทิตย์อยู่ต่ำ เงาจึง<strong class="text-amber-300">ยาว</strong> ตอนเที่ยงดวงอาทิตย์อยู่สูง เงาจึง<strong class="text-sky-300">สั้น</strong>
-              </p>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ========================================================= -->
-    <!-- TAB 4: โหมดนำสอน 1 ชั่วโมง (60-MIN LESSON GUIDE)          -->
-    <!-- ========================================================= -->
-    <section id="section-guide" class="tab-section hidden space-y-6">
-      <div class="glass-panel p-5 sm:p-6">
-        <div class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-          <div>
-            <span class="text-xs font-bold uppercase tracking-wider text-indigo-400">โหมดครูผู้สอน • บ้านกวดวิชาพระจอมเกล้าติวเตอร์</span>
-            <h2 class="mt-1 text-xl font-extrabold text-white sm:text-2xl">
-              คู่มือการสอน 1 ชั่วโมง (60 นาที) โดยครูตู่: ระบบสุริยะและปรากฏการณ์ของโลก
-            </h2>
-            <p class="mt-1 text-sm text-slate-300">
-              แบ่งเวลาชัดเจน 4 ช่วง พร้อมสคริปต์คำถามกระตุ้นคิดและนาฬิกาจับเวลาสอนสด
-            </p>
-          </div>
-          <div class="flex items-center gap-2 rounded-2xl bg-slate-900 p-3 border border-slate-800">
-            <span class="text-xs text-slate-400">จับเวลาสอน:</span>
-            <span id="lessonTimerDisplay" class="font-mono text-lg font-extrabold text-amber-300">00:00</span>
-            <button id="toggleLessonTimerBtn" class="rounded-lg bg-emerald-400 px-3 py-1 text-xs font-bold text-slate-950 hover:bg-emerald-300">
-              เริ่มจับเวลา
-            </button>
-            <button id="resetLessonTimerBtn" class="rounded-lg bg-slate-800 px-2.5 py-1 text-xs font-semibold text-slate-300 hover:bg-slate-700">
-              รีเซ็ต
-            </button>
-          </div>
-        </div>
-      </div>
-
-      <div id="lessonBlocksContainer" class="grid grid-cols-1 gap-5 lg:grid-cols-2"></div>
-    </section>
-
-    <!-- ========================================================= -->
-    <!-- TAB 5: ข้อสอบ 35 ข้อ + วงล้อสุ่มผู้เล่นและคะแนน           -->
-    <!-- ========================================================= -->
-    <section id="section-quiz" class="tab-section hidden space-y-6">
-      <!-- Live 2-Player Scoreboard & Interactive Spinner Wheel -->
-      <div class="glass-panel p-5 sm:p-6">
-        <div class="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between border-b border-slate-800 pb-4">
-          <div>
-            <span class="text-xs font-bold uppercase tracking-wider text-amber-400">เกมตอบคำถามชิงแชมป์ • สุ่มผู้เล่นและคะแนนก่อนตอบ</span>
-            <h2 class="mt-1 text-xl font-extrabold text-white sm:text-2xl">
-              วงล้อสุ่มผู้เล่น ("เบ็นเท็น" vs "เพื่อนใหม่") &amp; ข้อสอบ 35 ข้อ
-            </h2>
-            <p class="mt-1 text-xs sm:text-sm text-slate-300">
-              หมุนวงล้อก่อนตอบแต่ละข้อ! ตอบถูกได้ <strong class="text-emerald-300">+1, +2, +3 หรือ +4 คะแนน</strong> ตามช่องที่หมุนได้ • ตอบผิดหัก <strong class="text-rose-300">-0.1 คะแนน</strong>
-            </p>
-          </div>
-          <div class="flex flex-wrap gap-2">
-            <button id="jumpUnansweredBtn" class="rounded-xl bg-sky-400/20 px-3.5 py-2 text-xs sm:text-sm font-bold text-sky-300 border border-sky-400/40 hover:bg-sky-400/30">
-              📍 ไปข้อที่ยังไม่ทำ
-            </button>
-            <button id="reshuffleQuizBtn" class="rounded-xl bg-amber-400 px-4 py-2 text-xs sm:text-sm font-bold text-slate-950 hover:bg-amber-300 transition">
-              🔀 สลับตัวเลือก &amp; รีเซ็ตเกมใหม่
-            </button>
-          </div>
-        </div>
-
-        <!-- Spinner + 2-Player Scoreboard Grid -->
-        <div class="mt-5 grid grid-cols-1 gap-6 lg:grid-cols-12 items-center">
-          <!-- Left: Circular Spinner Wheel -->
-          <div class="lg:col-span-5 flex flex-col items-center">
-            <div class="relative w-full max-w-[330px] flex flex-col items-center">
+          <!-- Circular Spinner Wheel -->
+          <div class="mt-3 flex flex-col items-center">
+            <div class="relative w-full max-w-[270px] flex flex-col items-center">
               <!-- Top Pointer Triangle -->
-              <div class="z-10 -mb-3 flex flex-col items-center">
-                <div class="h-0 w-0 border-x-[14px] border-t-[24px] border-x-transparent border-t-amber-400 drop-shadow-[0_4px_8px_rgba(251,191,36,0.7)]"></div>
+              <div class="pointer-events-none z-20 -mb-2.5 flex flex-col items-center">
+                <div class="h-0 w-0 border-x-[13px] border-t-[22px] border-x-transparent border-t-amber-400 drop-shadow-[0_4px_8px_rgba(251,191,36,0.8)]"></div>
               </div>
-              <canvas id="spinnerCanvas" width="340" height="340"></canvas>
+              <canvas id="spinnerCanvas" width="320" height="320" class="cursor-pointer" title="คลิกที่วงล้อหรือปุ่มด้านล่างเพื่อหมุน"></canvas>
             </div>
 
-            <button
-              id="spinWheelBtn"
-              class="mt-4 w-full max-w-[330px] rounded-2xl bg-gradient-to-r from-amber-400 via-orange-500 to-rose-500 px-5 py-3.5 text-sm sm:text-base font-extrabold text-slate-950 shadow-lg shadow-orange-500/30 hover:brightness-110 active:scale-[0.99] transition"
-            >
-              🎡 หมุนวงล้อสุ่มผู้เล่นและคะแนน!
-            </button>
-          </div>
-
-          <!-- Right: Scoreboard & Current Turn Banner -->
-          <div class="lg:col-span-7 space-y-4">
-            <!-- 2 Player Cards -->
-            <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <!-- Player 1: เบ็นเท็น -->
-              <div id="playerCardBen10" class="rounded-2xl border-2 border-emerald-400/40 bg-gradient-to-br from-emerald-500/15 to-slate-900/90 p-4 transition-all">
-                <div class="flex items-center justify-between">
-                  <div class="flex items-center gap-2.5">
-                    <span class="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-400/20 text-2xl border border-emerald-400/40">⌚</span>
-                    <div>
-                      <div class="text-xs font-semibold text-emerald-300">ผู้เล่นที่ 1</div>
-                      <div class="text-lg font-extrabold text-white">เบ็นเท็น</div>
-                    </div>
-                  </div>
-                  <span id="ben10TurnBadge" class="hidden rounded-full bg-emerald-400 px-2.5 py-0.5 text-xs font-extrabold text-slate-950">
-                    ตาของเบ็นเท็น!
-                  </span>
-                </div>
-                <div class="mt-3 flex items-baseline justify-between border-t border-slate-800 pt-2.5">
-                  <span class="text-xs text-slate-400">คะแนนสะสม:</span>
-                  <span id="ben10ScoreDisplay" class="font-mono text-2xl font-extrabold text-emerald-300">0.0 คะแนน</span>
-                </div>
-              </div>
-
-              <!-- Player 2: เพื่อนใหม่ -->
-              <div id="playerCardFriend" class="rounded-2xl border-2 border-sky-400/40 bg-gradient-to-br from-sky-500/15 to-slate-900/90 p-4 transition-all">
-                <div class="flex items-center justify-between">
-                  <div class="flex items-center gap-2.5">
-                    <span class="flex h-11 w-11 items-center justify-center rounded-xl bg-sky-400/20 text-2xl border border-sky-400/40">🚀</span>
-                    <div>
-                      <div class="text-xs font-semibold text-sky-300">ผู้เล่นที่ 2</div>
-                      <div class="text-lg font-extrabold text-white">เพื่อนใหม่</div>
-                    </div>
-                  </div>
-                  <span id="friendTurnBadge" class="hidden rounded-full bg-sky-400 px-2.5 py-0.5 text-xs font-extrabold text-slate-950">
-                    ตาของเพื่อนใหม่!
-                  </span>
-                </div>
-                <div class="mt-3 flex items-baseline justify-between border-t border-slate-800 pt-2.5">
-                  <span class="text-xs text-slate-400">คะแนนสะสม:</span>
-                  <span id="friendScoreDisplay" class="font-mono text-2xl font-extrabold text-sky-300">0.0 คะแนน</span>
-                </div>
-              </div>
-            </div>
-
-            <!-- Active Turn Announcement Banner -->
-            <div id="activeTurnBanner" class="rounded-2xl border border-amber-400/40 bg-amber-500/10 p-4 text-center sm:text-left">
-              <div class="text-sm sm:text-base font-extrabold text-amber-300">
-                🎯 กดปุ่ม "หมุนวงล้อสุ่มผู้เล่นและคะแนน!" เพื่อเริ่มสุ่มผู้เล่นและเดิมพันคะแนนก่อนตอบข้อถัดไป
-              </div>
-              <p class="mt-1 text-xs sm:text-sm text-slate-300">
-                เมื่อวงล้อหยุด ระบบจะปลดล็อกตัวเลือกข้อสอบให้ผู้เล่นคนนั้นตอบทันที (หากยังไม่ตอบ สามารถกดหมุนวงล้อใหม่ได้)
-              </p>
-            </div>
-
-            <!-- Quiz Progress Bar -->
-            <div class="rounded-2xl bg-slate-900/90 p-4 border border-slate-800">
-              <div class="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
-                <div>
-                  ทำไปแล้ว: <strong id="quizAnsweredCount" class="text-white">0</strong> / 35 ข้อ
-                  <span class="mx-2 text-slate-600">|</span>
-                  ตอบถูก: <strong id="quizCorrectCount" class="text-emerald-400">0</strong> ข้อ
-                </div>
-                <div id="quizAccuracyLabel" class="font-bold text-amber-300">ความแม่นยำ: 0%</div>
-              </div>
-              <div class="mt-2 h-2.5 w-full overflow-hidden rounded-full bg-slate-800">
-                <div id="quizProgressBar" class="h-full rounded-full bg-gradient-to-r from-amber-400 via-emerald-400 to-sky-400 transition-all duration-300" style="width: 0%"></div>
-              </div>
+            <div class="mt-3 flex w-full items-center gap-2">
+              <button
+                id="spinWheelBtn"
+                type="button"
+                class="flex-1 cursor-pointer rounded-xl bg-gradient-to-r from-amber-400 via-orange-500 to-rose-500 px-4 py-3 text-sm font-extrabold text-slate-950 shadow-lg shadow-orange-500/30 hover:brightness-110 active:scale-[0.99] transition"
+              >
+                🎡 หมุนป้ายวงกลมสุ่มผู้เล่น!
+              </button>
+              <button
+                id="resetTurnSpinBtn"
+                type="button"
+                title="ล้างตาปัจจุบันเพื่อหมุนวงล้อใหม่"
+                class="cursor-pointer rounded-xl border border-slate-700 bg-slate-800 px-3 py-3 text-xs font-bold text-slate-200 hover:border-amber-400/50 hover:text-amber-300 transition"
+              >
+                หมุนใหม่
+              </button>
             </div>
           </div>
+
+          <!-- Active Turn & Stake Readout inside Fixed Frame -->
+          <div id="activeTurnBanner" class="mt-3 rounded-xl border border-amber-400/40 bg-amber-500/10 p-3 text-center">
+            <div class="text-xs sm:text-sm font-extrabold text-amber-300">
+              🎯 กดปุ่ม "หมุนป้ายวงกลมสุ่มผู้เล่น!"
+            </div>
+            <p class="mt-1 text-[11px] sm:text-xs text-slate-300">
+              ตอบถูกได้ <strong class="text-emerald-300">+1, +2, +3 หรือ +4</strong> • ตอบผิด <strong class="text-rose-300">-0.1</strong>
+            </p>
+          </div>
+
+          <!-- Compact Progress & Controls -->
+          <div class="mt-3 rounded-xl bg-slate-900/90 p-3 border border-slate-800 space-y-2.5">
+            <div class="flex items-center justify-between text-xs">
+              <span class="text-slate-300">ทำแล้ว <strong id="quizAnsweredCount" class="text-white">0</strong>/35 ข้อ</span>
+              <span class="text-emerald-400 font-bold">ถูก <strong id="quizCorrectCount">0</strong> (<span id="quizAccuracyLabel">0%</span>)</span>
+            </div>
+            <div class="h-2 w-full overflow-hidden rounded-full bg-slate-800">
+              <div id="quizProgressBar" class="h-full rounded-full bg-gradient-to-r from-amber-400 via-emerald-400 to-sky-400 transition-all duration-300" style="width: 0%"></div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-1.5 pt-1">
+              <button id="jumpUnansweredBtn" class="rounded-lg bg-sky-500/20 px-2.5 py-1.5 text-xs font-bold text-sky-300 border border-sky-400/35 hover:bg-sky-500/30">
+                📍 ข้อถัดไป
+              </button>
+              <button id="reshuffleQuizBtn" class="rounded-lg bg-rose-500/20 px-2.5 py-1.5 text-xs font-bold text-rose-300 border border-rose-400/35 hover:bg-rose-500/30">
+                🔄 เริ่มเกมใหม่
+              </button>
+            </div>
+          </div>
+        </aside>
+
+        <!-- RIGHT FRAME: Champion Summary + All 35 Scrollable Exam Questions -->
+        <div class="space-y-4 min-w-0">
+          <!-- Champion & Topic-wise Summary Card -->
+          <div id="topicSummaryCard" class="glass-panel p-4 sm:p-5">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <h3 class="text-sm sm:text-base font-extrabold text-white">🏆 สรุปผลการแข่งขัน &amp; วิเคราะห์จุดแข็ง–จุดอ่อน (35 ข้อ)</h3>
+              <span id="quizCompletionStatus" class="rounded-full bg-slate-800 px-3 py-1 text-xs font-semibold text-slate-300">
+                กำลังแข่งขัน...
+              </span>
+            </div>
+
+            <!-- Winner Banner -->
+            <div id="championBanner" class="mb-3 hidden rounded-2xl border border-amber-400/50 bg-gradient-to-r from-amber-500/20 via-orange-500/15 to-emerald-500/20 p-4 text-center"></div>
+
+            <div id="topicBreakdownGrid" class="grid grid-cols-1 gap-2.5 md:grid-cols-3"></div>
+          </div>
+
+          <!-- Questions List (All 35 Questions on One Page) -->
+          <div id="quizQuestionsContainer" class="space-y-4"></div>
         </div>
       </div>
-
-      <!-- Champion & Topic-wise Summary Card -->
-      <div id="topicSummaryCard" class="glass-panel p-5 sm:p-6">
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
-          <h3 class="text-base font-extrabold text-white sm:text-lg">🏆 สรุปผลการแข่งขัน &amp; วิเคราะห์จุดแข็ง–จุดอ่อนแยกตาม 3 หมวดเนื้อหา</h3>
-          <span id="quizCompletionStatus" class="rounded-full bg-slate-800 px-3 py-1 text-xs font-semibold text-slate-300">
-            กำลังแข่งขัน...
-          </span>
-        </div>
-
-        <!-- Winner Banner (Shown prominently when 35/35 completed, or live status) -->
-        <div id="championBanner" class="mb-4 hidden rounded-2xl border border-amber-400/50 bg-gradient-to-r from-amber-500/20 via-orange-500/15 to-emerald-500/20 p-4 text-center"></div>
-
-        <div id="topicBreakdownGrid" class="grid grid-cols-1 gap-3 md:grid-cols-3"></div>
-      </div>
-
-      <!-- Questions List (All 35 Questions on One Page) -->
-      <div id="quizQuestionsContainer" class="space-y-4"></div>
     </section>
   </main>
 
@@ -733,97 +462,117 @@
       enabled: true,
 
       ensureContext() {
-        if (!this.enabled) return null;
-        if (!this.ctx) {
-          const AudioCtx = window.AudioContext || window.webkitAudioContext;
-          if (AudioCtx) {
-            this.ctx = new AudioCtx();
+        try {
+          if (!this.enabled) return null;
+          if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (AudioCtx) {
+              this.ctx = new AudioCtx();
+            }
           }
+          if (this.ctx && this.ctx.state === 'suspended') {
+            this.ctx.resume().catch(() => {});
+          }
+          return this.ctx;
+        } catch (err) {
+          return null;
         }
-        if (this.ctx && this.ctx.state === 'suspended') {
-          this.ctx.resume().catch(() => {});
-        }
-        return this.ctx;
       },
 
       // Crisp peg click sound when wheel pointer crosses a slice divider
       playTick(speedRatio = 1) {
-        const ctx = this.ensureContext();
-        if (!ctx) return;
-        const now = ctx.currentTime;
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
+        try {
+          const ctx = this.ensureContext();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
 
-        osc.type = 'triangle';
-        const baseFreq = 520 + Math.min(480, speedRatio * 340);
-        osc.frequency.setValueAtTime(baseFreq, now);
-        osc.frequency.exponentialRampToValueAtTime(160, now + 0.045);
+          osc.type = 'triangle';
+          const baseFreq = 520 + Math.min(480, speedRatio * 340);
+          osc.frequency.setValueAtTime(baseFreq, now);
+          osc.frequency.exponentialRampToValueAtTime(160, now + 0.045);
 
-        gain.gain.setValueAtTime(0.24, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.048);
+          gain.gain.setValueAtTime(0.24, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.048);
 
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start(now);
-        osc.stop(now + 0.05);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.05);
+        } catch (err) {
+          // Ignore audio playback errors so animation never stalls
+        }
       },
 
       // Exciting fanfare when spinner lands on a player & points
       playFanfare() {
-        const ctx = this.ensureContext();
-        if (!ctx) return;
-        const notes = [523.25, 659.25, 783.99, 1046.5]; // C5, E5, G5, C6
-        notes.forEach((freq, idx) => {
-          const start = ctx.currentTime + idx * 0.09;
-          const osc = ctx.createOscillator();
-          const gain = ctx.createGain();
-          osc.type = 'triangle';
-          osc.frequency.setValueAtTime(freq, start);
-          gain.gain.setValueAtTime(0.22, start);
-          gain.gain.exponentialRampToValueAtTime(0.001, start + 0.35);
-          osc.connect(gain);
-          gain.connect(ctx.destination);
-          osc.start(start);
-          osc.stop(start + 0.36);
-        });
+        try {
+          const ctx = this.ensureContext();
+          if (!ctx) return;
+          const notes = [523.25, 659.25, 783.99, 1046.5]; // C5, E5, G5, C6
+          notes.forEach((freq, idx) => {
+            const start = ctx.currentTime + idx * 0.09;
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(freq, start);
+            gain.gain.setValueAtTime(0.22, start);
+            gain.gain.exponentialRampToValueAtTime(0.001, start + 0.35);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(start);
+            osc.stop(start + 0.36);
+          });
+        } catch (err) {
+          // Ignore audio playback errors
+        }
       },
 
       // Cheerful chime when answer is correct
       playCorrect() {
-        const ctx = this.ensureContext();
-        if (!ctx) return;
-        const notes = [587.33, 739.99, 880, 1174.66]; // D5, F#5, A5, D6
-        notes.forEach((freq, idx) => {
-          const start = ctx.currentTime + idx * 0.075;
-          const osc = ctx.createOscillator();
-          const gain = ctx.createGain();
-          osc.type = 'sine';
-          osc.frequency.setValueAtTime(freq, start);
-          gain.gain.setValueAtTime(0.25, start);
-          gain.gain.exponentialRampToValueAtTime(0.001, start + 0.38);
-          osc.connect(gain);
-          gain.connect(ctx.destination);
-          osc.start(start);
-          osc.stop(start + 0.4);
-        });
+        try {
+          const ctx = this.ensureContext();
+          if (!ctx) return;
+          const notes = [587.33, 739.99, 880, 1174.66]; // D5, F#5, A5, D6
+          notes.forEach((freq, idx) => {
+            const start = ctx.currentTime + idx * 0.075;
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, start);
+            gain.gain.setValueAtTime(0.25, start);
+            gain.gain.exponentialRampToValueAtTime(0.001, start + 0.38);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(start);
+            osc.stop(start + 0.4);
+          });
+        } catch (err) {
+          // Ignore audio playback errors
+        }
       },
 
       // Gentle soft descending tone when answer is wrong
       playWrong() {
-        const ctx = this.ensureContext();
-        if (!ctx) return;
-        const now = ctx.currentTime;
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(310, now);
-        osc.frequency.linearRampToValueAtTime(210, now + 0.32);
-        gain.gain.setValueAtTime(0.2, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start(now);
-        osc.stop(now + 0.36);
+        try {
+          const ctx = this.ensureContext();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(310, now);
+          osc.frequency.linearRampToValueAtTime(210, now + 0.32);
+          gain.gain.setValueAtTime(0.2, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.36);
+        } catch (err) {
+          // Ignore audio playback errors
+        }
       }
     };
 
@@ -1714,22 +1463,26 @@
     };
 
     // 8 Slices for the Spinner Wheel: Alternating Ben 10 & Friend with 1, 2, 3, 4 points
-    const SPINNER_SLICES = [
-      { player: 'ben10', label: 'เบ็นเท็น', points: 1, color: '#10b981', textColor: '#042f2e' },
-      { player: 'friend', label: 'เพื่อนใหม่', points: 1, color: '#38bdf8', textColor: '#082f49' },
-      { player: 'ben10', label: 'เบ็นเท็น', points: 2, color: '#34d399', textColor: '#042f2e' },
-      { player: 'friend', label: 'เพื่อนใหม่', points: 2, color: '#60a5fa', textColor: '#082f49' },
-      { player: 'ben10', label: 'เบ็นเท็น', points: 3, color: '#059669', textColor: '#ecfdf5' },
-      { player: 'friend', label: 'เพื่อนใหม่', points: 3, color: '#2563eb', textColor: '#eff6ff' },
-      { player: 'ben10', label: 'เบ็นเท็น', points: 4, color: '#f59e0b', textColor: '#1e1b4b' },
-      { player: 'friend', label: 'เพื่อนใหม่', points: 4, color: '#fb7185', textColor: '#1e1b4b' }
-    ];
+    function getSpinnerSlices() {
+      const p1 = (appState && appState.quiz && appState.quiz.playerNames && appState.quiz.playerNames.ben10) || 'เบ็นเท็น';
+      const p2 = (appState && appState.quiz && appState.quiz.playerNames && appState.quiz.playerNames.friend) || 'เพื่อนใหม่';
+      return [
+        { player: 'ben10', label: p1, points: 1, color: '#10b981', textColor: '#042f2e' },
+        { player: 'friend', label: p2, points: 1, color: '#38bdf8', textColor: '#082f49' },
+        { player: 'ben10', label: p1, points: 2, color: '#34d399', textColor: '#042f2e' },
+        { player: 'friend', label: p2, points: 2, color: '#60a5fa', textColor: '#082f49' },
+        { player: 'ben10', label: p1, points: 3, color: '#059669', textColor: '#ecfdf5' },
+        { player: 'friend', label: p2, points: 3, color: '#2563eb', textColor: '#eff6ff' },
+        { player: 'ben10', label: p1, points: 4, color: '#f59e0b', textColor: '#1e1b4b' },
+        { player: 'friend', label: p2, points: 4, color: '#fb7185', textColor: '#1e1b4b' }
+      ];
+    }
 
     // =========================================================================
     // 3. STATE MANAGEMENT & LOCAL STORAGE (WITH SAFE DECIMAL ARITHMETIC)
     // =========================================================================
 
-    const STORAGE_KEY = 'kru_too_solar_p4_gamified_v2';
+    const STORAGE_KEY = 'kru_too_solar_p4_gamified_v3';
 
     function roundOneDecimal(val) {
       return Math.round(val * 10) / 10;
@@ -1748,7 +1501,7 @@
       return copy;
     }
 
-    function createFreshQuizState() {
+    function createFreshQuizState(existingNames) {
       const shuffledOptionsById = {};
       QUESTIONS_BANK.forEach((q) => {
         shuffledOptionsById[q.id] = fisherYatesShuffle(q.options);
@@ -1757,6 +1510,10 @@
         shuffledOptionsById,
         selectedById: {}, // { [qId]: { chosen: string, player: 'ben10'|'friend', delta: number } }
         hintLevelById: {}, // { [qId]: 0..4 }
+        playerNames: existingNames || {
+          ben10: 'เบ็นเท็น',
+          friend: 'เพื่อนใหม่'
+        },
         scores: {
           ben10: 0,
           friend: 0
@@ -1779,6 +1536,7 @@
                 shuffledOptionsById: parsed.quiz.shuffledOptionsById,
                 selectedById: parsed.quiz.selectedById || {},
                 hintLevelById: parsed.quiz.hintLevelById || {},
+                playerNames: parsed.quiz.playerNames || { ben10: 'เบ็นเท็น', friend: 'เพื่อนใหม่' },
                 scores: parsed.quiz.scores || { ben10: 0, friend: 0 },
                 activeTurn: parsed.quiz.activeTurn || null
               }
@@ -1835,17 +1593,22 @@
 
     function updateSoundToggleUI() {
       const btn = document.getElementById('toggleSoundBtn');
-      if (!btn) return;
-      if (appState.soundEnabled) {
-        btn.textContent = '🔊 เสียงเอฟเฟกต์: เปิด';
-        btn.className = 'rounded-lg bg-emerald-500/20 px-3 py-1.5 text-xs font-bold text-emerald-300 border border-emerald-400/30 hover:bg-emerald-500/30 transition';
-      } else {
-        btn.textContent = '🔇 เสียงเอฟเฟกต์: ปิด';
-        btn.className = 'rounded-lg bg-slate-800 px-3 py-1.5 text-xs font-semibold text-slate-400 border border-slate-700 hover:bg-slate-700 transition';
+      const quickBtn = document.getElementById('spinnerSoundQuickBtn');
+      if (btn) {
+        if (appState.soundEnabled) {
+          btn.textContent = '🔊 เสียงเอฟเฟกต์: เปิด';
+          btn.className = 'rounded-lg bg-emerald-500/20 px-3 py-1.5 text-xs font-bold text-emerald-300 border border-emerald-400/30 hover:bg-emerald-500/30 transition';
+        } else {
+          btn.textContent = '🔇 เสียงเอฟเฟกต์: ปิด';
+          btn.className = 'rounded-lg bg-slate-800 px-3 py-1.5 text-xs font-semibold text-slate-400 border border-slate-700 hover:bg-slate-700 transition';
+        }
+      }
+      if (quickBtn) {
+        quickBtn.textContent = appState.soundEnabled ? '🔊' : '🔇';
       }
     }
 
-    document.getElementById('toggleSoundBtn').addEventListener('click', () => {
+    function toggleSoundEffect() {
       appState.soundEnabled = !appState.soundEnabled;
       SoundEngine.enabled = appState.soundEnabled;
       saveState();
@@ -1856,7 +1619,10 @@
       } else {
         showToast('ปิดเสียงเอฟเฟกต์ชั่วคราว', '🔇');
       }
-    });
+    }
+
+    document.getElementById('toggleSoundBtn').addEventListener('click', toggleSoundEffect);
+    document.getElementById('spinnerSoundQuickBtn').addEventListener('click', toggleSoundEffect);
 
     function switchTab(tabId) {
       appState.activeTab = tabId;
@@ -1870,11 +1636,27 @@
         sec.classList.toggle('hidden', sec.id !== `section-${tabId}`);
       });
 
+      // When in Quiz tab, unstick the main site header so the Sticky Top Scoreboard sits right at top: 0!
+      const mainHeader = document.getElementById('mainSiteHeader');
+      const stickyScoreboard = document.getElementById('quizStickyScoreboard');
+      if (tabId === 'quiz') {
+        if (mainHeader) mainHeader.classList.remove('sticky', 'top-0');
+        if (stickyScoreboard) stickyScoreboard.classList.remove('hidden');
+      } else {
+        if (mainHeader) mainHeader.classList.add('sticky', 'top-0');
+        if (stickyScoreboard) stickyScoreboard.classList.add('hidden');
+      }
+
       setTimeout(() => {
         resizeAllCanvases();
         drawSpinnerWheel();
       }, 30);
     }
+
+    document.getElementById('stickyBackToLessonsBtn').addEventListener('click', () => {
+      switchTab('lab1');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
 
     document.querySelectorAll('.nav-pill').forEach((btn) => {
       btn.addEventListener('click', () => switchTab(btn.dataset.tab));
@@ -2729,16 +2511,17 @@
 
     const spinnerCanvas = document.getElementById('spinnerCanvas');
     const spinnerCtx = spinnerCanvas ? spinnerCanvas.getContext('2d') : null;
-    let spinnerAngle = -Math.PI / 2; // Start so slice 0 aligns near top pointer
+    let spinnerAngle = -Math.PI / 2;
     let spinnerSpinning = false;
 
     function drawSpinnerWheel() {
       if (!spinnerCanvas || !spinnerCtx) return;
+      const slices = getSpinnerSlices();
       const size = spinnerCanvas.width;
       const cx = size / 2;
       const cy = size / 2;
       const radius = size / 2 - 14;
-      const numSlices = SPINNER_SLICES.length;
+      const numSlices = slices.length;
       const arc = (Math.PI * 2) / numSlices;
 
       spinnerCtx.clearRect(0, 0, size, size);
@@ -2753,7 +2536,7 @@
       spinnerCtx.stroke();
 
       for (let i = 0; i < numSlices; i++) {
-        const slice = SPINNER_SLICES[i];
+        const slice = slices[i];
         const startAng = spinnerAngle + i * arc;
         const endAng = startAng + arc;
 
@@ -2782,16 +2565,16 @@
         spinnerCtx.rotate(startAng + arc / 2);
         spinnerCtx.textAlign = 'right';
         spinnerCtx.fillStyle = slice.textColor;
-        spinnerCtx.font = 'bold 14px "Noto Sans Thai", sans-serif';
-        spinnerCtx.fillText(slice.label, radius - 22, -4);
-        spinnerCtx.font = 'extrabold 16px "Noto Sans Thai", sans-serif';
-        spinnerCtx.fillText(`+${slice.points} คะแนน`, radius - 22, 16);
+        spinnerCtx.font = 'bold 13px "Noto Sans Thai", sans-serif';
+        spinnerCtx.fillText(slice.label, radius - 20, -4);
+        spinnerCtx.font = 'extrabold 15px "Noto Sans Thai", sans-serif';
+        spinnerCtx.fillText(`+${slice.points} คะแนน`, radius - 20, 15);
         spinnerCtx.restore();
       }
 
       // Center hub
       spinnerCtx.beginPath();
-      spinnerCtx.arc(cx, cy, 26, 0, Math.PI * 2);
+      spinnerCtx.arc(cx, cy, 25, 0, Math.PI * 2);
       spinnerCtx.fillStyle = '#0f172a';
       spinnerCtx.fill();
       spinnerCtx.strokeStyle = '#fbbf24';
@@ -2801,21 +2584,41 @@
       spinnerCtx.fillStyle = '#fbbf24';
       spinnerCtx.font = 'bold 12px "Noto Sans Thai", sans-serif';
       spinnerCtx.textAlign = 'center';
-      spinnerCtx.fillText('ครูตู่', cx, cy + 4);
+      spinnerCtx.fillText('หมุน!', cx, cy + 4);
     }
 
     function getSliceIndexAtTopPointer(angle) {
-      const numSlices = SPINNER_SLICES.length;
+      const slices = getSpinnerSlices();
+      const numSlices = slices.length;
       const arc = (Math.PI * 2) / numSlices;
-      // Top pointer is at -Math.PI / 2 (or 1.5 * Math.PI)
       const pointerAngle = (Math.PI * 1.5 - (angle % (Math.PI * 2)) + Math.PI * 4) % (Math.PI * 2);
       return Math.floor(pointerAngle / arc) % numSlices;
     }
 
+    function flashScoreDelta(playerKey, delta) {
+      const badgeId = playerKey === 'ben10' ? 'ben10DeltaBadge' : 'friendDeltaBadge';
+      const badge = document.getElementById(badgeId);
+      if (!badge) return;
+      const isPos = delta > 0;
+      badge.textContent = isPos ? `+${formatScore(delta)}` : formatScore(delta);
+      badge.className = `rounded px-1.5 py-0.5 font-mono text-xs font-extrabold ${
+        isPos ? 'bg-emerald-400 text-slate-950' : 'bg-rose-500 text-white'
+      }`;
+      badge.classList.remove('hidden');
+      clearTimeout(badge.__timer);
+      badge.__timer = setTimeout(() => {
+        badge.classList.add('hidden');
+      }, 2400);
+    }
+
     function updateScoreboardUI() {
+      const p1Name = appState.quiz.playerNames.ben10 || 'เบ็นเท็น';
+      const p2Name = appState.quiz.playerNames.friend || 'เพื่อนใหม่';
       const benScore = roundOneDecimal(appState.quiz.scores.ben10 || 0);
       const friendScore = roundOneDecimal(appState.quiz.scores.friend || 0);
 
+      document.getElementById('ben10NameLabel').textContent = p1Name;
+      document.getElementById('friendNameLabel').textContent = p2Name;
       document.getElementById('ben10ScoreDisplay').textContent = `${formatScore(benScore)} คะแนน`;
       document.getElementById('friendScoreDisplay').textContent = `${formatScore(friendScore)} คะแนน`;
 
@@ -2825,71 +2628,156 @@
       const benBadge = document.getElementById('ben10TurnBadge');
       const friendBadge = document.getElementById('friendTurnBadge');
       const banner = document.getElementById('activeTurnBanner');
+      const stickyTopTurnText = document.getElementById('stickyTopTurnText');
 
-      benCard.classList.remove('ring-4', 'ring-emerald-400/70', 'scale-[1.01]');
-      friendCard.classList.remove('ring-4', 'ring-sky-400/70', 'scale-[1.01]');
+      benCard.classList.remove('ring-4', 'ring-emerald-400/80');
+      friendCard.classList.remove('ring-4', 'ring-sky-400/80');
       benBadge.classList.add('hidden');
       friendBadge.classList.add('hidden');
 
       if (turn) {
+        const currentPlayerName = turn.player === 'ben10' ? p1Name : p2Name;
         if (turn.player === 'ben10') {
-          benCard.classList.add('ring-4', 'ring-emerald-400/70', 'scale-[1.01]');
+          benCard.classList.add('ring-4', 'ring-emerald-400/80');
           benBadge.classList.remove('hidden');
         } else {
-          friendCard.classList.add('ring-4', 'ring-sky-400/70', 'scale-[1.01]');
+          friendCard.classList.add('ring-4', 'ring-sky-400/80');
           friendBadge.classList.remove('hidden');
         }
 
-        banner.className = 'rounded-2xl border-2 border-amber-400 bg-gradient-to-r from-amber-500/20 via-orange-500/15 to-amber-500/20 p-4 text-center sm:text-left shadow-lg';
+        if (stickyTopTurnText) {
+          stickyTopTurnText.innerHTML = `🎉 ตาของ <span class="underline text-white">${currentPlayerName}</span> | เดิมพัน <span class="text-emerald-300">+${turn.points}</span> (ผิด <span class="text-rose-300">-0.1</span>)`;
+        }
+
+        banner.className = 'mt-3 rounded-xl border-2 border-amber-400 bg-gradient-to-r from-amber-500/20 via-orange-500/15 to-amber-500/20 p-3 text-center shadow-lg';
         banner.innerHTML = `
-          <div class="text-base sm:text-lg font-extrabold text-amber-300">
-            🎉 ตาของ <span class="underline text-white">${turn.label}</span> | เดิมพันข้อนี้: <span class="text-emerald-300">+${turn.points} คะแนน</span> (ตอบผิด -0.1 คะแนน)
+          <div class="text-sm font-extrabold text-amber-300">
+            🎉 ตาของ <span class="underline text-white">${currentPlayerName}</span>
           </div>
-          <p class="mt-1 text-xs sm:text-sm text-slate-200">
-            ปลดล็อกตัวเลือกข้อสอบแล้ว! เชิญ <strong>${turn.label}</strong> เลือกคำตอบในข้อที่ต้องการได้เลย (หรือกดหมุนใหม่หากยังไม่ตอบ)
-          </p>
+          <div class="mt-0.5 text-xs font-bold text-emerald-300">
+            ตอบถูกได้ +${turn.points} คะแนน • ตอบผิด -0.1 คะแนน
+          </div>
         `;
       } else {
-        banner.className = 'rounded-2xl border border-amber-400/40 bg-amber-500/10 p-4 text-center sm:text-left';
+        if (stickyTopTurnText) {
+          stickyTopTurnText.innerHTML = `🎡 หมุนป้ายวงกลมด้านซ้ายเพื่อสุ่มผู้เล่นก่อนตอบ!`;
+        }
+
+        banner.className = 'mt-3 rounded-xl border border-amber-400/40 bg-amber-500/10 p-3 text-center';
         banner.innerHTML = `
-          <div class="text-sm sm:text-base font-extrabold text-amber-300">
-            🎯 กดปุ่ม "หมุนวงล้อสุ่มผู้เล่นและคะแนน!" เพื่อสุ่มผู้เล่นและคะแนนเดิมพันก่อนตอบข้อถัดไป
+          <div class="text-xs sm:text-sm font-extrabold text-amber-300">
+            🎯 กดปุ่ม "หมุนป้ายวงกลมสุ่มผู้เล่น!" ด้านบน
           </div>
-          <p class="mt-1 text-xs sm:text-sm text-slate-300">
-            เมื่อวงล้อหยุด ระบบจะปลดล็อกตัวเลือกข้อสอบให้ผู้เล่นคนนั้นตอบทันที
+          <p class="mt-0.5 text-[11px] text-slate-300">
+            ถูกได้ <strong class="text-emerald-300">+1, +2, +3 หรือ +4</strong> • ผิด <strong class="text-rose-300">-0.1</strong>
           </p>
         `;
       }
     }
 
-    document.getElementById('spinWheelBtn').addEventListener('click', () => {
+    // Inline Rename Handlers
+    let renamingPlayerKey = null;
+    function openRenameModal(playerKey) {
+      renamingPlayerKey = playerKey;
+      const modal = document.getElementById('renamePlayerModal');
+      const title = document.getElementById('renameModalTitle');
+      const input = document.getElementById('renamePlayerInput');
+      title.textContent = playerKey === 'ben10' ? 'แก้ไขชื่อผู้เล่นที่ 1' : 'แก้ไขชื่อผู้เล่นที่ 2';
+      input.value = appState.quiz.playerNames[playerKey] || '';
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      input.focus();
+      input.select();
+    }
+
+    function closeRenameModal() {
+      const modal = document.getElementById('renamePlayerModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      renamingPlayerKey = null;
+    }
+
+    document.getElementById('editBen10NameBtn').addEventListener('click', () => openRenameModal('ben10'));
+    document.getElementById('editFriendNameBtn').addEventListener('click', () => openRenameModal('friend'));
+    document.getElementById('cancelRenameBtn').addEventListener('click', closeRenameModal);
+    document.getElementById('confirmRenameBtn').addEventListener('click', () => {
+      if (!renamingPlayerKey) return;
+      const newVal = document.getElementById('renamePlayerInput').value.trim();
+      if (newVal) {
+        appState.quiz.playerNames[renamingPlayerKey] = newVal;
+        if (appState.quiz.activeTurn && appState.quiz.activeTurn.player === renamingPlayerKey) {
+          appState.quiz.activeTurn.label = newVal;
+        }
+        saveState();
+        updateScoreboardUI();
+        drawSpinnerWheel();
+        renderQuiz();
+        showToast(`เปลี่ยนชื่อผู้เล่นเป็น "${newVal}" เรียบร้อยแล้วครับ`, '✏️');
+      }
+      closeRenameModal();
+    });
+
+    function triggerWheelSpin() {
       if (spinnerSpinning) return;
       const answeredCount = Object.keys(appState.quiz.selectedById).length;
       if (answeredCount >= QUESTIONS_BANK.length) {
-        showToast('ทำครบทั้ง 35 ข้อแล้วครับ กดรีเซ็ตเกมใหม่เพื่อเล่นอีกรอบได้เลย', '🏆');
+        showToast('ทำครบทั้ง 35 ข้อแล้วครับ กดเริ่มเกมใหม่เพื่อเล่นอีกรอบได้เลย', '🏆');
         return;
       }
 
       spinnerSpinning = true;
       const spinBtn = document.getElementById('spinWheelBtn');
-      spinBtn.disabled = true;
-      spinBtn.classList.add('opacity-70', 'cursor-not-allowed');
+      if (spinBtn) {
+        spinBtn.disabled = true;
+        spinBtn.classList.add('opacity-70', 'cursor-not-allowed');
+      }
 
-      // Ensure AudioContext starts on user gesture
-      SoundEngine.ensureContext();
+      try {
+        SoundEngine.ensureContext();
+      } catch (err) {
+        // Never allow audio initialization to block wheel spin
+      }
 
-      // Spin parameters: 5 to 8 full rotations + random offset
       const totalRotations = (5 + Math.random() * 3) * Math.PI * 2;
       const startAngle = spinnerAngle;
       const targetAngle = startAngle + totalRotations;
-      const durationMs = 3200;
+      const durationMs = 3100;
       const startTime = performance.now();
       let lastTickSlice = getSliceIndexAtTopPointer(spinnerAngle);
+      let completed = false;
+
+      function finalizeWheelSpin() {
+        if (completed) return;
+        completed = true;
+        spinnerAngle = ((targetAngle % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+        drawSpinnerWheel();
+        spinnerSpinning = false;
+        if (spinBtn) {
+          spinBtn.disabled = false;
+          spinBtn.classList.remove('opacity-70', 'cursor-not-allowed');
+        }
+
+        const slices = getSpinnerSlices();
+        const landedSlice = slices[getSliceIndexAtTopPointer(spinnerAngle)];
+        appState.quiz.activeTurn = {
+          player: landedSlice.player,
+          label: landedSlice.label,
+          points: landedSlice.points
+        };
+        saveState();
+        SoundEngine.playFanfare();
+        updateScoreboardUI();
+        renderQuiz();
+        showToast(`ตาของ ${landedSlice.label}! เดิมพัน +${landedSlice.points} คะแนน`, '🎡');
+      }
+
+      // Guaranteed fallback timeout in case requestAnimationFrame is throttled
+      const fallbackTimer = setTimeout(finalizeWheelSpin, durationMs + 150);
 
       function stepSpin(now) {
+        if (completed) return;
         const elapsed = now - startTime;
         const progress = Math.min(1, elapsed / durationMs);
-        // Smooth cubic-out deceleration
         const easeOut = 1 - Math.pow(1 - progress, 3.2);
         spinnerAngle = startAngle + totalRotations * easeOut;
 
@@ -2904,13 +2792,57 @@
         if (progress < 1) {
           requestAnimationFrame(stepSpin);
         } else {
+          clearTimeout(fallbackTimer);
+          finalizeWheelSpin();
+        }
+      }
+
+      requestAnimationFrame(stepSpin);
+    }
+
+    document.getElementById('spinWheelBtn').addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      triggerWheelSpin();
+    });
+
+    document.getElementById('resetTurnSpinBtn').addEventListener('click', (e) => {
+      e.preventDefault();
+      spinnerSpinning = false;
+      const spinBtn = document.getElementById('spinWheelBtn');
+      if (spinBtn) {
+        spinBtn.disabled = false;
+        spinBtn.classList.remove('opacity-70', 'cursor-not-allowed');
+      }
+      appState.quiz.activeTurn = null;
+      saveState();
+      updateScoreboardUI();
+      renderQuiz();
+      drawSpinnerWheel();
+      showToast('ล้างตาปัจจุบันแล้ว กดหมุนป้ายวงกลมใหม่ได้เลยครับ', '🔄');
+    });
+
+    if (spinnerCanvas) {
+      spinnerCanvas.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        triggerWheelSpin();
+      });
+    }
+
+        drawSpinnerWheel();
+
+        if (progress < 1) {
+          requestAnimationFrame(stepSpin);
+        } else {
           spinnerAngle = targetAngle % (Math.PI * 2);
           drawSpinnerWheel();
           spinnerSpinning = false;
           spinBtn.disabled = false;
           spinBtn.classList.remove('opacity-70', 'cursor-not-allowed');
 
-          const landedSlice = SPINNER_SLICES[getSliceIndexAtTopPointer(spinnerAngle)];
+          const slices = getSpinnerSlices();
+          const landedSlice = slices[getSliceIndexAtTopPointer(spinnerAngle)];
           appState.quiz.activeTurn = {
             player: landedSlice.player,
             label: landedSlice.label,
@@ -2925,7 +2857,12 @@
       }
 
       requestAnimationFrame(stepSpin);
-    });
+    }
+
+    document.getElementById('spinWheelBtn').addEventListener('click', triggerWheelSpin);
+    if (spinnerCanvas) {
+      spinnerCanvas.addEventListener('click', triggerWheelSpin);
+    }
 
     // =========================================================================
     // 10. 35-QUESTION QUIZ WITH 4-TIER PROGRESSIVE HINTS & CHAMPION SUMMARY
@@ -2956,15 +2893,21 @@
       });
 
       const pct = answeredCount > 0 ? Math.round((correctCount / answeredCount) * 100) : 0;
+      const p1Name = appState.quiz.playerNames.ben10 || 'เบ็นเท็น';
+      const p2Name = appState.quiz.playerNames.friend || 'เพื่อนใหม่';
       const benScore = formatScore(appState.quiz.scores.ben10 || 0);
       const friendScore = formatScore(appState.quiz.scores.friend || 0);
 
       document.getElementById('quizAnsweredCount').textContent = answeredCount;
       document.getElementById('quizCorrectCount').textContent = correctCount;
-      document.getElementById('quizAccuracyLabel').textContent = `ความแม่นยำ: ${pct}%`;
+      document.getElementById('quizAccuracyLabel').textContent = `${pct}%`;
       document.getElementById('quizProgressBar').style.width = `${Math.round((answeredCount / total) * 100)}%`;
+
+      const stickyCounter = document.getElementById('stickyProgressCounter');
+      if (stickyCounter) stickyCounter.textContent = `${answeredCount}/${total}`;
+
       document.getElementById('progressSummaryBadge').textContent =
-        `ข้อสอบ: ${answeredCount}/${total} ข้อ • เบ็นเท็น ${benScore} vs เพื่อนใหม่ ${friendScore}`;
+        `ข้อสอบ: ${answeredCount}/${total} ข้อ • ${p1Name} ${benScore} vs ${p2Name} ${friendScore}`;
 
       const statusBadge = document.getElementById('quizCompletionStatus');
       const championBanner = document.getElementById('championBanner');
@@ -2977,11 +2920,11 @@
         const fVal = roundOneDecimal(appState.quiz.scores.friend || 0);
         let winnerTitle = '';
         if (bVal > fVal) {
-          winnerTitle = `🏆 ผู้ชนะคือ "เบ็นเท็น" (${benScore} คะแนน ชนะ เพื่อนใหม่ ${friendScore} คะแนน)!`;
+          winnerTitle = `🏆 ผู้ชนะคือ "${p1Name}" (${benScore} คะแนน ชนะ ${p2Name} ${friendScore} คะแนน)!`;
         } else if (fVal > bVal) {
-          winnerTitle = `🏆 ผู้ชนะคือ "เพื่อนใหม่" (${friendScore} คะแนน ชนะ เบ็นเท็น ${benScore} คะแนน)!`;
+          winnerTitle = `🏆 ผู้ชนะคือ "${p2Name}" (${friendScore} คะแนน ชนะ ${p1Name} ${benScore} คะแนน)!`;
         } else {
-          winnerTitle = `🤝 เสมอกันอย่างสุดมันส์! เบ็นเท็น ${benScore} คะแนน เท่ากับ เพื่อนใหม่ ${friendScore} คะแนน!`;
+          winnerTitle = `🤝 เสมอกันอย่างสุดมันส์! ${p1Name} ${benScore} คะแนน เท่ากับ ${p2Name} ${friendScore} คะแนน!`;
         }
 
         championBanner.classList.remove('hidden');
@@ -3007,13 +2950,13 @@
             else strengthBadge = '<span class="text-rose-300 font-bold">จุดอ่อน (ควรฝึกเพิ่ม)</span>';
           }
           return `
-            <div class="rounded-xl bg-slate-900/85 p-4 border border-slate-800">
+            <div class="rounded-xl bg-slate-900/85 p-3 border border-slate-800">
               <div class="text-xs font-bold text-amber-300">${TOPIC_LABELS[key]}</div>
-              <div class="mt-1.5 flex items-baseline justify-between">
-                <span class="text-lg font-extrabold text-white">ถูก ${st.correct} / ${st.total} ข้อ</span>
-                <span class="text-xs font-semibold text-sky-300">ทำแล้ว ${st.answered}/${st.total} (${tPct}%)</span>
+              <div class="mt-1 flex items-baseline justify-between">
+                <span class="text-base font-extrabold text-white">ถูก ${st.correct}/${st.total}</span>
+                <span class="text-[11px] font-semibold text-sky-300">ทำแล้ว ${st.answered}/${st.total} (${tPct}%)</span>
               </div>
-              <div class="mt-1.5 text-xs">สถานะ: ${strengthBadge}</div>
+              <div class="mt-1 text-[11px]">สถานะ: ${strengthBadge}</div>
             </div>
           `;
         })
@@ -3024,6 +2967,8 @@
       const container = document.getElementById('quizQuestionsContainer');
       container.innerHTML = '';
       const activeTurn = appState.quiz.activeTurn;
+      const p1Name = appState.quiz.playerNames.ben10 || 'เบ็นเท็น';
+      const p2Name = appState.quiz.playerNames.friend || 'เพื่อนใหม่';
 
       QUESTIONS_BANK.forEach((q, idx) => {
         const options = appState.quiz.shuffledOptionsById[q.id] || q.options;
@@ -3079,7 +3024,6 @@
           })
           .join('');
 
-        // 4-Tier Progressive Hints UI
         const unlockedHintsHtml =
           currentHintLevel > 0
             ? `<div class="mt-3 space-y-1.5 rounded-xl border border-sky-400/30 bg-sky-500/10 p-3 text-xs sm:text-sm text-sky-100">
@@ -3090,20 +3034,23 @@
               </div>`
             : '';
 
+        const respondentName = isLocked ? (record.player === 'ben10' ? p1Name : p2Name) : '';
+        const currentTurnName = activeTurn ? (activeTurn.player === 'ben10' ? p1Name : p2Name) : '';
+
         const turnTagHtml = isLocked
           ? `<span class="rounded-full px-2.5 py-0.5 text-xs font-bold ${
               isCorrect ? 'bg-emerald-500/20 text-emerald-300' : 'bg-rose-500/20 text-rose-300'
             }">
-              ผู้ตอบ: ${record.player === 'ben10' ? 'เบ็นเท็น' : 'เพื่อนใหม่'} (${
+              ผู้ตอบ: ${respondentName} (${
               record.delta > 0 ? `+${formatScore(record.delta)}` : formatScore(record.delta)
             } คะแนน)
             </span>`
           : canAnswerNow
           ? `<span class="rounded-full bg-amber-400/20 px-2.5 py-0.5 text-xs font-bold text-amber-300">
-              พร้อมตอบ: ตาของ ${activeTurn.label} (+${activeTurn.points} / -0.1)
+              พร้อมตอบ: ตาของ ${currentTurnName} (+${activeTurn.points} / -0.1)
             </span>`
           : `<span class="rounded-full bg-slate-800 px-2.5 py-0.5 text-xs font-semibold text-slate-400">
-              🎡 หมุนวงล้อด้านบนก่อนตอบ
+              🎡 หมุนป้ายวงกลมด้านซ้ายก่อนตอบ
             </span>`;
 
         const explainHtml = isLocked
@@ -3116,8 +3063,8 @@
               <div class="text-xs font-extrabold ${isCorrect ? 'text-emerald-300' : 'text-rose-300'}">
                 ${
                   isCorrect
-                    ? `🎉 ${record.player === 'ben10' ? 'เบ็นเท็น' : 'เพื่อนใหม่'} ตอบถูกต้อง (+${formatScore(record.delta)} คะแนน)! เฉลยละเอียด:`
-                    : `❌ ${record.player === 'ben10' ? 'เบ็นเท็น' : 'เพื่อนใหม่'} ตอบผิด (${formatScore(record.delta)} คะแนน) คำตอบที่ถูกคือ "${q.answer}" — เฉลยละเอียด:`
+                    ? `🎉 ${respondentName} ตอบถูกต้อง (+${formatScore(record.delta)} คะแนน)! เฉลยละเอียด:`
+                    : `❌ ${respondentName} ตอบผิด (${formatScore(record.delta)} คะแนน) คำตอบที่ถูกคือ "${q.answer}" — เฉลยละเอียด:`
                 }
               </div>
               <p class="mt-1 text-xs sm:text-sm leading-relaxed">${q.explain}</p>
@@ -3156,7 +3103,6 @@
         container.appendChild(qCard);
       });
 
-      // Hint button listeners
       document.querySelectorAll('.hint-btn').forEach((btn) => {
         btn.addEventListener('click', () => {
           const qid = Number(btn.dataset.hintQid);
@@ -3169,7 +3115,6 @@
         });
       });
 
-      // Option button listeners
       document.querySelectorAll('.quiz-opt-btn').forEach((btn) => {
         btn.addEventListener('click', () => {
           const qid = Number(btn.dataset.qid);
@@ -3177,9 +3122,16 @@
 
           const turn = appState.quiz.activeTurn;
           if (!turn) {
-            showToast('กรุณากด "หมุนวงล้อสุ่มผู้เล่นและคะแนน!" ด้านบนก่อนเลือกคำตอบครับ', '🎡');
-            const wheelEl = document.getElementById('spinWheelBtn');
-            if (wheelEl) wheelEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            showToast('กรุณากด "หมุนป้ายวงกลมสุ่มผู้เล่น!" ด้านซ้ายก่อนเลือกคำตอบครับ', '🎡');
+            const frame = document.getElementById('spinnerFixedFrame');
+            if (frame) {
+              frame.classList.remove('wheel-attention-pulse');
+              void frame.offsetWidth;
+              frame.classList.add('wheel-attention-pulse');
+              if (window.innerWidth < 1024) {
+                frame.scrollIntoView({ behavior: 'smooth', block: 'center' });
+              }
+            }
             return;
           }
 
@@ -3187,6 +3139,7 @@
           const qObj = QUESTIONS_BANK.find((item) => item.id === qid);
           const isRight = chosenOpt === qObj.answer;
           const delta = isRight ? roundOneDecimal(turn.points) : -0.1;
+          const playerName = appState.quiz.playerNames[turn.player] || turn.label;
 
           appState.quiz.scores[turn.player] = roundOneDecimal(
             (appState.quiz.scores[turn.player] || 0) + delta
@@ -3196,16 +3149,17 @@
             player: turn.player,
             delta
           };
-          // Consume activeTurn so players spin the wheel before the next question
           appState.quiz.activeTurn = null;
           saveState();
 
+          flashScoreDelta(turn.player, delta);
+
           if (isRight) {
             SoundEngine.playCorrect();
-            showToast(`${turn.label} ตอบถูก! บวก +${formatScore(delta)} คะแนน`, '🎉');
+            showToast(`${playerName} ตอบถูก! บวก +${formatScore(delta)} คะแนน`, '🎉');
           } else {
             SoundEngine.playWrong();
-            showToast(`${turn.label} ตอบผิด! หัก -0.1 คะแนน`, '💡');
+            showToast(`${playerName} ตอบผิด! หัก -0.1 คะแนน`, '💡');
           }
 
           updateScoreboardUI();
@@ -3217,7 +3171,7 @@
     }
 
     document.getElementById('reshuffleQuizBtn').addEventListener('click', () => {
-      appState.quiz = createFreshQuizState();
+      appState.quiz = createFreshQuizState(appState.quiz.playerNames);
       saveState();
       updateScoreboardUI();
       renderQuiz();
