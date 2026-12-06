@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>บ้านกวดวิชาพระจอมเกล้าติวเตอร์ (โดย ครูตู่) | ข้อสอบสนามสอบจริง ป.6</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    window.MathJax = {
+      tex: { inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [['$$', '$$'], ['\\[', '\\]']] },
+      svg: { fontCache: 'global' }
+    };
+  </script>
+  <script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Prompt', sans-serif; background-color: #f1f5f9; }
+    .choice-btn.selected-wrong { background-color: #fee2e2; border-color: #dc2626; color: #7f1d1d; }
+    .choice-btn.reveal-correct { background-color: #dcfce7; border-color: #16a34a; color: #14532d; }
+  </style>
+</head>
+<body class="text-slate-800">
+  <div id="runtimeErrorBanner" class="hidden bg-rose-700 text-white text-xs px-4 py-2 text-center font-medium"></div>
+
+  <!-- Header -->
+  <header class="bg-gradient-to-r from-slate-900 via-blue-900 to-indigo-900 text-white shadow-lg sticky top-0 z-30">
+    <div class="max-w-5xl mx-auto px-4 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div>
+        <div class="text-xs uppercase tracking-wider text-amber-300 font-semibold">บ้านกวดวิชาพระจอมเกล้าติวเตอร์ (โดย ครูตู่)</div>
+        <h1 class="text-xl md:text-2xl font-bold">ชุดข้อสอบจำลองอ้างอิงสนามสอบจริง • ชั้นประถมศึกษาปีที่ 6</h1>
+        <p id="statusBarText" class="text-xs md:text-sm text-blue-100">ไม่ใบ้ • ไม่แสดงวิธีทำก่อนตอบ • ซ่อนเฉลยจนกว่าจะเลือกตัวเลือก • เฉลยทันทีหลังตอบ</p>
+      </div>
+      <div class="flex items-center gap-3 bg-white/10 backdrop-blur px-4 py-2.5 rounded-xl border border-white/20">
+        <div>
+          <div class="text-xs text-blue-100">คะแนน</div>
+          <div id="scoreDisplay" class="text-lg font-bold text-amber-300">0 / 0</div>
+        </div>
+        <div class="h-8 w-px bg-white/20"></div>
+        <div>
+          <div class="text-xs text-blue-100">ทำแล้ว</div>
+          <div id="progressDisplay" class="text-lg font-bold text-emerald-300">0 / 0</div>
+        </div>
+        <div class="h-8 w-px bg-white/20"></div>
+        <button type="button" onclick="resetCurrentExam()" class="px-3 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-xs font-semibold border border-white/25 transition">
+          เริ่มใหม่
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-5xl mx-auto px-4 py-6">
+    <!-- Subject Selector -->
+    <div class="bg-white p-3 rounded-2xl shadow-sm border border-slate-200 mb-4 flex flex-wrap items-center justify-between gap-2">
+      <span class="text-xs font-bold text-slate-500 uppercase tracking-wide px-2">เลือกวิชา:</span>
+      <div class="flex flex-wrap gap-2">
+        <button id="tab-soc" type="button" onclick="switchSubject('soc')" class="px-4 py-2 rounded-xl font-semibold text-sm bg-amber-700 text-white shadow transition">
+          สังคมศึกษา (สนามสอบจริง)
+        </button>
+        <button id="tab-sci" type="button" onclick="switchSubject('sci')" class="px-4 py-2 rounded-xl font-semibold text-sm bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+          วิทยาศาสตร์ (สนามสอบจริง)
+        </button>
+        <button id="tab-math" type="button" onclick="switchSubject('math')" class="px-4 py-2 rounded-xl font-semibold text-sm bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+          คณิตศาสตร์ (สนามสอบจริง)
+        </button>
+      </div>
+    </div>
+
+    <!-- Mode Selector -->
+    <div class="bg-white p-3 rounded-2xl shadow-sm border border-slate-200 flex flex-wrap items-center justify-between gap-2 mb-6">
+      <span class="text-xs font-bold text-slate-500 uppercase tracking-wide px-2">โหมดการเล่น:</span>
+      <div class="inline-flex rounded-xl bg-slate-100 p-1 gap-1">
+        <button id="mode-solo" type="button" onclick="switchMode('solo')" class="px-4 py-2 rounded-lg font-semibold text-sm bg-indigo-700 text-white shadow transition">
+          โหมดทำข้อสอบคนเดียว
+        </button>
+        <button id="mode-wheel" type="button" onclick="switchMode('wheel')" class="px-4 py-2 rounded-lg font-semibold text-sm text-slate-700 hover:bg-white transition">
+          โหมดหมุนป้ายวงกลมเลือกผู้ตอบ
+        </button>
+      </div>
+    </div>
+
+    <!-- Wheel Mode Panel -->
+    <section id="wheelPanel" class="hidden mb-6 bg-white rounded-2xl shadow-md border border-indigo-200 overflow-hidden">
+      <div class="bg-indigo-50 border-b border-indigo-100 px-5 py-3 flex flex-wrap items-center justify-between gap-2">
+        <span class="font-bold text-indigo-950 text-sm md:text-base">วงล้อสุ่มเลือกผู้ตอบและคะแนนสะสม</span>
+        <span class="text-xs text-indigo-700 font-medium">ตอบถูก +1 คะแนน • ตอบผิด 0 คะแนน</span>
+      </div>
+      <div class="p-5 grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+        <div class="md:col-span-5 flex flex-col items-center">
+          <div class="relative flex items-center justify-center">
+            <div class="absolute -top-3 z-20 w-0 h-0 border-l-[14px] border-l-transparent border-r-[14px] border-r-transparent border-t-[24px] border-t-rose-600 drop-shadow"></div>
+            <canvas id="wheelCanvas" width="240" height="240" class="rounded-full shadow-lg border-4 border-white bg-slate-100"></canvas>
+          </div>
+          <button id="spinBtn" type="button" onclick="spinWheel()" class="mt-4 px-5 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-sm shadow transition">
+            หมุนป้ายวงกลมเลือกผู้ตอบ
+          </button>
+          <div id="activeResponderBanner" class="mt-3 w-full text-center px-3 py-2 rounded-xl bg-indigo-50 border border-indigo-200 text-sm font-semibold text-indigo-900">
+            กดปุ่มหมุนป้ายวงกลมเพื่อเลือกผู้ตอบ
+          </div>
+        </div>
+
+        <div class="md:col-span-7 space-y-4">
+          <div class="flex gap-2">
+            <input id="newPlayerInput" type="text" placeholder="พิมพ์ชื่อผู้ตอบ..." class="flex-1 px-3 py-2 rounded-lg border border-slate-300 text-sm focus:outline-none focus:border-indigo-500" onkeydown="if(event.key==='Enter') addPlayer()" />
+            <button type="button" onclick="addPlayer()" class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shadow-sm transition">
+              + เพิ่มผู้ตอบ
+            </button>
+          </div>
+          <div id="playersScoreList" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Question Navigation -->
+    <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+      <div class="flex items-center gap-2">
+        <button type="button" onclick="changeQuestion(currentIndex - 1)" class="px-4 py-2 rounded-lg bg-white border border-slate-300 hover:bg-slate-50 font-medium text-sm shadow-sm">
+          ข้อก่อนหน้า
+        </button>
+        <span id="qIndicator" class="px-3.5 py-2 rounded-lg bg-indigo-50 text-indigo-900 font-bold text-sm border border-indigo-200">
+          ข้อที่ 1 / 12
+        </span>
+        <button type="button" onclick="changeQuestion(currentIndex + 1)" class="px-4 py-2 rounded-lg bg-blue-700 text-white hover:bg-blue-800 font-medium text-sm shadow">
+          ข้อถัดไป
+        </button>
+      </div>
+      <div id="turnReminderBadge" class="hidden px-4 py-2 rounded-xl bg-amber-100 border border-amber-300 text-amber-950 text-sm font-bold">
+        ผู้ตอบข้อนี้: <span id="turnPlayerName">-</span>
+      </div>
+    </div>
+
+    <div id="qNavGrid" class="flex flex-wrap gap-1.5 mb-6 bg-white p-3 rounded-xl border border-slate-200 shadow-sm"></div>
+
+    <!-- Single-Column Exam Card (No Right Frame) -->
+    <section class="bg-white rounded-2xl shadow-md border border-slate-200 overflow-hidden">
+      <div class="bg-slate-100 border-b border-slate-200 px-5 py-3 flex items-center justify-between gap-2">
+        <span id="qExamLabel" class="font-bold text-slate-900 text-sm md:text-base">ข้อสอบสนามสอบจริง</span>
+        <span id="qSourceBadge" class="text-xs bg-slate-800 text-white px-2.5 py-1 rounded-full font-medium shrink-0"></span>
+      </div>
+
+      <div class="p-5 md:p-7">
+        <div id="questionText" class="text-base md:text-xl font-semibold text-slate-900 leading-relaxed mb-6"></div>
+        <div id="choicesList" class="space-y-3"></div>
+
+        <!-- Revealed ONLY after clicking a choice -->
+        <div id="choiceFeedback" class="hidden mt-6 p-5 rounded-xl border text-sm md:text-base leading-relaxed"></div>
+      </div>
+    </section>
+
+    <!-- Final Summary Card -->
+    <section class="mt-8 bg-white rounded-2xl shadow-md border border-slate-200 p-6">
+      <h2 class="text-lg font-bold text-slate-900 mb-2">สรุปผลคะแนน</h2>
+      <div id="summaryText" class="text-sm text-slate-600 leading-relaxed"></div>
+    </section>
+  </main>
+
+  <script>
+    window.onerror = function(msg, url, line) {
+      const banner = document.getElementById("runtimeErrorBanner");
+      if (banner) {
+        banner.classList.remove("hidden");
+        banner.textContent = "ตรวจพบข้อผิดพลาดบรรทัดที่ " + line + ": " + msg;
+      }
+      return false;
+    };
+
+    const REAL_EXAM_BANK = {
+      soc: [
+        {
+          source: "แนวข้อสอบเข้า ม.1 สนามสอบจริง (ภาคใต้)",
+          q: "ในสมัยรัตนโกสินทร์ตอนต้น การทำสนธิสัญญาเบาว์ริง พ.ศ. 2398 ส่งผลสำคัญต่อระบบเศรษฐกิจของสยามอย่างไร",
+          choices: ["เปิดเสรีทางการค้าและยกเลิกระบบผูกขาดการค้าของพระคลังสินค้า", "ปิดประเทศไม่ทำการค้ากับชาติตะวันตกอีกต่อไป", "เปลี่ยนระบบเงินตราเป็นทองคำแท่งทั้งหมดทันที", "ยกเลิกการปลูกข้าวเพื่อส่งออกทั้งหมด"],
+          ans: 0,
+          formula: "\\text{สนธิสัญญาเบาว์ริง (พ.ศ. 2398)} \\rightarrow \\text{การค้าเสรีและจำกัดภาษีขาเข้า}",
+          explain: "สนธิสัญญาเบาว์ริงเปิดการค้าเสรีกับต่างประเทศ ทำให้สยามเชื่อมโยงกับเศรษฐกิจโลกมากขึ้น โดยเฉพาะการขยายตัวของการปลูกข้าวเพื่อการส่งออก"
+        },
+        {
+          source: "แนวข้อสอบ O-NET สังคมศึกษา ป.6",
+          q: "การเลือกตั้งสมาชิกสภาผู้แทนราษฎรในประเทศไทยเป็นการใช้อำนาจอธิปไตยของประชาชนผ่านช่องทางใด",
+          choices: ["การออกเสียงลงคะแนนโดยตรงอย่างลับ", "การจับสลากแบ่งเขตเลือกตั้ง", "การแต่งตั้งจากผู้ว่าราชการจังหวัด", "การลงมติของข้าราชการประจำเท่านั้น"],
+          ans: 0,
+          formula: "\\text{ระบอบประชาธิปไตยแบบผู้แทน} \\rightarrow \\text{เลือกตั้งโดยตรงและลับ}",
+          explain: "ประชาชนผู้มีสิทธิเลือกตั้งใช้สิทธิออกเสียงลงคะแนนเลือกผู้แทนเข้าไปทำหน้าที่นิติบัญญัติแทนตน"
+        },
+        {
+          source: "แนวข้อสอบเข้า ม.1 ห้องเรียนพิเศษ",
+          q: "หากปริมาณความต้องการเสนอขายสินค้า (อุปทาน) มากกว่าปริมาณความต้องการซื้อ (อุปสงค์) ณ ระดับราคาหนึ่ง จะเกิดภาวะใดในตลาด",
+          choices: ["เกิดสินค้าล้นตลาดและราคาสินค้านั้นมีแนวโน้มลดลง", "เกิดสินค้าขาดตลาดและราคาพุ่งสูงขึ้นทันที", "ตลาดอยู่ในภาวะสมดุลพอดีไม่เปลี่ยนแปลง", "ผู้ผลิตหยุดการผลิตทั้งหมดทันที"],
+          ans: 0,
+          formula: "Q_s > Q_d \\Rightarrow \\text{สินค้าล้นตลาด, } P \\downarrow",
+          explain: "เมื่อปริมาณเสนอขายมากกว่าปริมาณเสนอซื้อ จะมีสินค้าเหลือค้างในตลาด ทำให้ผู้ขายมักลดราคาเพื่อระบายสินค้า"
+        },
+        {
+          source: "แนวข้อสอบ O-NET สังคมศึกษา ป.6",
+          q: "ลักษณะภูมิประเทศแบบชายฝั่งทะเลตะวันตกของภาคใต้ (ฝั่งทะเลอันดามัน) มีลักษณะสำคัญใด",
+          choices: ["ชายฝั่งเว้าแหว่ง มีเกาะน้อยใหญ่ และมีป่าชายเลนหนาแน่น", "เป็นที่ราบกว้างใหญ่ไม่มีภูเขาหรือเกาะเลย", "เป็นที่ราบสูงแห้งแล้งมีทะเลทราย", "มีธารน้ำแข็งปกคลุมตลอดทั้งปี"],
+          ans: 0,
+          formula: "\\text{ฝั่งอันดามัน} \\rightarrow \\text{ชายฝั่งเว้าแหว่ง, เกาะ, ป่าชายเลน}",
+          explain: "ชายฝั่งทะเลอันดามันเกิดจากการทรุดตัวของแผ่นดินและอิทธิพลของคลื่นลม จึงมีลักษณะเว้าแหว่ง มีเกาะ และมีระบบนิเวศป่าชายเลน"
+        },
+        {
+          source: "แนวข้อสอบกลางภาค สนามสอบจริง ป.6",
+          q: "ข้อใดเป็นการปฏิบัติตามหลักอริยสัจ 4 ในขั้น 'สมุทัย'",
+          choices: ["ค้นหาสาเหตุที่แท้จริงของปัญหาและความทุกข์ที่เกิดขึ้น", "กำหนดเป้าหมายให้พ้นจากความทุกข์", "ลงมือปฏิบัติตามแนวทางที่ถูกต้อง", "ยอมรับสภาพปัญหาโดยไม่แก้ไข"],
+          ans: 0,
+          formula: "\\text{ทุกข์ (สภาพปัญหา)} \\rightarrow \\text{สมุทัย (สาเหตุ)} \\rightarrow \\text{นิโรธ (ผลพ้นทุกข์)} \\rightarrow \\text{มรรค (วิธีแก้)}",
+          explain: "สมุทัยคือสาเหตุแห่งทุกข์ การวิเคราะห์ต้นตอของปัญหาจึงตรงกับขั้นสมุทัย"
+        },
+        {
+          source: "แนวข้อสอบเข้า ม.1 สนามสอบจริง",
+          q: "การกระทำใดแสดงถึงการเคารพสิทธิของบุคคลอื่นในสังคมประชาธิปไตย",
+          choices: ["ไม่เปิดเสียงดังรบกวนเพื่อนบ้านและเคารพความเป็นส่วนตัว", "อ่านจดหมายหรือเปิดดูโทรศัพท์ของผู้อื่นโดยไม่ได้รับอนุญาต", "แซงคิวผู้อื่นเมื่อไปใช้บริการสาธารณะ", "กีดกันผู้อื่นไม่ให้แสดงความคิดเห็นที่แตกต่าง"],
+          ans: 0,
+          formula: "\\text{สิทธิของฉัน} \\text{ สิ้นสุดเมื่อกระทบ } \\text{สิทธิของผู้อื่น}",
+          explain: "เสรีภาพและสิทธิของแต่ละบุคคลต้องอยู่ภายใต้ขอบเขตที่ไม่ละเมิดสิทธิและเสรีภาพของผู้อื่น"
+        },
+        {
+          source: "แนวข้อสอบ O-NET สังคมศึกษา ป.6",
+          q: "สินค้าและบริการใดที่รัฐมักจัดหาให้ประชาชนโดยใช้เงินงบประมาณแผ่นดินเพื่อประโยชน์ส่วนรวม",
+          choices: ["ถนนสาธารณะ ไฟส่องสว่าง และโรงพยาบาลของรัฐ", "เสื้อผ้าแฟชั่นตามกระแส", "เครื่องประดับและนาฬิกาหรู", "ของเล่นส่วนตัวในบ้าน"],
+          ans: 0,
+          formula: "\\text{สินค้าสาธารณะ} \\rightarrow \\text{ใช้ร่วมกันได้โดยไม่กีดกันง่าย}",
+          explain: "โครงสร้างพื้นฐานและบริการสาธารณะขั้นพื้นฐานเป็นสิ่งที่รัฐจัดหาเพื่อยกระดับคุณภาพชีวิตของประชาชนโดยรวม"
+        },
+        {
+          source: "แนวข้อสอบเข้า ม.1 โรงเรียนประจำจังหวัด",
+          q: "หลักฐานทางประวัติศาสตร์ประเภทใดที่จัดเป็น 'หลักฐานชั้นต้น'",
+          choices: ["บันทึกเหตุการณ์หรือโบราณวัตถุที่สร้างขึ้นในสมัยนั้นจริง", "หนังสือเรียนประวัติศาสตร์ที่สรุปเรียบเรียงขึ้นใหม่", "สารานุกรมสมัยใหม่ที่อ้างอิงเอกสารหลายเล่ม", "บทความวิเคราะห์ย้อนหลังโดยนักวิชาการรุ่นหลัง"],
+          ans: 0,
+          formula: "\\text{หลักฐานชั้นต้น} = \\text{ร่วมสมัยกับเหตุการณ์โดยตรง}",
+          explain: "หลักฐานชั้นต้นคือสิ่งที่เกิดขึ้นหรือถูกบันทึกไว้ในยุคสมัยเดียวกับเหตุการณ์จริงนั้น ๆ"
+        },
+        {
+          source: "แนวข้อสอบ O-NET สังคมศึกษา ป.6",
+          q: "การวางแผนรายรับ-รายจ่ายของครอบครัวอย่างเหมาะสมช่วยป้องกันปัญหาใดได้โดยตรง",
+          choices: ["การใช้จ่ายเกินตัวและการก่อหนี้สินโดยไม่จำเป็น", "การเกิดภัยแล้งหรือน้ำท่วมตามฤดูกาล", "การเปลี่ยนแปลงของฤดูกาลในรอบปี", "การเกิดแผ่นดินไหวในภูมิภาค"],
+          ans: 0,
+          formula: "\\text{รายรับ} \\ge \\text{รายจ่าย + เงินออม}",
+          explain: "การทำบัญชีรายรับ-รายจ่ายช่วยให้เห็นสัดส่วนการใช้เงินและควบคุมไม่ให้รายจ่ายเกินรายรับ"
+        },
+        {
+          source: "แนวข้อสอบกลางภาค สนามสอบจริง ป.6",
+          q: "การทำเหมืองแร่ในอดีตหากขาดการฟื้นฟูสภาพพื้นที่หลังปิดเหมือง อาจส่งผลกระทบด้านใดต่อชุมชน",
+          choices: ["เกิดบ่อน้ำขัง เกิดดินทรุด หรือตะกอนแร่ปนเปื้อนแหล่งน้ำ", "ทำให้ผืนป่าอุดมสมบูรณ์ขึ้นเองทันที", "ทำให้น้ำบาดาลสะอาดบริสุทธิ์ขึ้นทันที", "ไม่มีผลกระทบต่อสิ่งแวดล้อมเลย"],
+          ans: 0,
+          formula: "\\text{การใช้ทรัพยากรโดยไม่ฟื้นฟู} \\rightarrow \\text{ความเสื่อมโทรมของดินและน้ำ}",
+          explain: "พื้นที่เหมืองเก่าที่ไม่ได้รับการปรับสภาพและฟื้นฟูอาจเสี่ยงต่อความปลอดภัยของพื้นที่และการปนเปื้อนของน้ำหรือดิน"
+        },
+        {
+          source: "แนวข้อสอบเข้า ม.1 สนามสอบจริง",
+          q: "การแก้ไขข้อขัดแย้งในโรงเรียนหรือชุมชนอย่างสันติวิธี ควรเริ่มต้นจากสิ่งใด",
+          choices: ["รับฟังเหตุผลของทุกฝ่ายอย่างใจเย็นและหาทางออกร่วมกัน", "ใช้ความรุนแรงหรือกล่าวหาผู้อื่นโดยไม่มีหลักฐาน", "หลีกเลี่ยงการพูดคุยและปล่อยให้ความขัดแย้งบานปลาย", "เข้าข้างพวกพ้องโดยไม่ดูข้อเท็จจริง"],
+          ans: 0,
+          formula: "\\text{สันติวิธี} = \\text{รับฟัง + ข้อเท็จจริง + ความเป็นธรรม}",
+          explain: "การเปิดใจรับฟังและพิจารณาข้อเท็จจริงร่วมกันช่วยลดอคติและนำไปสู่ทางออกที่ยอมรับได้ทุกฝ่าย"
+        },
+        {
+          source: "แนวข้อสอบ O-NET สังคมศึกษา ป.6",
+          q: "การประกอบอาชีพสุจริตในท้องถิ่นโดยคำนึงถึงทรัพยากรที่มีอยู่ สอดคล้องกับหลักปรัชญาของเศรษฐกิจพอเพียงด้านใด",
+          choices: ["ความพอประมาณและความมีเหตุผล", "การเร่งผลิตให้มากที่สุดโดยไม่คำนึงถึงตลาด", "การพึ่งพาความช่วยเหลือจากภายนอกเพียงอย่างเดียว", "การเสี่ยงลงทุนเกินกำลังโดยไม่มีการประเมิน"],
+          ans: 0,
+          formula: "\\text{เศรษฐกิจพอเพียง} = \\text{พอประมาณ + มีเหตุผล + มีภูมิคุ้มกัน}",
+          explain: "การทำมาหากินให้สอดคล้องกับศักยภาพจริง ทรัพยากร และความต้องการของตลาดสะท้อนความพอประมาณและความมีเหตุผล"
+        }
+      ],
+      sci: [
+        {
+          source: "แนวข้อสอบ O-NET วิทยาศาสตร์ ป.6",
+          q: "เมื่อนำน้ำเกลือเข้มข้นไปต้มจนน้ำระเหยไปจนหมด สารใดจะเหลืออยู่ที่ก้นภาชนะ",
+          choices: ["ผลึกเกลือแกง", "น้ำกลั่นบริสุทธิ์", "ไอน้ำเกลือ", "ไม่มีสารใดเหลืออยู่"],
+          ans: 0,
+          formula: "\\text{สารละลายเกลือ} \\xrightarrow{\\text{ความร้อน}} \\text{ไอน้ำ} + \\text{เกลือแกง}",
+          explain: "น้ำมีจุดเดือดและระเหยกลายเป็นไอน้ำได้ ส่วนเกลือแกงยังคงเหลืออยู่ที่ก้นภาชนะ"
+        },
+        {
+          source: "แนวข้อสอบเข้า ม.1 ห้องเรียนพิเศษวิทย์",
+          q: "การต่อหลอดไฟ 2 ดวงแบบขนานกับแหล่งกำเนิดไฟฟ้า แตกต่างจากการต่อแบบอนุกรมอย่างไร",
+          choices: ["มีทางเดินกระแสไฟฟ้าหลายเส้นทาง หากดวงหนึ่งขาดอีกดวงยังสว่างได้", "มีทางเดินกระแสไฟฟ้าเพียงเส้นเดียว หากดวงหนึ่งขาดจะดับทั้งหมด", "ใช้สายไฟน้อยกว่าการต่อแบบอนุกรมเสมอ", "ทำให้หลอดไฟทุกดวงมีกระแสไหลผ่านเป็นศูนย์"],
+          ans: 0,
+          formula: "\\text{ต่อขนาน} \\rightarrow \\text{แยกสาขากระแสไฟฟ้า}",
+          explain: "การต่อแบบขนานแยกกระแสไฟฟ้าออกเป็นแต่ละสาขา หลอดไฟจึงทำงานอิสระต่อกันมากกว่าการต่ออนุกรม"
+        },
+        {
+          source: "แนวข้อสอบ O-NET วิทยาศาสตร์ ป.6",
+          q: "เงามืดเกิดขึ้นบนฉากเมื่อนำวัตถุทึบแสงมากั้นระหว่างแหล่งกำเนิดแสงกับฉาก เพราะเหตุใด",
+          choices: ["แสงเดินทางเป็นเส้นตรงและถูกวัตถุทึบแสงกั้นไว้", "แสงหักเหผ่านวัตถุทึบแสงทั้งหมด", "วัตถุทึบแสงเปล่งแสงสีดำออกมา", "แสงสะท้อนกลับไปที่แหล่งกำเนิดแสงทั้งหมด"],
+          ans: 0,
+          formula: "\\text{แสงเดินทางเป็นเส้นตรง} + \\text{วัตถุทึบแสงกั้น} \\rightarrow \\text{เงามืด}",
+          explain: "แสงเคลื่อนที่เป็นเส้นตรง เมื่อถูกวัตถุทึบแสงกีดขวางจึงเกิดเงาด้านหลังวัตถุ"
+        },
+        {
+          source: "แนวข้อสอบเข้า ม.1 สนามสอบจริง",
+          q: "สุริยุปราคาเกิดขึ้นเมื่อดวงอาทิตย์ โลก และดวงจันทร์อยู่ในแนวเส้นตรงเดียวกัน โดยมีวัตถุใดอยู่ตรงกลาง",
+          choices: ["ดวงจันทร์", "โลก", "ดวงอาทิตย์", "ดาวอังคาร"],
+          ans: 0,
+          formula: "\\text{สุริยุปราคา} : \\text{ดวงอาทิตย์} \\rightarrow \\text{ดวงจันทร์} \\rightarrow \\text{โลก}",
+          explain: "เมื่อดวงจันทร์อยู่ระหว่างดวงอาทิตย์กับโลก เงาของดวงจันทร์จะทอดลงมายังพื้นโลก"
+        },
+        {
+          source: "แนวข้อสอบ O-NET วิทยาศาสตร์ ป.6",
+          q: "หินชนิดใดที่เกิดจากการเย็นตัวและแข็งตัวของหินหนืด (แมกมาหรือลาวา)",
+          choices: ["หินอัคนี", "หินตะกอน", "หินแปร", "หินดินดาน"],
+          ans: 0,
+          formula: "\\text{แมกมา / ลาวา} \\xrightarrow{\\text{เย็นตัวและแข็งตัว}} \\text{หินอัคนี}",
+          explain: "หินอัคนีเกิดจากการเย็นตัวและแข็งตัวของหินหนืด เช่น หินแกรนิตและหินบะซอลต์"
+        },
+        {
+          source: "แนวข้อสอบเข้า ม.1 สนามสอบจริง",
+          q: "ซากดึกดำบรรพ์ของสัตว์ทะเลที่พบในชั้นหินบนบก บ่งชี้ข้อมูลใดเกี่ยวกับพื้นที่นั้นในอดีต",
+          choices: ["บริเวณนั้นเคยเป็นทะเลหรือมหาสมุทรมาก่อน", "บริเวณนั้นเคยมีภูเขาไฟระเบิดตลอดเวลา", "บริเวณนั้นมีอากาศหนาวจัดเสมอ", "ซากสัตว์ถูกพัดมาจากนอกโลก"],
+          ans: 0,
+          formula: "\\text{ซากดึกดำบรรพ์} \\rightarrow \\text{สภาพแวดล้อมในอดีต}",
+          explain: "ซากดึกดำบรรพ์ช่วยบอกสภาพแวดล้อมในอดีตของพื้นที่ที่พบชั้นหินนั้น"
+        },
+        {
+          source: "แนวข้อสอบ O-NET วิทยาศาสตร์ ป.6",
+          q: "ในเวลากลางวัน ลมทะเลพัดจากทะเลเข้าสู่ฝั่งเพราะเหตุใด",
+          choices: ["พื้นดินร้อนเร็วกว่าพื้นน้ำ อากาศเหนือพื้นดินลอยตัวสูงขึ้น อากาศเย็นเหนือทะเลจึงพัดเข้ามาแทนที่", "พื้นน้ำร้อนเร็วกว่าพื้นดิน อากาศเหนือพื้นน้ำลอยตัวสูงขึ้น", "อุณหภูมิพื้นดินและพื้นน้ำเท่ากันทุกประการ", "ไม่มีการถ่ายโอนความร้อนในเวลากลางวัน"],
+          ans: 0,
+          formula: "\\text{กลางวัน: บกร้อนกว่าทะเล} \\rightarrow \\text{ลมพัดจากทะเลเข้าฝั่ง}",
+          explain: "อากาศร้อนลอยตัวสูงขึ้น ทำให้อากาศเย็นกว่าเหนือทะเลเคลื่อนที่เข้ามาแทนที่เกิดเป็นลมทะเล"
+        },
+        {
+          source: "แนวข้อสอบเข้า ม.1 สนามสอบจริง",
+          q: "การเพิ่มแก๊สเรือนกระจกในบรรยากาศมากเกินสมดุล ส่งผลโดยตรงต่อสิ่งใด",
+          choices: ["การกักเก็บความร้อนในบรรยากาศเพิ่มขึ้น ทำให้อุณหภูมิเฉลี่ยของโลกสูงขึ้น", "การลดปริมาณแสงอาทิตย์ที่ส่องถึงโลกจนมืดสนิท", "การหยุดหมุนรอบตัวเองของโลก", "การเพิ่มปริมาณออกซิเจนในอากาศอย่างมหาศาล"],
+          ans: 0,
+          formula: "\\text{แก๊สเรือนกระจก} \\uparrow \\Rightarrow \\text{กักเก็บความร้อน} \\uparrow",
+          explain: "แก๊สเรือนกระจกดูดซับและแผ่รังสีความร้อนกลับมายังผิวโลก เมื่อมีมากเกินไปจึงทำให้อุณหภูมิโลกสูงขึ้น"
+        },
+        {
+          source: "แนวข้อสอบ O-NET วิทยาศาสตร์ ป.6",
+          q: "ในห่วงโซ่อาหาร: ข้าวโพด $\\rightarrow$ หนอน $\\rightarrow$ นก $\\rightarrow$ เหยี่ยว สิ่งมีชีวิตใดเป็นผู้บริโภคลำดับที่ 2",
+          choices: ["นก", "ข้าวโพด", "หนอน", "เหยี่ยว"],
+          ans: 0,
+          formula: "\\text{ผู้ผลิต (ข้าวโพด)} \\rightarrow \\text{ผู้บริโภคอันดับ 1 (หนอน)} \\rightarrow \\text{ผู้บริโภคอันดับ 2 (นก)}",
+          explain: "ข้าวโพดเป็นผู้ผลิต หนอนเป็นผู้บริโภคลำดับที่ 1 และนกเป็นผู้บริโภคลำดับที่ 2"
+        },
+        {
+          source: "แนวข้อสอบเข้า ม.1 สนามสอบจริง",
+          q: "เห็ดและราจัดอยู่ในกลุ่มสิ่งมีชีวิตใดในระบบนิเวศ",
+          choices: ["ผู้ย่อยสลายสารอินทรีย์", "ผู้ผลิต", "ผู้บริโภคพืช", "ผู้บริโภคสัตว์"],
+          ans: 0,
+          formula: "\\text{ซากสิ่งมีชีวิต} \\xrightarrow{\\text{ผู้ย่อยสลาย}} \\text{สารอนินทรีย์ / แร่ธาตุ}",
+          explain: "เห็ดและราย่อยสลายซากพืชซากสัตว์ให้เป็นสารอาหารกลับคืนสู่สิ่งแวดล้อม"
+        },
+        {
+          source: "แนวข้อสอบ O-NET วิทยาศาสตร์ ป.6",
+          q: "ความสัมพันธ์ระหว่างผึ้งกับดอกไม้จัดเป็นความสัมพันธ์แบบใด",
+          choices: ["ภาวะได้ประโยชน์ร่วมกัน", "ภาวะปรสิต", "ภาวะล่าเหยื่อ", "ภาวะอิงอาศัย"],
+          ans: 0,
+          formula: "\\text{ภาวะได้ประโยชน์ร่วมกัน} = (+, +)",
+          explain: "ผึ้งได้รับน้ำหวานเป็นอาหาร ขณะที่ดอกไม้ได้รับการช่วยถ่ายเรณู"
+        },
+        {
+          source: "แนวข้อสอบเข้า ม.1 สนามสอบจริง",
+          q: "ข้อใดเป็นการเปลี่ยนแปลงทางเคมีที่ทำให้เกิดสารใหม่",
+          choices: ["การเผาไม้จนกลายเป็นถ่านและขี้เถ้า", "การละลายเกลือในน้ำ", "การทุบน้ำแข็งให้เป็นก้อนเล็ก ๆ", "การต้มน้ำจนเดือดเป็นไอน้ำ"],
+          ans: 0,
+          formula: "\\text{การเปลี่ยนแปลงทางเคมี} \\rightarrow \\text{เกิดสารใหม่}",
+          explain: "การเผาไหม้ทำให้เกิดสารใหม่ที่มีสมบัติแตกต่างจากสารตั้งต้นและย้อนกลับได้ยาก"
+        }
+      ],
+      math: [
+        {
+          source: "แนวข้อสอบ O-NET คณิตศาสตร์ ป.6",
+          q: "ห.ร.ม. ของ $18$ และ $24$ เท่ากับเท่าไร",
+          choices: ["$6$", "$3$", "$12$", "$72$"],
+          ans: 0,
+          formula: "18 = 2 \\times 3^2, \\quad 24 = 2^3 \\times 3 \\Rightarrow \\text{ห.ร.ม.} = 2 \\times 3 = 6",
+          explain: "ตัวหารร่วมมากของ $18$ และ $24$ คือ $6$"
+        },
+        {
+          source: "แนวข้อสอบเข้า ม.1 สนามสอบจริง",
+          q: "ผลลัพธ์ของ $\\frac{2}{3} + \\frac{1}{6}$ เท่ากับเท่าไร",
+          choices: ["$\\frac{5}{6}$", "$\\frac{3}{9}$", "$\\frac{1}{2}$", "$\\frac{7}{6}$"],
+          ans: 0,
+          formula: "\\frac{2}{3} + \\frac{1}{6} = \\frac{4}{6} + \\frac{1}{6} = \\frac{5}{6}",
+          explain: "แปลง $\\frac{2}{3}$ เป็น $\\frac{4}{6}$ แล้วบวกกับ $\\frac{1}{6}$ ได้ $\\frac{5}{6}$"
+        },
+        {
+          source: "แนวข้อสอบ O-NET คณิตศาสตร์ ป.6",
+          q: "ผลลัพธ์ของ $3.5 \\times 0.4$ เท่ากับเท่าไร",
+          choices: ["$1.4$", "$0.14$", "$14$", "$1.04$"],
+          ans: 0,
+          formula: "3.5 \\times 0.4 = 1.4",
+          explain: "$35 \\times 4 = 140$ และเป็นทศนิยมรวม $2$ ตำแหน่ง ได้ $1.40$ หรือ $1.4$"
+        },
+        {
+          source: "แนวข้อสอบเข้า ม.1 สนามสอบจริง",
+          q: "รองเท้าราคา $1,200$ บาท ลดราคา $20\\%$ ผู้ซื้อจ่ายเงินกี่บาท",
+          choices: ["$960$ บาท", "$240$ บาท", "$1,000$ บาท", "$1,440$ บาท"],
+          ans: 0,
+          formula: "\\text{ราคาที่จ่าย} = 1,200 \\times \\left(1 - \\frac{20}{100}\\right) = 960",
+          explain: "ลด $20\\%$ คิดเป็น $240$ บาท จ่ายจริง $1,200 - 240 = 960$ บาท"
+        },
+        {
+          source: "แนวข้อสอบ O-NET คณิตศาสตร์ ป.6",
+          q: "รูปสามเหลี่ยมมีฐานยาว $12$ เซนติเมตร และสูง $8$ เซนติเมตร มีพื้นที่กี่ตารางเซนติเมตร",
+          choices: ["$48$ ตร.ซม.", "$96$ ตร.ซม.", "$20$ ตร.ซม.", "$40$ ตร.ซม."],
+          ans: 0,
+          formula: "\\text{พื้นที่} = \\frac{1}{2} \\times 12 \\times 8 = 48",
+          explain: "พื้นที่รูปสามเหลี่ยมเท่ากับ $\\frac{1}{2} \\times \\text{ฐาน} \\times \\text{สูง} = 48$ ตารางเซนติเมตร"
+        },
+        {
+          source: "แนวข้อสอบเข้า ม.1 สนามสอบจริง",
+          q: "วงกลมมีเส้นผ่านศูนย์กลางยาว $14$ เซนติเมตร เส้นรอบวงยาวประมาณกี่เซนติเมตร (กำหนด $\\pi \\approx \\frac{22}{7}$)",
+          choices: ["$44$ ซม.", "$22$ ซม.", "$154$ ซม.", "$88$ ซม."],
+          ans: 0,
+          formula: "\\text{เส้นรอบวง} = \\pi d = \\frac{22}{7} \\times 14 = 44",
+          explain: "เส้นผ่านศูนย์กลาง $14$ ซม. คูณ $\\frac{22}{7}$ ได้ $44$ ซม."
+        },
+        {
+          source: "แนวข้อสอบ O-NET คณิตศาสตร์ ป.6",
+          q: "ทรงสี่เหลี่ยมมุมฉากกว้าง $4$ ซม. ยาว $5$ ซม. สูง $6$ ซม. มีปริมาตรกี่ลูกบาศก์เซนติเมตร",
+          choices: ["$120$ ลบ.ซม.", "$15$ ลบ.ซม.", "$60$ ลบ.ซม.", "$240$ ลบ.ซม."],
+          ans: 0,
+          formula: "\\text{ปริมาตร} = 4 \\times 5 \\times 6 = 120",
+          explain: "ปริมาตรทรงสี่เหลี่ยมมุมฉากเท่ากับ กว้าง × ยาว × สูง $= 120$ ลบ.ซม."
+        },
+        {
+          source: "แนวข้อสอบเข้า ม.1 สนามสอบจริง",
+          q: "ขนาดของมุมภายในของรูปสามเหลี่ยมรวมกันได้กี่องศา",
+          choices: ["$180^\\circ$", "$90^\\circ$", "$270^\\circ$", "$360^\\circ$"],
+          ans: 0,
+          formula: "\\angle A + \\angle B + \\angle C = 180^\\circ",
+          explain: "ผลบวกของมุมภายในรูปสามเหลี่ยมใด ๆ เท่ากับ $180^\\circ$"
+        },
+        {
+          source: "แนวข้อสอบ O-NET คณิตศาสตร์ ป.6",
+          q: "ค่าเฉลี่ยของจำนวน $10, 14, 16, 20$ เท่ากับเท่าไร",
+          choices: ["$15$", "$14$", "$16$", "$60$"],
+          ans: 0,
+          formula: "\\text{ค่าเฉลี่ย} = \\frac{10 + 14 + 16 + 20}{4} = \\frac{60}{4} = 15",
+          explain: "ผลบวกทั้งหมด $60$ หารด้วยจำนวนข้อมูล $4$ ตัว ได้ $15$"
+        },
+        {
+          source: "แนวข้อสอบเข้า ม.1 สนามสอบจริง",
+          q: "รถยนต์วิ่งด้วยความเร็วคงที่ $80$ กิโลเมตรต่อชั่วโมง เป็นเวลา $1.5$ ชั่วโมง ได้ระยะทางกี่กิโลเมตร",
+          choices: ["$120$ กม.", "$80$ กม.", "$100$ กม.", "$160$ กม."],
+          ans: 0,
+          formula: "s = v \\times t = 80 \\times 1.5 = 120",
+          explain: "ระยะทางเท่ากับอัตราเร็วคูณเวลา $80 \\times 1.5 = 120$ กิโลเมตร"
+        },
+        {
+          source: "แนวข้อสอบ O-NET คณิตศาสตร์ ป.6",
+          q: "แบบรูปต่อไปนี้ จำนวนถัดไปคือจำนวนใด: $3, 9, 27, 81, \\dots$",
+          choices: ["$243$", "$162$", "$108$", "$324$"],
+          ans: 0,
+          formula: "a_{n+1} = 3 \\times a_n \\Rightarrow 81 \\times 3 = 243",
+          explain: "แต่ละพจน์เกิดจากการคูณด้วย $3$ ดังนั้นตัวถัดไปคือ $81 \\times 3 = 243$"
+        },
+        {
+          source: "แนวข้อสอบเข้า ม.1 สนามสอบจริง",
+          q: "ถ้า $2x + 6 = 18$ แล้ว $x$ มีค่าเท่าไร",
+          choices: ["$6$", "$12$", "$3$", "$9$"],
+          ans: 0,
+          formula: "2x + 6 = 18 \\Rightarrow 2x = 12 \\Rightarrow x = 6",
+          explain: "ลบ $6$ ทั้งสองข้างได้ $2x = 12$ แล้วหาร $2$ ได้ $x = 6$"
+        }
+      ]
+    };
+
+    const WHEEL_COLORS = ["#2563eb", "#0d9488", "#d97706", "#7c3aed", "#db2777", "#059669"];
+    const SUBJECT_LABELS = {
+      soc: "สังคมศึกษา (สนามสอบจริง)",
+      sci: "วิทยาศาสตร์ (สนามสอบจริง)",
+      math: "คณิตศาสตร์ (สนามสอบจริง)"
+    };
+
+    let currentSubject = "soc";
+    let currentMode = "solo";
+    let currentIndex = 0;
+
+    let players = [
+      { id: 1, name: "ผู้ตอบที่ 1", score: { soc: 0, sci: 0, math: 0 } },
+      { id: 2, name: "ผู้ตอบที่ 2", score: { soc: 0, sci: 0, math: 0 } },
+      { id: 3, name: "ผู้ตอบที่ 3", score: { soc: 0, sci: 0, math: 0 } }
+    ];
+    let selectedPlayerId = null;
+    let wheelAngle = 0;
+    let isSpinning = false;
+
+    const state = {
+      soc: { selected: Array(REAL_EXAM_BANK.soc.length).fill(null), correct: Array(REAL_EXAM_BANK.soc.length).fill(false), by: Array(REAL_EXAM_BANK.soc.length).fill(null) },
+      sci: { selected: Array(REAL_EXAM_BANK.sci.length).fill(null), correct: Array(REAL_EXAM_BANK.sci.length).fill(false), by: Array(REAL_EXAM_BANK.sci.length).fill(null) },
+      math: { selected: Array(REAL_EXAM_BANK.math.length).fill(null), correct: Array(REAL_EXAM_BANK.math.length).fill(false), by: Array(REAL_EXAM_BANK.math.length).fill(null) }
+    };
+
+    function playTone(freq, duration, type) {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type || "sine";
+        osc.frequency.setValueAtTime(freq, ctx.currentTime);
+        gain.gain.setValueAtTime(0.14, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + (duration || 0.12));
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + (duration || 0.12));
+      } catch (e) {}
+    }
+
+    function switchSubject(subj) {
+      if (!REAL_EXAM_BANK[subj]) return;
+      currentSubject = subj;
+      currentIndex = 0;
+      ["soc", "sci", "math"].forEach(k => {
+        const btn = document.getElementById("tab-" + k);
+        if (!btn) return;
+        if (k === subj) {
+          btn.className = "px-4 py-2 rounded-xl font-semibold text-sm bg-blue-800 text-white shadow transition";
+        } else {
+          btn.className = "px-4 py-2 rounded-xl font-semibold text-sm bg-slate-100 text-slate-700 hover:bg-slate-200 transition";
+        }
+      });
+      renderPlayersList();
+      renderQuestion();
+    }
+
+    function switchMode(mode) {
+      currentMode = mode;
+      document.getElementById("mode-solo").className = mode === "solo"
+        ? "px-4 py-2 rounded-lg font-semibold text-sm bg-indigo-700 text-white shadow transition"
+        : "px-4 py-2 rounded-lg font-semibold text-sm text-slate-700 hover:bg-white transition";
+      document.getElementById("mode-wheel").className = mode === "wheel"
+        ? "px-4 py-2 rounded-lg font-semibold text-sm bg-purple-700 text-white shadow transition"
+        : "px-4 py-2 rounded-lg font-semibold text-sm text-slate-700 hover:bg-white transition";
+
+      const wheelPanel = document.getElementById("wheelPanel");
+      const turnBadge = document.getElementById("turnReminderBadge");
+      if (mode === "wheel") {
+        wheelPanel.classList.remove("hidden");
+        turnBadge.classList.remove("hidden");
+        drawWheel();
+        renderPlayersList();
+        updateTurnBanner();
+      } else {
+        wheelPanel.classList.add("hidden");
+        turnBadge.classList.add("hidden");
+      }
+      updateSummary();
+    }
+
+    function addPlayer() {
+      const inp = document.getElementById("newPlayerInput");
+      const name = (inp.value || "").trim() || ("ผู้ตอบที่ " + (players.length + 1));
+      players.push({ id: Date.now() + Math.random(), name: name, score: { soc: 0, sci: 0, math: 0 } });
+      inp.value = "";
+      drawWheel();
+      renderPlayersList();
+      updateSummary();
+    }
+
+    function removePlayer(id) {
+      if (players.length <= 1) return;
+      players = players.filter(p => p.id !== id);
+      if (selectedPlayerId === id) selectedPlayerId = null;
+      drawWheel();
+      renderPlayersList();
+      updateTurnBanner();
+      updateSummary();
+    }
+
+    function renamePlayer(id, newName) {
+      const p = players.find(x => x.id === id);
+      if (p && (newName || "").trim()) {
+        p.name = newName.trim();
+        drawWheel();
+        updateTurnBanner();
+        updateSummary();
+      }
+    }
+
+    function resetCurrentExam() {
+      const len = REAL_EXAM_BANK[currentSubject].length;
+      state[currentSubject] = { selected: Array(len).fill(null), correct: Array(len).fill(false), by: Array(len).fill(null) };
+      players.forEach(p => { p.score[currentSubject] = 0; });
+      currentIndex = 0;
+      renderPlayersList();
+      renderQuestion();
+    }
+
+    function drawWheel() {
+      const canvas = document.getElementById("wheelCanvas");
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return;
+      const cx = canvas.width / 2;
+      const cy = canvas.height / 2;
+      const radius = cx - 8;
+      const count = Math.max(players.length, 1);
+      const arc = (2 * Math.PI) / count;
+
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      for (let i = 0; i < count; i++) {
+        const start = wheelAngle + i * arc;
+        const end = start + arc;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.arc(cx, cy, radius, start, end);
+        ctx.closePath();
+        ctx.fillStyle = WHEEL_COLORS[i % WHEEL_COLORS.length];
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = "#ffffff";
+        ctx.stroke();
+
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(start + arc / 2);
+        ctx.textAlign = "right";
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "bold 13px Prompt, sans-serif";
+        const nm = players[i] ? players[i].name : "";
+        ctx.fillText(nm.length > 13 ? nm.slice(0, 12) + "…" : nm, radius - 12, 5);
+        ctx.restore();
+      }
+      ctx.beginPath();
+      ctx.arc(cx, cy, 18, 0, 2 * Math.PI);
+      ctx.fillStyle = "#ffffff";
+      ctx.fill();
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = "#1e1b4b";
+      ctx.stroke();
+    }
+
+    function spinWheel() {
+      if (isSpinning || players.length === 0) return;
+      isSpinning = true;
+      const spinBtn = document.getElementById("spinBtn");
+      spinBtn.disabled = true;
+      spinBtn.classList.add("opacity-60");
+
+      const targetAngle = wheelAngle + (5 + Math.random() * 4) * 2 * Math.PI + Math.random() * 2 * Math.PI;
+      const duration = 2400;
+      const startTime = performance.now();
+      const startAngle = wheelAngle;
+      let lastTick = 0;
+
+      function animate(now) {
+        const t = Math.min((now - startTime) / duration, 1);
+        wheelAngle = startAngle + (targetAngle - startAngle) * (1 - Math.pow(1 - t, 3));
+        drawWheel();
+        const arc = (2 * Math.PI) / players.length;
+        const tick = Math.floor(wheelAngle / arc);
+        if (tick !== lastTick) {
+          lastTick = tick;
+          playTone(540, 0.04, "triangle");
+        }
+        if (t < 1) {
+          requestAnimationFrame(animate);
+        } else {
+          isSpinning = false;
+          spinBtn.disabled = false;
+          spinBtn.classList.remove("opacity-60");
+          const norm = ((-Math.PI / 2 - wheelAngle) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI);
+          const idx = Math.floor(norm / arc) % players.length;
+          selectedPlayerId = players[idx].id;
+          playTone(680, 0.14, "sine");
+          setTimeout(() => playTone(880, 0.18, "sine"), 110);
+          renderPlayersList();
+          updateTurnBanner();
+        }
+      }
+      requestAnimationFrame(animate);
+    }
+
+    function updateTurnBanner() {
+      const p = players.find(x => x.id === selectedPlayerId);
+      const banner = document.getElementById("activeResponderBanner");
+      const badgeName = document.getElementById("turnPlayerName");
+      if (p) {
+        banner.className = "mt-3 w-full text-center px-3 py-2 rounded-xl bg-amber-100 border-2 border-amber-400 text-sm font-bold text-amber-950";
+        banner.innerHTML = "ผู้ตอบ: <span class='underline'>" + p.name + "</span>";
+        badgeName.textContent = p.name;
+      } else {
+        banner.className = "mt-3 w-full text-center px-3 py-2 rounded-xl bg-indigo-50 border border-indigo-200 text-sm font-semibold text-indigo-900";
+        banner.textContent = "กดปุ่มหมุนป้ายวงกลมเพื่อเลือกผู้ตอบ";
+        badgeName.textContent = "-";
+      }
+    }
+
+    function renderPlayersList() {
+      const list = document.getElementById("playersScoreList");
+      if (!list) return;
+      list.innerHTML = "";
+      players.forEach((p, idx) => {
+        const isTurn = p.id === selectedPlayerId;
+        const card = document.createElement("div");
+        card.className = isTurn
+          ? "flex items-center justify-between gap-2 p-2.5 rounded-xl border-2 border-amber-400 bg-amber-50"
+          : "flex items-center justify-between gap-2 p-2.5 rounded-xl border border-slate-200 bg-white";
+        const safeName = String(p.name).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+        card.innerHTML =
+          "<div class='flex items-center gap-2 min-w-0 flex-1'>" +
+            "<span class='w-3 h-3 rounded-full shrink-0' style='background:" + WHEEL_COLORS[idx % WHEEL_COLORS.length] + "'></span>" +
+            "<input value=\"" + safeName + "\" onchange='renamePlayer(" + p.id + ", this.value)' class='text-sm font-semibold text-slate-800 bg-transparent border-b border-transparent focus:border-indigo-400 focus:outline-none w-full truncate' />" +
+          "</div>" +
+          "<div class='flex items-center gap-1.5 shrink-0'>" +
+            "<span class='px-2 py-1 rounded bg-indigo-100 text-indigo-900 font-bold text-xs'>" + p.score[currentSubject] + "</span>" +
+            "<button type='button' onclick='selectedPlayerId=" + p.id + "; renderPlayersList(); updateTurnBanner();' class='px-2 py-1 rounded bg-slate-100 hover:bg-indigo-100 text-xs'>เลือก</button>" +
+            "<button type='button' onclick='removePlayer(" + p.id + ")' class='px-2 py-1 rounded bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold'>ลบ</button>" +
+          "</div>";
+        list.appendChild(card);
+      });
+    }
+
+    function changeQuestion(idx) {
+      const total = REAL_EXAM_BANK[currentSubject].length;
+      if (idx < 0) idx = 0;
+      if (idx >= total) idx = total - 1;
+      currentIndex = idx;
+      renderQuestion();
+    }
+
+    function renderNavGrid() {
+      const grid = document.getElementById("qNavGrid");
+      const list = REAL_EXAM_BANK[currentSubject];
+      const sState = state[currentSubject];
+      grid.innerHTML = "";
+      for (let i = 0; i < list.length; i++) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        let cls = "w-9 h-9 rounded-lg text-xs font-bold border transition ";
+        if (i === currentIndex) {
+          cls += "bg-indigo-700 text-white border-indigo-700 ring-2 ring-indigo-300";
+        } else if (sState.selected[i] !== null) {
+          cls += sState.correct[i]
+            ? "bg-emerald-100 text-emerald-900 border-emerald-400"
+            : "bg-rose-100 text-rose-900 border-rose-400";
+        } else {
+          cls += "bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100";
+        }
+        btn.className = cls;
+        btn.textContent = i + 1;
+        btn.onclick = () => changeQuestion(i);
+        grid.appendChild(btn);
+      }
+    }
+
+    function renderQuestion() {
+      const list = REAL_EXAM_BANK[currentSubject];
+      const item = list[currentIndex];
+      const sState = state[currentSubject];
+      const labels = ["ก.", "ข.", "ค.", "ง."];
+
+      document.getElementById("qIndicator").textContent = "ข้อที่ " + (currentIndex + 1) + " / " + list.length;
+      document.getElementById("qExamLabel").textContent = SUBJECT_LABELS[currentSubject];
+      document.getElementById("qSourceBadge").textContent = item.source;
+      document.getElementById("questionText").innerHTML = "<span class='text-blue-800 mr-2'>ข้อ " + (currentIndex + 1) + ".</span>" + item.q;
+
+      const choicesEl = document.getElementById("choicesList");
+      choicesEl.innerHTML = "";
+      const chosen = sState.selected[currentIndex];
+
+      item.choices.forEach((ch, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        let cls = "choice-btn w-full text-left px-4 py-3.5 rounded-xl border-2 border-slate-200 font-medium text-sm md:text-base transition flex items-center gap-3 ";
+        if (chosen !== null) {
+          btn.disabled = true;
+          if (idx === item.ans) {
+            cls += "reveal-correct";
+          } else if (idx === chosen && chosen !== item.ans) {
+            cls += "selected-wrong";
+          } else {
+            cls += "opacity-65";
+          }
+        } else {
+          cls += "hover:border-blue-500 hover:bg-blue-50/40";
+        }
+        btn.className = cls;
+        btn.innerHTML = "<span class='w-7 h-7 rounded-full bg-slate-100 border border-slate-300 flex items-center justify-center text-xs font-bold shrink-0'>" + labels[idx] + "</span><span>" + ch + "</span>";
+        btn.onclick = () => selectChoice(idx);
+        choicesEl.appendChild(btn);
+      });
+
+      const fb = document.getElementById("choiceFeedback");
+      if (chosen !== null) {
+        const isCorrect = chosen === item.ans;
+        const responder = sState.by[currentIndex];
+        const tag = responder ? " (" + responder + " " + (isCorrect ? "+1" : "0") + ")" : "";
+        fb.classList.remove("hidden");
+        fb.className = isCorrect
+          ? "mt-6 p-5 rounded-xl border bg-emerald-50 border-emerald-300 text-emerald-950 text-sm md:text-base leading-relaxed"
+          : "mt-6 p-5 rounded-xl border bg-rose-50 border-rose-300 text-rose-950 text-sm md:text-base leading-relaxed";
+        fb.innerHTML =
+          "<div class='font-bold mb-1.5'>" + (isCorrect ? "ถูกต้อง" + tag : "ยังไม่ถูก — เฉลยข้อ " + labels[item.ans] + tag) + "</div>" +
+          "<div class='mb-2'><strong>เฉลยและเหตุผล:</strong> " + item.explain + "</div>" +
+          "<div class='text-indigo-950'>$$" + item.formula + "$$</div>";
+      } else {
+        fb.classList.add("hidden");
+      }
+
+      renderNavGrid();
+      updateSummary();
+      if (window.MathJax && typeof window.MathJax.typesetPromise === "function") {
+        window.MathJax.typesetPromise().catch(() => {});
+      }
+    }
+
+    function selectChoice(idx) {
+      const sState = state[currentSubject];
+      if (sState.selected[currentIndex] !== null) return;
+      if (currentMode === "wheel" && !selectedPlayerId && players.length > 0) {
+        selectedPlayerId = players[0].id;
+        updateTurnBanner();
+      }
+      const item = REAL_EXAM_BANK[currentSubject][currentIndex];
+      const isCorrect = idx === item.ans;
+      sState.selected[currentIndex] = idx;
+      sState.correct[currentIndex] = isCorrect;
+
+      if (currentMode === "wheel") {
+        const p = players.find(x => x.id === selectedPlayerId);
+        if (p) {
+          sState.by[currentIndex] = p.name;
+          if (isCorrect) p.score[currentSubject] += 1;
+          renderPlayersList();
+        }
+      }
+
+      if (isCorrect) {
+        playTone(660, 0.12, "sine");
+        setTimeout(() => playTone(880, 0.18, "sine"), 100);
+      } else {
+        playTone(220, 0.24, "sawtooth");
+      }
+
+      renderQuestion();
+    }
+
+    function updateSummary() {
+      const total = REAL_EXAM_BANK[currentSubject].length;
+      const sState = state[currentSubject];
+      const score = sState.correct.filter(Boolean).length;
+      const done = sState.selected.filter(v => v !== null).length;
+
+      document.getElementById("scoreDisplay").textContent = score + " / " + total;
+      document.getElementById("progressDisplay").textContent = done + " / " + total;
+
+      let html = "<p>ทำไปแล้ว <strong>" + done + " / " + total + " ข้อ</strong> ได้คะแนน <strong>" + score + " / " + total + "</strong></p>";
+      if (currentMode === "wheel") {
+        const sorted = [...players].sort((a, b) => b.score[currentSubject] - a.score[currentSubject]);
+        html += "<div class='mt-2 font-medium text-indigo-950'>อันดับคะแนน: " + sorted.map((p, i) => (i + 1) + ". " + p.name + " (" + p.score[currentSubject] + ")").join(" • ") + "</div>";
+      }
+      document.getElementById("summaryText").innerHTML = html;
+    }
+
+    function initApp() {
+      drawWheel();
+      renderPlayersList();
+      renderQuestion();
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", initApp);
+    } else {
+      initApp();
+    }
+  </script>
+</body>
+</html>
