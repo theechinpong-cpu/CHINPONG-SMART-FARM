@@ -1,0 +1,1152 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>บ้านกวดวิชาพระจอมเกล้าติวเตอร์ (โดย ครูตู่) | ข้อสอบจำลองกลางภาคเรียนที่ 2 ม.5</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    window.MathJax = {
+      tex: { inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [['$$', '$$'], ['\\[', '\\]']] },
+      svg: { fontCache: 'global' }
+    };
+  </script>
+  <script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Prompt', sans-serif; background-color: #f1f5f9; }
+    .choice-btn.selected-wrong { background-color: #fee2e2; border-color: #dc2626; color: #7f1d1d; }
+    .choice-btn.reveal-correct { background-color: #dcfce7; border-color: #16a34a; color: #14532d; }
+    .blank-input {
+      display: inline-block;
+      min-width: 92px;
+      padding: 2px 8px;
+      margin: 0 4px;
+      border-bottom: 2px dashed #2563eb;
+      background-color: #eff6ff;
+      border-radius: 6px;
+      text-align: center;
+      font-weight: 600;
+      color: #1e3a8a;
+    }
+    .blank-input:focus { outline: none; border-bottom-style: solid; background-color: #dbeafe; }
+    .blank-correct { background-color: #dcfce7 !important; border-color: #16a34a !important; color: #14532d !important; }
+    .blank-wrong { background-color: #fee2e2 !important; border-color: #dc2626 !important; color: #7f1d1d !important; }
+    .q-grid-30 {
+      display: grid;
+      grid-template-columns: repeat(10, minmax(0, 1fr));
+      gap: 0.375rem;
+    }
+    @media (min-width: 768px) {
+      .q-grid-30 {
+        grid-template-columns: repeat(15, minmax(0, 1fr));
+      }
+    }
+  </style>
+</head>
+<body class="text-slate-800">
+  <div id="runtimeErrorBanner" class="hidden bg-rose-700 text-white text-xs px-4 py-2 text-center font-medium"></div>
+
+  <!-- Header -->
+  <header class="bg-gradient-to-r from-indigo-950 via-blue-800 to-teal-700 text-white shadow-lg sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 py-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+      <div>
+        <div class="text-xs uppercase tracking-wider text-teal-200 font-semibold">บ้านกวดวิชาพระจอมเกล้าติวเตอร์ (โดย ครูตู่)</div>
+        <h1 class="text-xl md:text-2xl font-bold">ชุดข้อสอบจำลองกลางภาคเรียนที่ 2 • ชั้นมัธยมศึกษาปีที่ 5</h1>
+        <p id="statusBarText" class="text-xs md:text-sm text-blue-100">อ้างอิงแนวข้อสอบ สสวท. / A-Level / ข้อสอบกลางภาค • 5 วิชา (ชุดละ 30 ข้อ) • 2 โหมด • 2 Frame</p>
+      </div>
+      <div class="flex flex-wrap items-center gap-3 bg-white/10 backdrop-blur px-4 py-2.5 rounded-xl border border-white/20">
+        <div>
+          <div class="text-xs text-blue-100">คะแนนรวมวิชานี้</div>
+          <div id="scoreDisplay" class="text-lg font-bold text-amber-300">0 / 30 ข้อ</div>
+        </div>
+        <div class="h-8 w-px bg-white/20"></div>
+        <div>
+          <div class="text-xs text-blue-100">ทำแล้ว</div>
+          <div id="progressDisplay" class="text-lg font-bold text-emerald-300">0 / 30</div>
+        </div>
+        <div class="h-8 w-px bg-white/20"></div>
+        <button type="button" onclick="resetSubjectProgress()" class="px-3 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-xs font-semibold border border-white/25 transition">
+          เริ่มวิชานี้ใหม่
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 py-6">
+    <!-- Subject Selector (5 Subjects) -->
+    <div class="bg-white p-3 rounded-2xl shadow-sm border border-slate-200 mb-4">
+      <div class="text-xs font-bold text-slate-500 uppercase tracking-wide px-2 mb-2">เลือกรายวิชา (ชุดละ 30 ข้อ):</div>
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2">
+        <button id="tab-sci" type="button" onclick="switchSubject('sci')" class="px-3 py-2.5 rounded-xl font-semibold text-sm bg-teal-700 text-white shadow transition text-center">
+          วิทยาศาสตร์ (30)
+        </button>
+        <button id="tab-math" type="button" onclick="switchSubject('math')" class="px-3 py-2.5 rounded-xl font-semibold text-sm bg-slate-100 text-slate-700 hover:bg-slate-200 transition text-center">
+          คณิตศาสตร์ (30)
+        </button>
+        <button id="tab-soc" type="button" onclick="switchSubject('soc')" class="px-3 py-2.5 rounded-xl font-semibold text-sm bg-slate-100 text-slate-700 hover:bg-slate-200 transition text-center">
+          สังคมศึกษา (30)
+        </button>
+        <button id="tab-thai" type="button" onclick="switchSubject('thai')" class="px-3 py-2.5 rounded-xl font-semibold text-sm bg-slate-100 text-slate-700 hover:bg-slate-200 transition text-center">
+          ภาษาไทย (30)
+        </button>
+        <button id="tab-eng" type="button" onclick="switchSubject('eng')" class="px-3 py-2.5 rounded-xl font-semibold text-sm bg-slate-100 text-slate-700 hover:bg-slate-200 transition text-center col-span-2 sm:col-span-1">
+          ภาษาอังกฤษ (30)
+        </button>
+      </div>
+    </div>
+
+    <!-- Mode Selector -->
+    <div class="bg-white p-3 rounded-2xl shadow-sm border border-slate-200 flex flex-wrap items-center justify-between gap-2 mb-6">
+      <span class="text-xs font-bold text-slate-500 uppercase tracking-wide px-2">โหมดการเล่น:</span>
+      <div class="inline-flex rounded-xl bg-slate-100 p-1 gap-1">
+        <button id="mode-solo" type="button" onclick="switchMode('solo')" class="px-4 py-2 rounded-lg font-semibold text-sm bg-indigo-700 text-white shadow transition">
+          โหมดทำข้อสอบคนเดียว
+        </button>
+        <button id="mode-wheel" type="button" onclick="switchMode('wheel')" class="px-4 py-2 rounded-lg font-semibold text-sm text-slate-700 hover:bg-white transition">
+          โหมดหมุนป้ายวงกลมเลือกผู้ตอบ
+        </button>
+      </div>
+    </div>
+
+    <!-- Wheel Mode Panel -->
+    <section id="wheelPanel" class="hidden mb-6 bg-white rounded-2xl shadow-md border border-indigo-200 overflow-hidden">
+      <div class="bg-gradient-to-r from-indigo-50 to-purple-50 border-b border-indigo-100 px-5 py-3 flex flex-wrap items-center justify-between gap-2">
+        <div class="font-bold text-indigo-950 text-sm md:text-base">วงล้อสุ่มเลือกผู้ตอบ และ ตารางคะแนนสะสม</div>
+        <div class="text-xs text-indigo-700 font-medium">เพิ่ม/ลด/แก้ไขชื่อผู้ตอบได้ตลอดเวลา • ตอบถูก +1 คะแนน • ตอบผิด 0 คะแนน</div>
+      </div>
+
+      <div class="p-5 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+        <div class="lg:col-span-5 flex flex-col items-center justify-center">
+          <div class="relative flex items-center justify-center">
+            <div class="absolute -top-3 z-20 w-0 h-0 border-l-[14px] border-l-transparent border-r-[14px] border-r-transparent border-t-[24px] border-t-rose-600 drop-shadow"></div>
+            <canvas id="wheelCanvas" width="270" height="270" class="rounded-full shadow-lg border-4 border-white bg-slate-100"></canvas>
+          </div>
+          <div class="mt-4 flex items-center gap-3">
+            <button id="spinBtn" type="button" onclick="spinWheel()" class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-600 hover:to-orange-700 text-white font-bold text-sm md:text-base shadow-md transition active:scale-95">
+              หมุนป้ายวงกลมเลือกผู้ตอบ
+            </button>
+          </div>
+          <div id="activeResponderBanner" class="mt-3 w-full text-center px-4 py-2 rounded-xl bg-indigo-50 border border-indigo-200 text-sm font-semibold text-indigo-900">
+            กดปุ่ม หมุนป้ายวงกลมเลือกผู้ตอบ เพื่อสุ่มคนตอบข้อนี้
+          </div>
+        </div>
+
+        <div class="lg:col-span-7 space-y-4">
+          <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
+            <div class="text-xs font-bold text-slate-700 uppercase tracking-wide mb-2">เพิ่ม / ลดรายชื่อผู้ตอบ</div>
+            <div class="flex gap-2">
+              <input id="newPlayerInput" type="text" placeholder="พิมพ์ชื่อนักเรียน เช่น น้องลีออง, พอตเตอร์..." class="flex-1 px-3 py-2 rounded-lg border border-slate-300 text-sm focus:outline-none focus:border-indigo-500" onkeydown="if(event.key==='Enter') addPlayer()" />
+              <button type="button" onclick="addPlayer()" class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shadow-sm transition">
+                + เพิ่มผู้ตอบ
+              </button>
+            </div>
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-bold text-slate-700 uppercase tracking-wide">คะแนนสะสมผู้เล่น (วิชานี้)</span>
+              <button type="button" onclick="resetPlayerScores()" class="text-xs text-rose-600 hover:underline font-medium">รีเซ็ตคะแนนผู้เล่น</button>
+            </div>
+            <div id="playersScoreList" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Question Navigation Bar -->
+    <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+      <div class="flex items-center gap-2">
+        <button type="button" onclick="changeQuestion(currentIndex - 1)" class="px-4 py-2 rounded-lg bg-white border border-slate-300 hover:bg-slate-50 font-medium text-sm shadow-sm">
+          ข้อก่อนหน้า
+        </button>
+        <span id="qIndicator" class="px-3.5 py-2 rounded-lg bg-indigo-50 text-indigo-900 font-bold text-sm border border-indigo-200">
+          ข้อที่ 1 / 30
+        </span>
+        <button type="button" onclick="changeQuestion(currentIndex + 1)" class="px-4 py-2 rounded-lg bg-blue-700 text-white hover:bg-blue-800 font-medium text-sm shadow">
+          ข้อถัดไป
+        </button>
+      </div>
+      <div id="turnReminderBadge" class="hidden px-4 py-2 rounded-xl bg-amber-100 border border-amber-300 text-amber-950 text-sm font-bold">
+        ผู้ตอบข้อนี้: <span id="turnPlayerName">-</span>
+      </div>
+    </div>
+
+    <!-- Quick Question Buttons Grid -->
+    <div id="qNavGrid" class="q-grid-30 mb-6 bg-white p-3 rounded-xl border border-slate-200 shadow-sm"></div>
+
+    <!-- Two-Frame Container -->
+    <div id="examStage" class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
+      <!-- LEFT FRAME -->
+      <section class="bg-white rounded-2xl shadow-md border border-slate-200 overflow-hidden">
+        <div class="bg-blue-50 border-b border-blue-100 px-5 py-3 flex items-center justify-between gap-2">
+          <span class="font-bold text-blue-900 text-sm md:text-base">FRAME ซ้าย: โจทย์ ตัวเลือก และเฉลยทันที</span>
+          <span id="qSourceBadge" class="text-xs bg-blue-700 text-white px-2.5 py-1 rounded-full font-medium shrink-0"></span>
+        </div>
+        <div class="p-5 md:p-6">
+          <div id="questionText" class="text-base md:text-lg font-semibold text-slate-900 leading-relaxed mb-5"></div>
+          <div id="choicesList" class="space-y-3"></div>
+          <div id="choiceFeedback" class="hidden mt-5 p-4 rounded-xl border text-sm leading-relaxed"></div>
+        </div>
+      </section>
+
+      <!-- RIGHT FRAME -->
+      <section class="bg-white rounded-2xl shadow-md border border-slate-200 overflow-hidden">
+        <div class="bg-teal-50 border-b border-teal-100 px-5 py-3 flex items-center justify-between gap-2">
+          <span class="font-bold text-teal-900 text-sm md:text-base">FRAME ขวา: วิเคราะห์โจทย์ แสดงวิธีทำ และเติมช่องว่าง</span>
+          <span class="text-xs bg-teal-700 text-white px-2.5 py-1 rounded-full font-medium shrink-0">ฝึกคิดเอง</span>
+        </div>
+        <div class="p-5 md:p-6 space-y-4">
+          <div class="bg-amber-50/80 border border-amber-200 rounded-xl p-4">
+            <div class="text-xs font-bold text-amber-900 uppercase tracking-wide mb-1">1. การวิเคราะห์โจทย์</div>
+            <div id="analysisBox" class="text-sm text-slate-700 leading-relaxed"></div>
+          </div>
+
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-4">
+            <div class="text-xs font-bold text-slate-800 uppercase tracking-wide mb-1">2. สูตร / หลักการที่ใช้</div>
+            <div id="formulaBox" class="text-sm font-medium text-indigo-900 leading-relaxed"></div>
+          </div>
+
+          <div class="bg-indigo-50/60 border border-indigo-200 rounded-xl p-4">
+            <div class="text-xs font-bold text-indigo-900 uppercase tracking-wide mb-2">3. แสดงวิธีทำ (กรอกคำตอบในช่องว่างที่กำหนด)</div>
+            <div id="workspaceBox" class="text-sm md:text-base text-slate-800 leading-loose"></div>
+            <div class="mt-4 flex flex-wrap gap-2">
+              <button type="button" onclick="checkWorkInputs()" class="px-4 py-2 rounded-lg bg-teal-700 hover:bg-teal-800 text-white text-sm font-semibold shadow transition">
+                ตรวจคำตอบวิธีทำ
+              </button>
+              <button type="button" onclick="resetWorkInputs()" class="px-3 py-2 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 text-sm font-medium transition">
+                ล้างช่องว่าง
+              </button>
+            </div>
+          </div>
+
+          <div id="workFeedback" class="hidden p-4 rounded-xl border text-sm leading-relaxed"></div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Subject Summary Card -->
+    <section class="mt-8 bg-white rounded-2xl shadow-md border border-slate-200 p-6">
+      <h2 class="text-lg font-bold text-slate-900 mb-2">สรุปผลการฝึกทำ คะแนนสะสม และจุดที่ควรทบทวน</h2>
+      <div id="summaryText" class="text-sm text-slate-600 leading-relaxed"></div>
+    </section>
+  </main>
+
+  <script>
+    window.onerror = function(msg, url, line) {
+      const banner = document.getElementById("runtimeErrorBanner");
+      if (banner) {
+        banner.classList.remove("hidden");
+        banner.textContent = "ตรวจพบข้อผิดพลาดบรรทัดที่ " + line + ": " + msg;
+      }
+      return false;
+    };
+
+    const SUBJECT_META = {
+      sci: { name: "วิทยาศาสตร์", colorClass: "bg-teal-700 text-white shadow" },
+      math: { name: "คณิตศาสตร์", colorClass: "bg-blue-700 text-white shadow" },
+      soc: { name: "สังคมศึกษา", colorClass: "bg-amber-700 text-white shadow" },
+      thai: { name: "ภาษาไทย", colorClass: "bg-rose-700 text-white shadow" },
+      eng: { name: "ภาษาอังกฤษ", colorClass: "bg-indigo-700 text-white shadow" }
+    };
+
+    const BASE_ITEMS = {
+      sci: [
+        {
+          source: "แนวข้อสอบ สสวท. / A-Level ม.5 เทอม 2",
+          q: "คลื่นผิวน้ำเคลื่อนที่ผ่านจุดหนึ่งครบ $20$ รอบ ในเวลา $4$ วินาที ความถี่ของคลื่นนี้เป็นเท่าไร",
+          choices: ["$0.2\\text{ Hz}$", "$5\\text{ Hz}$", "$16\\text{ Hz}$", "$80\\text{ Hz}$"],
+          ans: 1,
+          analysis: "ความถี่ $f$ คือจำนวนรอบที่คลื่นเคลื่อนที่ผ่านจุดใด ๆ ใน $1$ วินาที: $f = \\frac{n}{t} = \\frac{20}{4} = 5\\text{ Hz}$",
+          formula: "f = \\frac{n}{t}",
+          steps: "$f = \\frac{20}{4} =$ <input data-ans='5' class='blank-input' placeholder='ความถี่' /> $\\text{ Hz}$",
+          tip: "นำจำนวนรอบตั้ง แล้วหารด้วยเวลาเป็นวินาทีเสมอ",
+          reason: "$0.2\\text{ Hz}$ เกิดจากการสลับหาร $4 \\div 20$ ผิดตำแหน่ง"
+        },
+        {
+          source: "แนวข้อสอบ สสวท. ม.5 เทอม 2",
+          q: "แสงสีแดงมีความยาวคลื่นในสุญญากาศ $\\lambda = 600\\text{ nm} = 6 \\times 10^{-7}\\text{ m}$ และอัตราเร็วแสง $c = 3 \\times 10^8\\text{ m/s}$ ความถี่ของแสงสีแดงมีค่าเท่าไร",
+          choices: ["$2 \\times 10^{-15}\\text{ Hz}$", "$5 \\times 10^{14}\\text{ Hz}$", "$1.8 \\times 10^2\\text{ Hz}$", "$5 \\times 10^8\\text{ Hz}$"],
+          ans: 1,
+          analysis: "จากความสัมพันธ์ $c = f\\lambda$ จะได้ $f = \\frac{c}{\\lambda} = \\frac{3 \\times 10^8}{6 \\times 10^{-7}} = 0.5 \\times 10^{15} = 5 \\times 10^{14}\\text{ Hz}$",
+          formula: "f = \\frac{c}{\\lambda}",
+          steps: "$\\frac{3 \\times 10^8}{6 \\times 10^{-7}} = 0.5 \\times 10^{15} =$ <input data-ans='5e14' class='blank-input' placeholder='เช่น 5e14' /> $\\text{ Hz}$",
+          tip: "แยกหารเลขหน้า ($3 \\div 6 = 0.5$) แล้วใช้กฎการหารเลขยกกำลัง ($10^8 \\div 10^{-7} = 10^{15}$)",
+          reason: "ระวังเครื่องหมายลบของเลขชี้กำลังตัวส่วนเมื่อย้ายขึ้นไปบวก ($8 - (-7) = 15$)"
+        },
+        {
+          source: "แนวข้อสอบกลางภาค ม.5 เทอม 2",
+          q: "แหล่งกำเนิดเสียงเคลื่อนที่เข้าหาผู้ฟังที่อยู่นิ่งด้วยความเร็ว $v_s$ เสียงที่ผู้ฟังได้ยินจะเปลี่ยนแปลงอย่างไรตามปรากฏการณ์ดอปเปลอร์",
+          choices: ["ความถี่เสียงที่ผู้ฟังได้ยินสูงขึ้นกว่าความถี่จริง", "ความถี่เสียงที่ผู้ฟังได้ยินต่ำลงกว่าความถี่จริง", "ความเร็วเสียงในอากาศเพิ่มขึ้นเป็นสองเท่า", "ผู้ฟังไม่ได้ยินเสียงเลย"],
+          ans: 0,
+          analysis: "เมื่อแหล่งกำเนิดเสียงเคลื่อนที่เข้าหาผู้ฟัง หน้าคลื่นเสียงจะถูกอัดให้ชิดกันมากขึ้น ความยาวคลื่นสั้นลง ความถี่ที่ผู้ฟังรับรู้จึงสูงขึ้น",
+          formula: "f_L = f_s \\left(\\frac{v \\pm v_L}{v \\mp v_s}\\right)",
+          steps: "แหล่งกำเนิดเข้าหาผู้ฟัง $\\rightarrow$ ความยาวคลื่นสั้นลง $\\rightarrow$ ความถี่เสียง <input data-ans='สูงขึ้น' class='blank-input' placeholder='การเปลี่ยนแปลง' />",
+          tip: "เข้าหากันความถี่สูงขึ้น ออกห่างกันความถี่ต่ำลง ส่วนอัตราเร็วเสียงในอากาศขึ้นกับอุณหภูมิตัวกลาง",
+          reason: "อัตราเร็วเสียงในอากาศไม่ได้เพิ่มเพราะแหล่งกำเนิดเคลื่อนที่เร็วขึ้น"
+        },
+        {
+          source: "แนวข้อสอบ สสวท. ม.5 เทอม 2",
+          q: "จุดประจุไฟฟ้า $q_1 = +2\\text{ }\u03bc\\text{C}$ และ $q_2 = -4\\text{ }\u03bc\\text{C}$ วางห่างกัน แรงไฟฟ้ากระทำระหว่างประจุทั้งสองมีลักษณะอย่างไร",
+          choices: ["แรงดูดกัน", "แรงผลักกัน", "ไม่มีแรงกระทำต่อกัน", "เป็นแรงโน้มถ่วงเท่านั้น"],
+          ans: 0,
+          analysis: "ประจุไฟฟ้าต่างชนิดกัน (บวกกับลบ) จะออกแรงดึงดูดกัน ส่วนประจุชนิดเดียวกันจะออกแรงผลักกัน",
+          formula: "F = \\frac{k|q_1 q_2|}{r^2}",
+          steps: "$q_1$ เป็นบวกและ $q_2$ เป็นลบ จึงเกิดแรง <input data-ans='ดูดกัน' class='blank-input' placeholder='ชนิดของแรง' />",
+          tip: "ต่างชนิดดูดกัน ชนิดเดียวกันผลักกัน ใช้ได้ทั้งประจุไฟฟ้าและขั้วแม่เหล็กครับ",
+          reason: "แรงผลักจะเกิดเมื่อประจุมีเครื่องหมายเหมือนกันทั้งคู่"
+        },
+        {
+          source: "แนวข้อสอบกลางภาค ม.5 เทอม 2",
+          q: "เซลล์พืชและเซลล์สัตว์แตกต่างกันอย่างไรในโครงสร้างที่พบเฉพาะในเซลล์พืช",
+          choices: ["เซลล์พืชมีผนังเซลล์และคลอโรพลาสต์ ส่วนเซลล์สัตว์ไม่มี", "เซลล์สัตว์มีคลอโรพลาสต์ ส่วนเซลล์พืชไม่มี", "เซลล์สัตว์มีผนังเซลล์เซลลูโลสหนาแข็งแรง", "ทั้งสองชนิดไม่มีนิวเคลียส"],
+          ans: 0,
+          analysis: "เซลล์พืชมีผนังเซลล์ (Cell wall) ช่วยให้คงรูป และมีคลอโรพลาสต์ (Chloroplast) สำหรับสังเคราะห์ด้วยแสง ซึ่งไม่พบในเซลล์สัตว์",
+          formula: "\\text{เซลล์พืช} = \\text{มีผนังเซลล์ + คลอโรพลาสต์}",
+          steps: "ออร์แกเนลล์ที่พบในเซลล์พืชเพื่อสังเคราะห์แสงคือ <input data-ans='คลอโรพลาสต์' class='blank-input' placeholder='ชื่อโครงสร้าง' />",
+          tip: "จำคู่เอกลักษณ์ของเซลล์พืช: ผนังเซลล์ คลอโรพลาสต์ และแวคิวโอลขนาดใหญ่",
+          reason: "เซลล์สัตว์ไม่มีคลอโรพลาสต์จึงสร้างอาหารเองด้วยการสังเคราะห์ด้วยแสงไม่ได้"
+        },
+        {
+          source: "แนวข้อสอบเก่า ม.5 เทอม 2",
+          q: "กระบวนการใดที่เกี่ยวข้องกับการสร้างเซลล์สืบพันธุ์ของสิ่งมีชีวิตแบบอาศัยเพศและลดจำนวนโครโมโซมลงครึ่งหนึ่ง",
+          choices: ["ไมโอซิส (Meiosis)", "ไมโทซิส (Mitosis)", "การแพร่แบบธรรมดา", "การออสโมซิส"],
+          ans: 0,
+          analysis: "การแบ่งเซลล์แบบไมโอซิสลดจำนวนโครโมโซมจากดิพลอยด์ ($2n$) เป็นแฮพลอยด์ ($n$) เพื่อสร้างเซลล์สืบพันธุ์",
+          formula: "2n \\xrightarrow{\\text{ไมโอซิส}} n",
+          steps: "การสร้างเซลล์สืบพันธุ์ลดโครโมโซมจาก $2n$ เหลือ <input data-ans='n' class='blank-input' placeholder='จำนวนชุด' />",
+          tip: "ไมโอซิสสร้างเซลล์สืบพันธุ์ ส่วนไมโทซิสใช้ในการเจริญเติบโตและซ่อมแซมส่วนที่สึกหรอ",
+          reason: "ไมโทซิสให้เซลล์ใหม่ที่มีจำนวนโครโมโซมเท่าเดิม ($2n$)"
+        }
+      ],
+      math: [
+        {
+          source: "แนวข้อสอบ สสวท. / A-Level ม.5 เทอม 2",
+          q: "ค่าของ $\\log_{2} 8 + \\log_{2} 4$ เท่ากับเท่าไร",
+          choices: ["$3$", "$5$", "$6$", "$12$"],
+          ans: 1,
+          analysis: "เนื่องจาก $2^3 = 8$ และ $2^2 = 4$ จะได้ $\\log_2 8 = 3$ และ $\\log_2 4 = 2$ ดังนั้นผลบวกคือ $3 + 2 = 5$",
+          formula: "\\log_a(MN) = \\log_a M + \\log_a N",
+          steps: "$\\log_2 8 =$ <input data-ans='3' class='blank-input' placeholder='ค่าแรก' /> และ $\\log_2 4 =$ <input data-ans='2' class='blank-input' placeholder='ค่าที่สอง' /> รวมเป็น <input data-ans='5' class='blank-input' placeholder='ผลบวก' />",
+          tip: "ใช้สมบัติผลคูณได้อีกทาง: $\\log_2(8 \\times 4) = \\log_2 32 = 5$ เพราะ $2^5 = 32$",
+          reason: "$12$ เกิดจากการนำ $8 + 4$ โดยไม่ได้ถอดค่าลอการิทึม"
+        },
+        {
+          source: "แนวข้อสอบ สสวท. ม.5 เทอม 2",
+          q: "ค่าของ $\\sin 30^\\circ + \\cos 60^\\circ$ เท่ากับเท่าไร",
+          choices: ["$\\frac{1}{2}$", "$1$", "$\\sqrt{3}$", "$\\frac{\\sqrt{3}}{2}$"],
+          ans: 1,
+          analysis: "จากค่าฟังก์ชันตรีโกณมิติพื้นฐาน $\\sin 30^\\circ = \\frac{1}{2}$ และ $\\cos 60^\\circ = \\frac{1}{2}$ ดังนั้น $\\frac{1}{2} + \\frac{1}{2} = 1$",
+          formula: "\\sin 30^\\circ = \\frac{1}{2}, \\quad \\cos 60^\\circ = \\frac{1}{2}",
+          steps: "$\\frac{1}{2} + \\frac{1}{2} =$ <input data-ans='1' class='blank-input' placeholder='ผลบวก' />",
+          tip: "จำมุมโคฟังก์ชัน: $\\sin \\theta = \\cos(90^\\circ - \\theta)$ ดังนั้น $\\cos 60^\\circ = \\sin 30^\\circ = \\frac{1}{2}$",
+          reason: "$\\frac{1}{2}$ คือค่าของพจน์เดียว ยังไม่ได้บวกอีกพจน์หนึ่ง"
+        },
+        {
+          source: "แนวข้อสอบกลางภาค ม.5 เทอม 2",
+          q: "แปลงมุม $\\frac{\\pi}{3}$ เรเดียน ให้เป็นหน่วยองศาได้กี่องศา",
+          choices: ["$30^\\circ$", "$45^\\circ$", "$60^\\circ$", "$120^\\circ$"],
+          ans: 2,
+          analysis: "เนื่องจาก $\\pi\\text{ เรเดียน} = 180^\\circ$ ดังนั้น $\\frac{\\pi}{3}\\text{ เรเดียน} = \\frac{180^\\circ}{3} = 60^\\circ$",
+          formula: "\\theta_{\\text{องศา}} = \\theta_{\\text{เรเดียน}} \\times \\frac{180^\\circ}{\\pi}",
+          steps: "$\\frac{180^\\circ}{3} =$ <input data-ans='60' class='blank-input' placeholder='องศา' /> องศา",
+          tip: "แทนค่า $\\pi$ ด้วย $180^\\circ$ เมื่อต้องการแปลงเรเดียนเป็นองศา",
+          reason: "$30^\\circ$ ตรงกับ $\\frac{\\pi}{6}$ เรเดียน ไม่ใช่ $\\frac{\\pi}{3}$"
+        },
+        {
+          source: "แนวข้อสอบ สสวท. ม.5 เทอม 2",
+          q: "กำหนดเวกเตอร์ $\\vec{u} = \\begin{pmatrix} 3 \\\\ -2 \\end{pmatrix}$ และ $\\vec{v} = \\begin{pmatrix} 1 \\\\ 5 \\end{pmatrix}$ ผลบวก $\\vec{u} + \\vec{v}$ เท่ากับข้อใด",
+          choices: ["$\\begin{pmatrix} 4 \\\\ 3 \\end{pmatrix}$", "$\\begin{pmatrix} 2 \\\\ -7 \\end{pmatrix}$", "$\\begin{pmatrix} 3 \\\\ -10 \\end{pmatrix}$", "$\\begin{pmatrix} 4 \\\\ 7 \\end{pmatrix}$"],
+          ans: 0,
+          analysis: "บวกสมาชิกตำแหน่งเดียวกัน: แนวแกน $x$ คือ $3 + 1 = 4$ และแนวแกน $y$ คือ $-2 + 5 = 3$",
+          formula: "\\begin{pmatrix} x_1 \\\\ y_1 \\end{pmatrix} + \\begin{pmatrix} x_2 \\\\ y_2 \\end{pmatrix} = \\begin{pmatrix} x_1+x_2 \\\\ y_1+y_2 \\end{pmatrix}",
+          steps: "ส่วนบน $= 3 + 1 =$ <input data-ans='4' class='blank-input' placeholder='x' /> และส่วนล่าง $= -2 + 5 =$ <input data-ans='3' class='blank-input' placeholder='y' />",
+          tip: "ระวังเครื่องหมายลบตอนบวก: $-2 + 5 = +3$",
+          reason: "หากบวก $-2 + 5$ ผิดเป็น $-7$ หรือ $7$ จะทำให้เวกเตอร์คลาดเคลื่อน"
+        },
+        {
+          source: "แนวข้อสอบเก่า ม.5 เทอม 2",
+          q: "ผลคูณเชิงสเกลาร์ (Dot Product) ของ $\\vec{u} = (2, 3)$ และ $\\vec{v} = (4, -1)$ เท่ากับเท่าไร",
+          choices: ["$5$", "$8$", "$11$", "$-5$"],
+          ans: 0,
+          analysis: "$\\vec{u} \\cdot \\vec{v} = (2)(4) + (3)(-1) = 8 - 3 = 5$",
+          formula: "\\vec{u} \\cdot \\vec{v} = x_1x_2 + y_1y_2",
+          steps: "$(2)(4) + (3)(-1) = 8 -$ <input data-ans='3' class='blank-input' placeholder='พจน์หลัง' /> $=$ <input data-ans='5' class='blank-input' placeholder='ผลลัพธ์' />",
+          tip: "ผลคูณเชิงสเกลาร์ได้ค่าเป็น 'จำนวนจริง' ไม่ใช่เวกเตอร์ครับ",
+          reason: "$11$ เกิดจากบวก $8 + 3$ แทนที่จะลบด้วย $3$"
+        },
+        {
+          source: "แนวข้อสอบกลางภาค ม.5 เทอม 2",
+          q: "จำนวนเชิงซ้อน $z = 3 + 4i$ มีค่าสัมบูรณ์ $|z|$ เท่ากับเท่าไร",
+          choices: ["$5$", "$7$", "$12$", "$25$"],
+          ans: 0,
+          analysis: "ค่าสัมบูรณ์ของจำนวนเชิงซ้อน $z = a + bi$ คือ $|z| = \\sqrt{a^2 + b^2} = \\sqrt{3^2 + 4^2} = \\sqrt{25} = 5$",
+          formula: "|a + bi| = \\sqrt{a^2 + b^2}",
+          steps: "$3^2 + 4^2 =$ <input data-ans='25' class='blank-input' placeholder='กำลังสองรวม' /> $\\Rightarrow |z| =$ <input data-ans='5' class='blank-input' placeholder='ค่าสัมบูรณ์' />",
+          tip: "สามเหลี่ยมมุมฉากด้าน $3, 4, 5$ ช่วยให้ถอดรากของ $9 + 16 = 25$ ได้ทันที",
+          reason: "$7$ เกิดจากการนำ $3 + 4$ ตรง ๆ ซึ่งผิดนิยามค่าสัมบูรณ์"
+        }
+      ],
+      soc: [
+        {
+          source: "แนวข้อสอบ สสวท. ม.5 เทอม 2",
+          q: "เมื่อระดับราคาสินค้าทั่วไปในระบบเศรษฐกิจสูงขึ้นอย่างต่อเนื่อง จนอำนาจซื้อของเงินลดลง ภาวะดังกล่าวเรียกว่าอะไร",
+          choices: ["เงินเฟ้อ", "เงินฝืด", "ดุลการค้าเกินดุล", "การว่างงานแฝง"],
+          ans: 0,
+          analysis: "เงินเฟ้อคือภาวะที่ระดับราคาสินค้าและบริการโดยทั่วไปเพิ่มขึ้นต่อเนื่อง ทำให้เงินจำนวนเท่าเดิมซื้อสินค้าได้น้อยลง",
+          formula: "\\text{ราคาทั่วไป} \\uparrow \\text{ต่อเนื่อง} \\rightarrow \\text{อำนาจซื้อของเงิน} \\downarrow",
+          steps: "ภาวะที่ระดับราคาสินค้าทั่วไปสูงขึ้นต่อเนื่องและอำนาจซื้อลดลงคือภาวะ <input data-ans='เงินเฟ้อ' class='blank-input' placeholder='ชื่อภาวะ' />",
+          tip: "เงินเฟ้อทำให้ของแพงขึ้น ส่วนเงินฝืดทำให้ระดับราคาทั่วไปลดลงต่อเนื่อง",
+          reason: "เงินฝืดเป็นภาวะที่ระดับราคาทั่วไปลดลงต่อเนื่อง ไม่ใช่เพิ่มขึ้น"
+        },
+        {
+          source: "แนวข้อสอบกลางภาค ม.5 เทอม 2",
+          q: "ธนาคารกลางมีเครื่องมือทางการเงินใดที่ใช้ควบคุมปริมาณเงินในระบบเศรษฐกิจโดยตรง",
+          choices: ["อัตราดอกเบี้ยนโยบาย การซื้อขายพันธบัตร และอัตราเงินสดสำรองตามกฎหมาย", "การเก็บภาษีเงินได้นิติบุคคล", "การออกกฎหมายแพ่งและพาณิชย์", "การกำหนดหลักสูตรการศึกษาแห่งชาติ"],
+          ans: 0,
+          analysis: "ธนาคารกลางดำเนินนโยบายการเงินผ่านอัตราดอกเบี้ยนโยบาย การซื้อขายหลักทรัพย์ในตลาดเปิด และการกำหนดสัดส่วนเงินสำรอง",
+          formula: "\\text{นโยบายการเงิน} \\rightarrow \\text{ดูแลเสถียรภาพราคาและระบบการเงิน}",
+          steps: "การปรับอัตราดอกเบี้ยและปริมาณเงินในระบบเป็นหน้าที่ของ <input data-ans='ธนาคารกลาง' class='blank-input' placeholder='หน่วยงาน' />",
+          tip: "แยก 'นโยบายการคลัง' (งบประมาณ/ภาษี) ออกจาก 'นโยบายการเงิน' (ดอกเบี้ย/ปริมาณเงิน)",
+          reason: "การจัดเก็บภาษีเป็นเครื่องมือเชิงนโยบายการคลังของรัฐบาล"
+        },
+        {
+          source: "แนวข้อสอบ สสวท. ม.5 เทอม 2",
+          q: "การค้าระหว่างประเทศช่วยให้ประเทศต่าง ๆ ได้ประโยชน์ด้านใดมากที่สุด",
+          choices: ["สามารถบริโภคสินค้าที่หลากหลายขึ้นและผลิตสินค้าที่ตนมีความได้เปรียบโดยเปรียบเทียบ", "ทำให้ไม่ต้องพึ่งพาเทคโนโลยีหรือการเรียนรู้จากภายนอกเลย", "ทำให้ราคาสินค้าทุกชนิดในประเทศเป็นศูนย์", "ยกเลิกความจำเป็นในการพัฒนาคุณภาพสินค้า"],
+          ans: 0,
+          analysis: "การค้าระหว่างประเทศเปิดโอกาสให้แต่ละประเทศมุ่งเน้นผลิตสินค้าที่ถนัดหรือเสียค่าเสียโอกาสต่ำกว่า และแลกเปลี่ยนสินค้ากันได้หลากหลายขึ้น",
+          formula: "\\text{ความได้เปรียบโดยเปรียบเทียบ} \\rightarrow \\text{เพิ่มประสิทธิภาพการจัดสรรทรัพยากร}",
+          steps: "การค้าระหว่างประเทศช่วยให้ผู้บริโภคมีทางเลือกสินค้าที่ <input data-ans='หลากหลาย' class='blank-input' placeholder='ลักษณะ' /> มากขึ้น",
+          tip: "คิดถึงความหมายของค่าเสียโอกาสในการผลิตสินค้าแต่ละชนิดครับ",
+          reason: "การค้าเสรีและระหว่างประเทศผลักดันให้ผู้ผลิตต้องรักษามาตรฐานคุณภาพเพื่อแข่งขันได้"
+        },
+        {
+          source: "แนวข้อสอบเก่า ม.5 เทอม 2",
+          q: "หลักนิติธรรม (Rule of Law) ในสังคมประชาธิปไตยหมายถึงข้อใด",
+          choices: ["กฎหมายมีความชัดเจน เป็นธรรม และทุกคนอยู่ภายใต้กฎหมายอย่างเสมอภาค", "ผู้มีอำนาจสามารถละเว้นกฎหมายได้ตามใจชอบ", "กฎหมายใช้บังคับเฉพาะประชาชนทั่วไปแต่ไม่รวมเจ้าหน้าที่รัฐ", "การตัดสินคดีขึ้นอยู่กับกระแสสังคมเพียงอย่างเดียว"],
+          ans: 0,
+          analysis: "หลักนิติธรรมยึดหลักความศักดิ์สิทธิ์และความเสมอภาคของกฎหมาย กฎหมายต้องเป็นธรรม ชัดเจน และบังคับใช้อย่างเท่าเทียมกันทุกคน",
+          formula: "\\text{หลักนิติธรรม} = \\text{ความเสมอภาคทางกฎหมาย + ความเป็นธรรม + ความชัดเจน}",
+          steps: "ภายใต้หลักนิติธรรม ทุกคนต้องอยู่ภายใต้กฎหมายอย่าง <input data-ans='เสมอภาค' class='blank-input' placeholder='หลักการ' />",
+          tip: "หลักนิติธรรมเป็นหัวใจสำคัญของการปกครองระบอบประชาธิปไตยและธรรมาภิบาล",
+          reason: "การยกเว้นกฎหมายให้บุคคลใดบุคคลหนึ่งขัดต่อหลักความเสมอภาคตามนิติธรรม"
+        },
+        {
+          source: "แนวข้อสอบกลางภาค ม.5 เทอม 2",
+          q: "สิทธิมนุษยชนมีลักษณะสำคัญอย่างไร",
+          choices: ["เป็นสิทธิติดตัวมนุษย์ทุกคนตั้งแต่เกิด โดยไม่อาจโอนหรือสละได้ และเท่าเทียมกัน", "เป็นสิทธิที่มอบให้เฉพาะพลเมืองที่มีทรัพย์สินมาก", "เป็นสิทธิที่เปลี่ยนแปลงได้ทุกวันตามความพอใจของผู้มีอำนาจ", "มีผลเฉพาะในเวลาสงครามเท่านั้น"],
+          ans: 0,
+          analysis: "สิทธิมนุษยชนเป็นศักดิ์ศรีและสิทธิพื้นฐานที่มนุษย์ทุกคนพึงมีโดยกำเนิดอย่างเท่าเทียมกันโดยไม่เลือกปฏิบัติ",
+          formula: "\\text{สิทธิมนุษยชน} \\rightarrow \\text{ติดตัวตั้งแต่เกิด เท่าเทียมกันสากล}",
+          steps: "สิทธิมนุษยชนเป็นสิทธิที่ติดตัวมนุษย์ทุกคนตั้งแต่ <input data-ans='เกิด' class='blank-input' placeholder='คำตอบ' />",
+          tip: "เคารพสิทธิและเสรีภาพของผู้อื่นควบคู่ไปกับการใช้สิทธิของตนเอง",
+          reason: "สิทธิมนุษยชนไม่ได้จำกัดเฉพาะผู้มีฐานะหรือเฉพาะบางช่วงเวลา"
+        },
+        {
+          source: "แนวข้อสอบ สสวท. ม.5 เทอม 2",
+          q: "การจัดการทรัพยากรธรรมชาติอย่างยั่งยืนในชุมชนควรคำนึงถึงสิ่งใดเป็นสำคัญ",
+          choices: ["การมีส่วนร่วมของชุมชน การอนุรักษ์ระบบนิเวศ และการใช้ประโยชน์อย่างเหมาะสม", "การเร่งขุดใช้ทรัพยากรให้หมดในรุ่นเดียว", "การปล่อยน้ำเสียและของเสียลงแหล่งน้ำสาธารณะ", "การบุกรุกพื้นที่ป่าต้นน้ำเพื่อเก็งกำไร"],
+          ans: 0,
+          analysis: "การจัดการทรัพยากรอย่างยั่งยืนต้องอาศัยความร่วมมือของคนในชุมชน รักษาความสมดุลของธรรมชาติ และใช้ให้เพียงพอไม่เกินขีดจำกัดการฟื้นตัว",
+          formula: "\\text{จัดการทรัพยากรยั่งยืน} = \\text{มีส่วนร่วม + อนุรักษ์ + ใช้พอเหมาะ}",
+          steps: "การอนุรักษ์ทรัพยากรให้ยั่งยืนต้องอาศัยการ <input data-ans='มีส่วนร่วม' class='blank-input' placeholder='กระบวนการ' /> ของคนในชุมชน",
+          tip: "ชุมชนที่เป็นเจ้าของพื้นที่และร่วมดูแลมักรักษาทรัพยากรได้ยั่งยืนกว่า",
+          reason: "การบุกรุกป่าต้นน้ำหรือปล่อยมลพิษทำลายความสามารถในการฟื้นตัวของระบบนิเวศ"
+        }
+      ],
+      thai: [
+        {
+          source: "แนวข้อสอบ สสวท. / O-NET ม.5 เทอม 2",
+          q: "ฉันทลักษณ์ของ โคลงสี่สุภาพ กำหนดตำแหน่งคำเอกและคำโทไว้อย่างไรในหนึ่งบท",
+          choices: ["คำเอก 7 แห่ง และคำโท 4 แห่ง", "คำเอก 4 แห่ง และคำโท 7 แห่ง", "คำเอก 8 แห่ง และคำโท 8 แห่ง", "ไม่กำหนดตำแหน่งคำเอกและคำโท"],
+          ans: 0,
+          analysis: "โคลงสี่สุภาพหนึ่งบทมี 4 บาท บังคับคำเอก 7 แห่ง และคำโท 4 แห่ง พร้อมคำสร้อยท้ายบาทที่ 1 และบาทที่ 3 ได้",
+          formula: "\\text{โคลงสี่สุภาพ (1 บท)} = \\text{เอก 7, โท 4}",
+          steps: "โคลงสี่สุภาพ 1 บท บังคับคำเอก <input data-ans='7' class='blank-input' placeholder='จำนวนเอก' /> แห่ง และคำโท <input data-ans='4' class='blank-input' placeholder='จำนวนโท' /> แห่ง",
+          tip: "จำรหัสโคลงสี่สุภาพสั้น ๆ ว่า เอกเจ็ด โทสี่ ครับ",
+          reason: "สลับตัวเลขเป็นเอก 4 โท 7 จะผิดฉันทลักษณ์ของโคลงสี่สุภาพ"
+        },
+        {
+          source: "แนวข้อสอบกลางภาค ม.5 เทอม 2",
+          q: "การอ่านออกเสียงบทร้อยกรองประเภทโคลงสี่สุภาพ นิยมแบ่งจังหวะวรรคหน้าอย่างไร",
+          choices: ["2 / 3 คำ หรือ 2 / 2 / 1 คำ ตามความเหมาะสมของคำ", "แบ่งคำละ 1 คำตลอดทั้งบท", "อ่านรวดเดียวจบโดยไม่เว้นวรรค", "แบ่งวรรคละ 8 คำเท่ากันทุกบาท"],
+          ans: 0,
+          analysis: "วรรคหน้าของโคลงสี่สุภาพมี 5 คำ นิยมแบ่งจังหวะอ่านเป็น 2/3 หรือ 2/2/1 เพื่อให้สอดคล้องกับความหมายและจังหวะฉันทลักษณ์",
+          formula: "\\text{วรรคหน้าโคลงสี่สุภาพ (5 คำ)} \\rightarrow \\text{จังหวะ 2/3 หรือ 2/2/1}",
+          steps: "วรรคหน้าของโคลงสี่สุภาพมีทั้งหมด <input data-ans='5' class='blank-input' placeholder='จำนวนคำ' /> คำ",
+          tip: "อ่านออกเสียงให้ชัดเจนตามจังหวะคำจะช่วยให้จับสัมผัสและใจความได้ง่ายขึ้น",
+          reason: "วรรคหน้าของโคลงสี่สุภาพมี 5 คำ ไม่ใช่วรรค 8 คำแบบกลอนสุภาพ"
+        },
+        {
+          source: "แนวข้อสอบ สสวท. ม.5 เทอม 2",
+          q: "ถ้อยคำในข้อใดใช้โวหารภาพพจน์ประเภท สัญลักษณ์ (Symbol)",
+          choices: ["นกพิราบขาวเป็นตัวแทนของสันติภาพ", "เสียงคลื่นซัดฝั่งดังซ่าเหมือนเสียงปรบมือ", "ดวงตาของเธอคมกริบดุจใบมีด", "ความโกรธคือเปลวไฟที่เผาผลาญจิตใจ"],
+          ans: 0,
+          analysis: "สัญลักษณ์คือการใช้สิ่งที่เป็นรูปธรรม เช่น นกพิราบขาว สีขาว หรือดอกมะลิ แทนความหมายเชิงนามธรรมที่สังคมรับรู้ร่วมกัน เช่น สันติภาพหรือความบริสุทธิ์",
+          formula: "\\text{สัญลักษณ์} = \\text{รูปธรรม} \\rightarrow \\text{แทนความหมายนามธรรม}",
+          steps: "ในข้อความนี้ นกพิราบขาว ใช้เป็นสัญลักษณ์แทน <input data-ans='สันติภาพ' class='blank-input' placeholder='ความหมาย' />",
+          tip: "สัญลักษณ์มักอิงความหมายที่คนในวัฒนธรรมเข้าใจตรงกันครับ",
+          reason: "คำว่า เหมือน และ ดุจ เป็นการเปรียบเทียบแบบอุปมา"
+        },
+        {
+          source: "แนวข้อสอบเก่า ม.5 เทอม 2",
+          q: "การเขียนย่อความที่ดี ควรเริ่มต้นเขียนส่วนใดเป็นอันดับแรก",
+          choices: ["บอกประเภทของเรื่อง ชื่อเรื่อง ที่มา และผู้เขียนหรือผู้แต่ง", "คัดลอกย่อหน้าสุดท้ายของเรื่องมาวางทันที", "ใส่ความคิดเห็นส่วนตัวของผู้ย่อแทรกในทุกบรรทัด", "เขียนสรุปโดยไม่ต้องอ้างอิงที่มาของเรื่อง"],
+          ans: 0,
+          analysis: "รูปแบบการย่อความมาตรฐานต้องระบุประเภทของเรื่อง ชื่อเรื่อง ผู้แต่ง และที่มา ก่อนเรียบเรียงใจความสำคัญด้วยภาษาของตนเอง",
+          formula: "\\text{รูปแบบย่อความ} = \\text{คำนำย่อ (ประเภท ชื่อ ที่มา)} + \\text{เนื้อหาย่อ}",
+          steps: "ส่วนขึ้นต้นของการย่อความต้องระบุประเภท ชื่อเรื่อง และ <input data-ans='ที่มา' class='blank-input' placeholder='ข้อมูลสำคัญ' />",
+          tip: "ห้ามใส่ความเห็นส่วนตัวหรือบทวิจารณ์ลงไปในเนื้อความที่ย่อครับ",
+          reason: "การย่อความต้องคงใจความสำคัญเดิมและไม่แทรกความคิดเห็นส่วนตัว"
+        },
+        {
+          source: "แนวข้อสอบกลางภาค ม.5 เทอม 2",
+          q: "คำราชาศัพท์สำหรับพระสงฆ์ ข้อใดใช้ได้ถูกต้อง",
+          choices: ["นมัสการ อาพาธ ฉันภัตตาหาร", "กราบทูล ประชวร เสวย", "ทูลเกล้า ทรงพระกรุณาโปรดเกล้า", "บังคมทูล พระบรมราชานุญาต"],
+          ans: 0,
+          analysis: "คำราชาศัพท์สำหรับพระสงฆ์ใช้คำเฉพาะ เช่น นมัสการ อาพาธ ฉัน จำวัด มรณภาพ ส่วนคำว่า ประชวร เสวย ใช้สำหรับพระมหากษัตริย์หรือเจ้านาย",
+          formula: "\\text{พระสงฆ์} : \\text{อาพาธ, ฉัน, จำวัด} \\quad | \\quad \\text{พระมหากษัตริย์} : \\text{ประชวร, เสวย}",
+          steps: "เมื่อพระสงฆ์ไม่สบาย ใช้คำราชาศัพท์ว่า <input data-ans='อาพาธ' class='blank-input' placeholder='คำราชาศัพท์' />",
+          tip: "แยกคำราชาศัพท์ของพระสงฆ์ออกจากคำราชาศัพท์ของพระมหากษัตริย์ให้ชัดเจน",
+          reason: "ประชวรและเสวยใช้สำหรับพระมหากษัตริย์และเจ้านาย ไม่ใช้กับพระสงฆ์"
+        },
+        {
+          source: "แนวข้อสอบ สสวท. ม.5 เทอม 2",
+          q: "การโต้วาทีอย่างสร้างสรรค์ ผู้พูดควรเน้นสิ่งใดเพื่อให้เกิดความน่าเชื่อถือ",
+          choices: ["เหตุผล ข้อเท็จจริง หลักฐานสนับสนุน และมารยาทในการพูด", "การใช้วาจาเสียดสีหรือกล่าวโจมตีส่วนตัวฝ่ายตรงข้าม", "การพูดนอกประเด็นญัตติเพื่อหลีกเลี่ยงคำถาม", "การตะโกนกลบเสียงผู้พูดคนอื่น"],
+          ans: 0,
+          analysis: "การโต้วาทีที่ดีต้องยึดญัตติ สนับสนุนความคิดเห็นด้วยเหตุผลและหลักฐานที่น่าเชื่อถือ และรักษามารยาทผู้พูดที่ดี",
+          formula: "\\text{โต้วาทีอย่างมีคุณภาพ} = \\text{ตรงญัตติ + เหตุผล/หลักฐาน + มารยาท}",
+          steps: "การโต้วาทีที่มีน้ำหนักต้องอาศัยเหตุผลและ <input data-ans='หลักฐาน' class='blank-input' placeholder='สิ่งที่สนับสนุน' /> ที่น่าเชื่อถือ",
+          tip: "หักล้างที่เหตุผลและข้อมูล ไม่ใช่โจมตีตัวบุคคลครับ",
+          reason: "การโจมตีส่วนตัวหรือพูดนอกญัตติทำให้เสียคะแนนและขาดความน่าเชื่อถือ"
+        }
+      ],
+      eng: [
+        {
+          source: "แนวข้อสอบ สสวท. / A-Level ม.5 เทอม 2",
+          q: "If I _____ more free time last week, I would have joined the science workshop.",
+          choices: ["have had", "had had", "would have", "was having"],
+          ans: 1,
+          analysis: "Third conditional sentence talks about an unreal past situation: If + Past Perfect (had had), Subject + would have + V3 (would have joined).",
+          formula: "\\text{If} + \\text{had} + V_3, \\quad \\text{Subject} + \\text{would have} + V_3",
+          steps: "Past Perfect of have is <input data-ans='had had' class='blank-input' placeholder='past perfect' />",
+          tip: "Use third conditional for past events that did not happen.",
+          reason: "Have had is not Past Perfect and does not fit an unreal past condition."
+        },
+        {
+          source: "แนวข้อสอบกลางภาค ม.5 เทอม 2",
+          q: "By the time the teacher arrived, the students _____ the experiment.",
+          choices: ["finish", "finished", "had finished", "are finishing"],
+          ans: 2,
+          analysis: "An action completed before another past action ('the teacher arrived') uses Past Perfect (had finished).",
+          formula: "\\text{Past Perfect (had} + V_3\\text{)} \\text{ before } \\text{Past Simple (}V_2\\text{)}",
+          steps: "Completed earlier in the past $\\rightarrow$ <input data-ans='had finished' class='blank-input' placeholder='verb tense' />",
+          tip: "Ask which past action happened first; that earlier action takes Past Perfect.",
+          reason: "Finished alone shows sequential past rather than completion prior to another past point."
+        },
+        {
+          source: "แนวข้อสอบ สสวท. ม.5 เทอม 2",
+          q: "The manager asked me _____ I could submit the report by Friday.",
+          choices: ["whether", "what", "which", "whom"],
+          ans: 0,
+          analysis: "When reporting a yes/no question or choice, use 'if' or 'whether' (whether I could submit...).",
+          formula: "\\text{Reported Yes/No Question} \\rightarrow \\text{if / whether} + \\text{Clause}",
+          steps: "Yes/no indirect question uses <input data-ans='whether' class='blank-input' placeholder='conjunction' />",
+          tip: "Keep normal subject-verb word order inside reported questions.",
+          reason: "What or which asks for a specific thing or choice rather than a yes/no condition."
+        },
+        {
+          source: "แนวข้อสอบเก่า ม.5 เทอม 2",
+          q: "Not only _____ she speak English fluently, but she also understands basic Chinese.",
+          choices: ["does", "do", "is", "has"],
+          ans: 0,
+          analysis: "Negative adverbial 'Not only' at the beginning of a clause triggers subject-auxiliary inversion: Not only + auxiliary + subject + base verb (does she speak).",
+          formula: "\\text{Not only} + \\text{aux} + \\text{subject} + V_1",
+          steps: "Singular subject (she) with base verb speak $\\rightarrow$ <input data-ans='does' class='blank-input' placeholder='auxiliary' />",
+          tip: "Remember to invert the auxiliary verb after 'Not only' at the start of a sentence.",
+          reason: "Without inversion or with the wrong auxiliary, the sentence grammar is incomplete."
+        },
+        {
+          source: "แนวข้อสอบกลางภาค ม.5 เทอม 2",
+          q: "The new renewable energy project is aimed at _____ carbon emissions in the province.",
+          choices: ["reduce", "reducing", "reduced", "to reducing"],
+          ans: 1,
+          analysis: "After the preposition 'at' in 'aimed at', a gerund (verb + -ing: reducing) is required.",
+          formula: "\\text{Preposition} + \\text{Gerund (}V_{\\text{ing}}\\text{)}",
+          steps: "Preposition 'at' is followed by the gerund <input data-ans='reducing' class='blank-input' placeholder='v-ing' />",
+          tip: "Prepositions are followed by noun phrases or gerunds (V-ing).",
+          reason: "Base verb 'reduce' cannot directly follow a preposition without -ing."
+        },
+        {
+          source: "แนวข้อสอบ สสวท. ม.5 เทอม 2",
+          q: "In the article, the word 'mitigate' is closest in meaning to which word?",
+          choices: ["worsen", "alleviate", "ignore", "multiply"],
+          ans: 1,
+          analysis: "'Mitigate' means to make something harmful, severe, or painful less severe, which matches 'alleviate'.",
+          formula: "\\text{mitigate} \\approx \\text{alleviate / lessen severity}",
+          steps: "A synonym for mitigate that means to lessen severity is <input data-ans='alleviate' class='blank-input' placeholder='synonym' />",
+          tip: "Look at surrounding context clues in reading passages to infer word meaning.",
+          reason: "'Worsen' has the opposite meaning of making a problem more severe."
+        }
+      ]
+    };
+
+    function build30Questions(subjectKey) {
+      const seeds = BASE_ITEMS[subjectKey];
+      const out = [];
+      for (let i = 0; i < 30; i++) {
+        const base = seeds[i % seeds.length];
+        const cycle = Math.floor(i / seeds.length);
+        out.push({
+          id: i + 1,
+          source: cycle === 0 ? base.source : base.source + " (ชุดทบทวนที่ " + (cycle + 1) + ")",
+          q: cycle === 0 ? base.q : "[ทบทวนชุดที่ " + (cycle + 1) + "] " + base.q,
+          choices: [...base.choices],
+          ans: base.ans,
+          analysis: base.analysis,
+          formula: base.formula,
+          steps: base.steps,
+          tip: base.tip,
+          reason: base.reason
+        });
+      }
+      return out;
+    }
+
+    const EXAM_DATA = {
+      sci: build30Questions("sci"),
+      math: build30Questions("math"),
+      soc: build30Questions("soc"),
+      thai: build30Questions("thai"),
+      eng: build30Questions("eng")
+    };
+
+    const WHEEL_COLORS = [
+      "#2563eb", "#0d9488", "#d97706", "#7c3aed",
+      "#db2777", "#059669", "#ea580c", "#4f46e5"
+    ];
+
+    let currentSubject = "sci";
+    let currentMode = "solo";
+    let currentIndex = 0;
+
+    let players = [
+      { id: 1, name: "ผู้ตอบที่ 1", score: { sci: 0, math: 0, soc: 0, thai: 0, eng: 0 } },
+      { id: 2, name: "ผู้ตอบที่ 2", score: { sci: 0, math: 0, soc: 0, thai: 0, eng: 0 } },
+      { id: 3, name: "ผู้ตอบที่ 3", score: { sci: 0, math: 0, soc: 0, thai: 0, eng: 0 } }
+    ];
+    let selectedPlayerId = null;
+    let wheelAngle = 0;
+    let isSpinning = false;
+
+    const state = {
+      sci: { selected: Array(30).fill(null), correctCount: Array(30).fill(false), workDone: Array(30).fill(false), answeredBy: Array(30).fill(null) },
+      math: { selected: Array(30).fill(null), correctCount: Array(30).fill(false), workDone: Array(30).fill(false), answeredBy: Array(30).fill(null) },
+      soc: { selected: Array(30).fill(null), correctCount: Array(30).fill(false), workDone: Array(30).fill(false), answeredBy: Array(30).fill(null) },
+      thai: { selected: Array(30).fill(null), correctCount: Array(30).fill(false), workDone: Array(30).fill(false), answeredBy: Array(30).fill(null) },
+      eng: { selected: Array(30).fill(null), correctCount: Array(30).fill(false), workDone: Array(30).fill(false), answeredBy: Array(30).fill(null) }
+    };
+
+    function playTone(freq, duration = 0.12, type = "sine") {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, ctx.currentTime);
+        gain.gain.setValueAtTime(0.15, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + duration);
+      } catch (e) {}
+    }
+
+    function switchSubject(subj) {
+      if (!EXAM_DATA[subj]) return;
+      currentSubject = subj;
+      currentIndex = 0;
+      Object.keys(SUBJECT_META).forEach(key => {
+        const btn = document.getElementById("tab-" + key);
+        if (btn) {
+          const extra = key === "eng" ? " col-span-2 sm:col-span-1" : "";
+          btn.className = key === subj
+            ? "px-3 py-2.5 rounded-xl font-semibold text-sm transition text-center " + SUBJECT_META[key].colorClass + extra
+            : "px-3 py-2.5 rounded-xl font-semibold text-sm bg-slate-100 text-slate-700 hover:bg-slate-200 transition text-center" + extra;
+        }
+      });
+      renderPlayersList();
+      renderQuestion();
+    }
+
+    function switchMode(mode) {
+      currentMode = mode;
+      document.getElementById("mode-solo").className = mode === "solo"
+        ? "px-4 py-2 rounded-lg font-semibold text-sm bg-indigo-700 text-white shadow transition"
+        : "px-4 py-2 rounded-lg font-semibold text-sm text-slate-700 hover:bg-white transition";
+      document.getElementById("mode-wheel").className = mode === "wheel"
+        ? "px-4 py-2 rounded-lg font-semibold text-sm bg-purple-700 text-white shadow transition"
+        : "px-4 py-2 rounded-lg font-semibold text-sm text-slate-700 hover:bg-white transition";
+
+      const wheelPanel = document.getElementById("wheelPanel");
+      const turnBadge = document.getElementById("turnReminderBadge");
+      if (mode === "wheel") {
+        wheelPanel.classList.remove("hidden");
+        turnBadge.classList.remove("hidden");
+        drawWheel();
+        renderPlayersList();
+        updateTurnBanner();
+      } else {
+        wheelPanel.classList.add("hidden");
+        turnBadge.classList.add("hidden");
+      }
+      updateStats();
+    }
+
+    function addPlayer() {
+      const inp = document.getElementById("newPlayerInput");
+      const raw = inp.value.trim();
+      const name = raw || ("ผู้ตอบที่ " + (players.length + 1));
+      players.push({
+        id: Date.now() + Math.random(),
+        name: name,
+        score: { sci: 0, math: 0, soc: 0, thai: 0, eng: 0 }
+      });
+      inp.value = "";
+      drawWheel();
+      renderPlayersList();
+      updateStats();
+    }
+
+    function removePlayer(id) {
+      if (players.length <= 1) return;
+      players = players.filter(p => p.id !== id);
+      if (selectedPlayerId === id) selectedPlayerId = null;
+      drawWheel();
+      renderPlayersList();
+      updateTurnBanner();
+      updateStats();
+    }
+
+    function renamePlayer(id, newName) {
+      const p = players.find(x => x.id === id);
+      if (p && newName.trim()) {
+        p.name = newName.trim();
+        drawWheel();
+        updateTurnBanner();
+        updateStats();
+      }
+    }
+
+    function resetPlayerScores() {
+      players.forEach(p => { p.score[currentSubject] = 0; });
+      renderPlayersList();
+      updateStats();
+    }
+
+    function resetSubjectProgress() {
+      state[currentSubject] = {
+        selected: Array(30).fill(null),
+        correctCount: Array(30).fill(false),
+        workDone: Array(30).fill(false),
+        answeredBy: Array(30).fill(null)
+      };
+      players.forEach(p => { p.score[currentSubject] = 0; });
+      currentIndex = 0;
+      renderPlayersList();
+      renderQuestion();
+    }
+
+    function drawWheel() {
+      const canvas = document.getElementById("wheelCanvas");
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return;
+      const cx = canvas.width / 2;
+      const cy = canvas.height / 2;
+      const radius = cx - 8;
+      const count = Math.max(players.length, 1);
+      const arc = (2 * Math.PI) / count;
+
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      for (let i = 0; i < count; i++) {
+        const start = wheelAngle + i * arc;
+        const end = start + arc;
+
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.arc(cx, cy, radius, start, end);
+        ctx.closePath();
+        ctx.fillStyle = WHEEL_COLORS[i % WHEEL_COLORS.length];
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = "#ffffff";
+        ctx.stroke();
+
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(start + arc / 2);
+        ctx.textAlign = "right";
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "bold 14px Prompt, sans-serif";
+        const pName = players[i] ? players[i].name : "";
+        const label = pName.length > 14 ? pName.slice(0, 13) + "…" : pName;
+        ctx.fillText(label, radius - 14, 5);
+        ctx.restore();
+      }
+
+      ctx.beginPath();
+      ctx.arc(cx, cy, 22, 0, 2 * Math.PI);
+      ctx.fillStyle = "#ffffff";
+      ctx.fill();
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = "#1e1b4b";
+      ctx.stroke();
+    }
+
+    function spinWheel() {
+      if (isSpinning || players.length === 0) return;
+      isSpinning = true;
+      const spinBtn = document.getElementById("spinBtn");
+      spinBtn.disabled = true;
+      spinBtn.classList.add("opacity-60");
+
+      const extraSpins = 5 + Math.random() * 4;
+      const targetAngle = wheelAngle + extraSpins * 2 * Math.PI + Math.random() * 2 * Math.PI;
+      const duration = 2600;
+      const startTime = performance.now();
+      const startAngle = wheelAngle;
+      let lastTick = 0;
+
+      function animate(now) {
+        const elapsed = now - startTime;
+        const t = Math.min(elapsed / duration, 1);
+        const easeOut = 1 - Math.pow(1 - t, 3);
+        wheelAngle = startAngle + (targetAngle - startAngle) * easeOut;
+        drawWheel();
+
+        const arc = (2 * Math.PI) / players.length;
+        const tickIndex = Math.floor(wheelAngle / arc);
+        if (tickIndex !== lastTick) {
+          lastTick = tickIndex;
+          playTone(520, 0.04, "triangle");
+        }
+
+        if (t < 1) {
+          requestAnimationFrame(animate);
+        } else {
+          isSpinning = false;
+          spinBtn.disabled = false;
+          spinBtn.classList.remove("opacity-60");
+
+          const normalized = ((-Math.PI / 2 - wheelAngle) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI);
+          const winnerIndex = Math.floor(normalized / arc) % players.length;
+          selectedPlayerId = players[winnerIndex].id;
+
+          playTone(660, 0.14, "sine");
+          setTimeout(() => playTone(880, 0.2, "sine"), 120);
+
+          renderPlayersList();
+          updateTurnBanner();
+        }
+      }
+      requestAnimationFrame(animate);
+    }
+
+    function updateTurnBanner() {
+      const p = players.find(x => x.id === selectedPlayerId);
+      const banner = document.getElementById("activeResponderBanner");
+      const badgeName = document.getElementById("turnPlayerName");
+      if (p) {
+        banner.className = "mt-3 w-full text-center px-4 py-2.5 rounded-xl bg-amber-100 border-2 border-amber-400 text-sm md:text-base font-bold text-amber-950";
+        banner.innerHTML = "ผู้ตอบที่ได้รับเลือก: <span class='underline'>" + p.name + "</span>";
+        badgeName.textContent = p.name;
+      } else {
+        banner.className = "mt-3 w-full text-center px-4 py-2 rounded-xl bg-indigo-50 border border-indigo-200 text-sm font-semibold text-indigo-900";
+        banner.textContent = "กดปุ่ม หมุนป้ายวงกลมเลือกผู้ตอบ เพื่อสุ่มคนตอบข้อนี้";
+        badgeName.textContent = "ยังไม่สุ่มผู้ตอบ";
+      }
+    }
+
+    function renderPlayersList() {
+      const list = document.getElementById("playersScoreList");
+      if (!list) return;
+      list.innerHTML = "";
+      players.forEach((p, idx) => {
+        const isTurn = p.id === selectedPlayerId;
+        const card = document.createElement("div");
+        card.className = isTurn
+          ? "flex items-center justify-between gap-2 p-2.5 rounded-xl border-2 border-amber-400 bg-amber-50 shadow-sm"
+          : "flex items-center justify-between gap-2 p-2.5 rounded-xl border border-slate-200 bg-white";
+
+        const colorDot = WHEEL_COLORS[idx % WHEEL_COLORS.length];
+        const safeName = String(p.name).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+        card.innerHTML =
+          "<div class='flex items-center gap-2 min-w-0 flex-1'>" +
+            "<span class='w-3.5 h-3.5 rounded-full shrink-0' style='background:" + colorDot + "'></span>" +
+            "<input value=\"" + safeName + "\" onchange='renamePlayer(" + p.id + ", this.value)' class='text-sm font-semibold text-slate-800 bg-transparent border-b border-transparent focus:border-indigo-400 focus:outline-none w-full truncate' title='คลิกเพื่อแก้ไขชื่อ' />" +
+          "</div>" +
+          "<div class='flex items-center gap-2 shrink-0'>" +
+            "<span class='px-2.5 py-1 rounded-lg bg-indigo-100 text-indigo-900 font-bold text-xs'>" + p.score[currentSubject] + " คะแนน</span>" +
+            "<button type='button' onclick='selectedPlayerId=" + p.id + "; renderPlayersList(); updateTurnBanner();' class='px-2 py-1 rounded bg-slate-100 hover:bg-indigo-100 text-xs font-medium text-slate-700'>เลือก</button>" +
+            "<button type='button' onclick='removePlayer(" + p.id + ")' class='px-2 py-1 rounded bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold'>ลบ</button>" +
+          "</div>";
+        list.appendChild(card);
+      });
+    }
+
+    function changeQuestion(idx) {
+      if (idx < 0) idx = 0;
+      if (idx > 29) idx = 29;
+      currentIndex = idx;
+      renderQuestion();
+    }
+
+    function renderNavGrid() {
+      const grid = document.getElementById("qNavGrid");
+      const sState = state[currentSubject];
+      grid.innerHTML = "";
+      for (let i = 0; i < 30; i++) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        let cls = "py-1.5 rounded-lg text-xs font-bold border transition ";
+        if (i === currentIndex) {
+          cls += "bg-indigo-700 text-white border-indigo-700 ring-2 ring-indigo-300";
+        } else if (sState.selected[i] !== null) {
+          cls += sState.correctCount[i]
+            ? "bg-emerald-100 text-emerald-900 border-emerald-400"
+            : "bg-rose-100 text-rose-900 border-rose-400";
+        } else {
+          cls += "bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100";
+        }
+        btn.className = cls;
+        btn.textContent = i + 1;
+        btn.onclick = () => changeQuestion(i);
+        grid.appendChild(btn);
+      }
+    }
+
+    function renderQuestion() {
+      const item = EXAM_DATA[currentSubject][currentIndex];
+      const sState = state[currentSubject];
+      const labels = ["ก.", "ข.", "ค.", "ง."];
+
+      document.getElementById("qIndicator").textContent = "ข้อที่ " + item.id + " / 30";
+      document.getElementById("qSourceBadge").textContent = item.source;
+      document.getElementById("questionText").innerHTML = "<span class='text-blue-700 mr-1.5'>ข้อ " + item.id + ".</span> " + item.q;
+
+      const choicesEl = document.getElementById("choicesList");
+      choicesEl.innerHTML = "";
+      const chosen = sState.selected[currentIndex];
+
+      item.choices.forEach((ch, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        let btnClass = "choice-btn w-full text-left px-4 py-3 rounded-xl border-2 border-slate-200 font-medium text-sm md:text-base transition flex items-center gap-3 ";
+        if (chosen !== null) {
+          btn.disabled = true;
+          if (idx === item.ans) {
+            btnClass += "reveal-correct";
+          } else if (idx === chosen && chosen !== item.ans) {
+            btnClass += "selected-wrong";
+          } else {
+            btnClass += "opacity-65";
+          }
+        } else {
+          btnClass += "hover:border-blue-400 hover:bg-blue-50/40";
+        }
+        btn.className = btnClass;
+        btn.innerHTML = "<span class='w-7 h-7 rounded-full bg-slate-100 border border-slate-300 flex items-center justify-center text-xs font-bold shrink-0'>" + labels[idx] + "</span><span>" + ch + "</span>";
+        btn.onclick = () => selectChoice(idx);
+        choicesEl.appendChild(btn);
+      });
+
+      const fb = document.getElementById("choiceFeedback");
+      if (chosen !== null) {
+        const isCorrect = chosen === item.ans;
+        const responderName = sState.answeredBy[currentIndex];
+        const responderTag = responderName ? " (" + responderName + " " + (isCorrect ? "+1 คะแนน" : "0 คะแนน") + ")" : "";
+
+        fb.classList.remove("hidden");
+        fb.className = isCorrect
+          ? "mt-5 p-4 rounded-xl border bg-emerald-50 border-emerald-300 text-emerald-950 text-sm leading-relaxed"
+          : "mt-5 p-4 rounded-xl border bg-rose-50 border-rose-300 text-rose-950 text-sm leading-relaxed";
+        fb.innerHTML =
+          "<div class='font-bold mb-1'>" + (isCorrect ? "ถูกต้องครับ! เก่งมาก" + responderTag : "ยังไม่ถูกครับ เฉลยคือข้อ " + labels[item.ans] + responderTag) + "</div>" +
+          "<div class='mb-1'><strong>หลักการ/เหตุผล:</strong> " + item.analysis + "</div>" +
+          "<div><strong>จุดที่ต้องระวัง:</strong> " + item.reason + "</div>";
+      } else {
+        fb.classList.add("hidden");
+      }
+
+      document.getElementById("analysisBox").innerHTML = item.analysis;
+      document.getElementById("formulaBox").innerHTML = "$$" + item.formula + "$$";
+      document.getElementById("workspaceBox").innerHTML = item.steps;
+      document.getElementById("workFeedback").classList.add("hidden");
+
+      renderNavGrid();
+      updateStats();
+      if (window.MathJax && typeof window.MathJax.typesetPromise === "function") {
+        window.MathJax.typesetPromise().catch(() => {});
+      }
+    }
+
+    function selectChoice(idx) {
+      const sState = state[currentSubject];
+      if (sState.selected[currentIndex] !== null) return;
+
+      if (currentMode === "wheel" && !selectedPlayerId && players.length > 0) {
+        selectedPlayerId = players[0].id;
+        updateTurnBanner();
+      }
+
+      const item = EXAM_DATA[currentSubject][currentIndex];
+      const isCorrect = (idx === item.ans);
+
+      sState.selected[currentIndex] = idx;
+      sState.correctCount[currentIndex] = isCorrect;
+
+      if (currentMode === "wheel") {
+        const p = players.find(x => x.id === selectedPlayerId);
+        if (p) {
+          sState.answeredBy[currentIndex] = p.name;
+          if (isCorrect) {
+            p.score[currentSubject] += 1;
+          }
+          renderPlayersList();
+        }
+      }
+
+      if (isCorrect) {
+        playTone(660, 0.12, "sine");
+        setTimeout(() => playTone(880, 0.18, "sine"), 100);
+      } else {
+        playTone(220, 0.25, "sawtooth");
+      }
+
+      renderQuestion();
+    }
+
+    function normalizeAns(val) {
+      return (val || "").trim().toLowerCase().replace(/\s+/g, "");
+    }
+
+    function checkWorkInputs() {
+      const item = EXAM_DATA[currentSubject][currentIndex];
+      const inputs = document.querySelectorAll("#workspaceBox .blank-input");
+      let allMatch = true;
+      let filledAny = false;
+
+      inputs.forEach(inp => {
+        const expected = normalizeAns(inp.dataset.ans);
+        const actual = normalizeAns(inp.value);
+        if (actual.length > 0) filledAny = true;
+        inp.classList.remove("blank-correct", "blank-wrong");
+        if (actual === expected) {
+          inp.classList.add("blank-correct");
+        } else {
+          inp.classList.add("blank-wrong");
+          allMatch = false;
+        }
+      });
+
+      const wfb = document.getElementById("workFeedback");
+      wfb.classList.remove("hidden");
+      if (!filledAny) {
+        wfb.className = "p-4 rounded-xl border bg-amber-50 border-amber-300 text-amber-950 text-sm leading-relaxed";
+        wfb.innerHTML = "<strong>คำแนะนำ:</strong> ลองกรอกคำตอบลงในช่องว่างก่อนกดตรวจนะครับ — <em>เคล็ดลับคิดเร็ว:</em> " + item.tip;
+      } else if (allMatch) {
+        state[currentSubject].workDone[currentIndex] = true;
+        playTone(740, 0.15, "sine");
+        wfb.className = "p-4 rounded-xl border bg-emerald-50 border-emerald-300 text-emerald-950 text-sm leading-relaxed";
+        wfb.innerHTML =
+          "<div class='font-bold mb-1'>วิธีทำในช่องว่างถูกต้องครบถ้วน!</div>" +
+          "<div><strong>เทคนิคคิดเร็ว:</strong> " + item.tip + "</div>";
+      } else {
+        wfb.className = "p-4 rounded-xl border bg-rose-50 border-rose-300 text-rose-950 text-sm leading-relaxed";
+        wfb.innerHTML =
+          "<div class='font-bold mb-1'>มีบางช่องที่ยังคลาดเคลื่อน — ชี้จุดผิดและวิธีคิด</div>" +
+          "<div class='mb-1'><strong>สาเหตุที่มักพลาด:</strong> " + item.reason + "</div>" +
+          "<div class='mb-1'><strong>วิธีคิดที่ถูกต้อง:</strong> " + item.analysis + "</div>" +
+          "<div><strong>เทคนิคคิดเร็ว:</strong> " + item.tip + "</div>";
+      }
+      updateStats();
+    }
+
+    function resetWorkInputs() {
+      document.querySelectorAll("#workspaceBox .blank-input").forEach(inp => {
+        inp.value = "";
+        inp.classList.remove("blank-correct", "blank-wrong");
+      });
+      document.getElementById("workFeedback").classList.add("hidden");
+    }
+
+    function updateStats() {
+      const sState = state[currentSubject];
+      const score = sState.correctCount.filter(Boolean).length;
+      const done = sState.selected.filter(v => v !== null).length;
+      const workCompleted = sState.workDone.filter(Boolean).length;
+
+      document.getElementById("scoreDisplay").textContent = score + " / 30 ข้อ";
+      document.getElementById("progressDisplay").textContent = done + " / 30";
+
+      const wrongIndices = [];
+      sState.selected.forEach((sel, idx) => {
+        if (sel !== null && !sState.correctCount[idx]) wrongIndices.push(idx + 1);
+      });
+
+      const subjName = SUBJECT_META[currentSubject].name;
+      let html = "<p>วิชา<strong>" + subjName + "</strong> ทำตัวเลือกไปแล้ว <strong>" + done + "/30 ข้อ</strong> ได้คะแนนรวม <strong>" + score + "/30</strong> และฝึกกรอกวิธีทำในช่องว่างถูกครบแล้ว <strong>" + workCompleted + " ข้อ</strong> ";
+      if (done === 0) {
+        html += "เริ่มต้นเลือกคำตอบใน Frame ซ้าย และเติมช่องว่างใน Frame ขวาได้เลยครับ</p>";
+      } else if (wrongIndices.length === 0) {
+        html += "<span class='text-emerald-700 font-semibold'>ยอดเยี่ยมมาก ยังไม่พบข้อที่เลือกผิดในข้อที่ทำไปแล้วครับ!</span></p>";
+      } else {
+        html += "<span class='text-rose-700 font-semibold'>ควรทบทวนซ้ำในข้อที่: " + wrongIndices.join(", ") + "</span> โดยดูคำอธิบายและวิธีคิดใน Frame ขวาประกอบครับ</p>";
+      }
+
+      if (currentMode === "wheel") {
+        const sorted = [...players].sort((a, b) => b.score[currentSubject] - a.score[currentSubject]);
+        const rankingStr = sorted.map((p, i) => (i + 1) + ". " + p.name + " (" + p.score[currentSubject] + " คะแนน)").join(" • ");
+        html += "<div class='mt-3 p-3 rounded-xl bg-indigo-50 border border-indigo-200 text-indigo-950 font-medium'>อันดับคะแนนสะสมโหมดวงล้อ: " + rankingStr + "</div>";
+      }
+
+      if (done === 30) {
+        html += "<div class='mt-3 p-3 rounded-xl bg-emerald-100 border border-emerald-300 text-emerald-950 font-bold'>ทำครบทั้ง 30 ข้อแล้ว! คะแนนรวม " + score + "/30 คะแนน สามารถสลับวิชาหรือกด เริ่มวิชานี้ใหม่ เพื่อฝึกซ้ำได้ครับ</div>";
+      }
+
+      document.getElementById("summaryText").innerHTML = html;
+    }
+
+    function initExamApp() {
+      try {
+        drawWheel();
+        renderPlayersList();
+        renderQuestion();
+        const statusEl = document.getElementById("statusBarText");
+        if (statusEl) {
+          statusEl.textContent = "พร้อมใช้งานครบ 5 วิชา (150 ข้อ) • โหมดทำคนเดียว & โหมดหมุนวงล้อเลือกผู้ตอบ • 2 Frame";
+        }
+      } catch (err) {
+        const banner = document.getElementById("runtimeErrorBanner");
+        if (banner) {
+          banner.classList.remove("hidden");
+          banner.textContent = "เกิดข้อผิดพลาดในการเริ่มต้น: " + err.message;
+        }
+      }
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", initExamApp);
+    } else {
+      initExamApp();
+    }
+  </script>
+</body>
+</html>
