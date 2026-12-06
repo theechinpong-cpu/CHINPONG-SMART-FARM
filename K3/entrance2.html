@@ -1,0 +1,935 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>บ้านกวดวิชาพระจอมเกล้าติวเตอร์ (โดย ครูตู่) | แบบฝึกหัดและข้อสอบ อ.3 (4 วิชา)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    window.MathJax = {
+      tex: { inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [['$$', '$$'], ['\\[', '\\]']] },
+      svg: { fontCache: 'global' }
+    };
+  </script>
+  <script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Prompt', sans-serif; background-color: #f1f5f9; }
+    .choice-btn.selected-wrong { background-color: #fee2e2; border-color: #dc2626; color: #7f1d1d; }
+    .choice-btn.reveal-correct { background-color: #dcfce7; border-color: #16a34a; color: #14532d; }
+    .blank-input {
+      display: inline-block;
+      min-width: 96px;
+      padding: 2px 8px;
+      margin: 0 4px;
+      border-bottom: 2px dashed #2563eb;
+      background-color: #eff6ff;
+      border-radius: 6px;
+      text-align: center;
+      font-weight: 600;
+      color: #1e3a8a;
+    }
+    .blank-input:focus { outline: none; border-bottom-style: solid; background-color: #dbeafe; }
+    .blank-correct { background-color: #dcfce7 !important; border-color: #16a34a !important; color: #14532d !important; }
+    .blank-wrong { background-color: #fee2e2 !important; border-color: #dc2626 !important; color: #7f1d1d !important; }
+    .q-grid-15 {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 0.45rem;
+    }
+    @media (min-width: 768px) {
+      .q-grid-15 {
+        grid-template-columns: repeat(15, minmax(0, 1fr));
+      }
+    }
+  </style>
+</head>
+<body class="text-slate-800">
+  <div id="runtimeErrorBanner" class="hidden bg-rose-700 text-white text-xs px-4 py-2 text-center font-medium"></div>
+
+  <!-- Header -->
+  <header class="bg-gradient-to-r from-indigo-950 via-blue-800 to-teal-700 text-white shadow-lg sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 py-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+      <div>
+        <div class="text-xs uppercase tracking-wider text-teal-200 font-semibold">บ้านกวดวิชาพระจอมเกล้าติวเตอร์ (โดย ครูตู่)</div>
+        <h1 class="text-xl md:text-2xl font-bold">ชุดข้อสอบและแบบฝึกทักษะระดับชั้นอนุบาล 3 (อ.3)</h1>
+        <p id="statusBarText" class="text-xs md:text-sm text-blue-100">4 วิชา (ภาษาไทย • ภาษาอังกฤษ • คณิตศาสตร์ • เชาว์ปัญญา) • วิชาละ 15 ข้อไม่ซ้ำ • กันเดา + กระจายตำแหน่งเฉลย</p>
+      </div>
+      <div class="flex flex-wrap items-center gap-3 bg-white/10 backdrop-blur px-4 py-2.5 rounded-xl border border-white/20">
+        <div>
+          <div class="text-xs text-blue-100">คะแนนรวมวิชานี้</div>
+          <div id="scoreDisplay" class="text-lg font-bold text-amber-300">0 / 15 ข้อ</div>
+        </div>
+        <div class="h-8 w-px bg-white/20"></div>
+        <div>
+          <div class="text-xs text-blue-100">ทำแล้ว</div>
+          <div id="progressDisplay" class="text-lg font-bold text-emerald-300">0 / 15</div>
+        </div>
+        <div class="h-8 w-px bg-white/20"></div>
+        <button type="button" onclick="reshuffleChoicesAndReset()" class="px-3 py-1.5 rounded-lg bg-amber-400/20 hover:bg-amber-400/30 text-xs font-semibold border border-amber-300/40 text-amber-100 transition">
+          สลับตัวเลือกใหม่
+        </button>
+        <button type="button" onclick="resetSubjectProgress()" class="px-3 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-xs font-semibold border border-white/25 transition">
+          เริ่มวิชานี้ใหม่
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 py-6">
+    <!-- Subject Selector (4 Subjects) -->
+    <div class="bg-white p-3 rounded-2xl shadow-sm border border-slate-200 mb-4">
+      <div class="text-xs font-bold text-slate-500 uppercase tracking-wide px-2 mb-2">เลือกรายวิชา ระดับชั้นอนุบาล 3 (วิชาละ 15 ข้อไม่ซ้ำ):</div>
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-2">
+        <button id="tab-thai" type="button" onclick="switchSubject('thai')" class="px-3 py-2.5 rounded-xl font-semibold text-sm bg-rose-700 text-white shadow transition text-center">
+          ภาษาไทย (15)
+        </button>
+        <button id="tab-eng" type="button" onclick="switchSubject('eng')" class="px-3 py-2.5 rounded-xl font-semibold text-sm bg-slate-100 text-slate-700 hover:bg-slate-200 transition text-center">
+          ภาษาอังกฤษ (15)
+        </button>
+        <button id="tab-math" type="button" onclick="switchSubject('math')" class="px-3 py-2.5 rounded-xl font-semibold text-sm bg-slate-100 text-slate-700 hover:bg-slate-200 transition text-center">
+          คณิตศาสตร์ (15)
+        </button>
+        <button id="tab-cog" type="button" onclick="switchSubject('cog')" class="px-3 py-2.5 rounded-xl font-semibold text-sm bg-slate-100 text-slate-700 hover:bg-slate-200 transition text-center">
+          เชาว์ปัญญา (15)
+        </button>
+      </div>
+    </div>
+
+    <!-- Mode Selector -->
+    <div class="bg-white p-3 rounded-2xl shadow-sm border border-slate-200 flex flex-wrap items-center justify-between gap-2 mb-6">
+      <span class="text-xs font-bold text-slate-500 uppercase tracking-wide px-2">โหมดการเล่น:</span>
+      <div class="inline-flex rounded-xl bg-slate-100 p-1 gap-1">
+        <button id="mode-solo" type="button" onclick="switchMode('solo')" class="px-4 py-2 rounded-lg font-semibold text-sm bg-indigo-700 text-white shadow transition">
+          โหมดทำข้อสอบคนเดียว
+        </button>
+        <button id="mode-wheel" type="button" onclick="switchMode('wheel')" class="px-4 py-2 rounded-lg font-semibold text-sm text-slate-700 hover:bg-white transition">
+          โหมดหมุนป้ายวงกลมเลือกผู้ตอบ
+        </button>
+      </div>
+    </div>
+
+    <!-- Wheel Mode Panel -->
+    <section id="wheelPanel" class="hidden mb-6 bg-white rounded-2xl shadow-md border border-indigo-200 overflow-hidden">
+      <div class="bg-gradient-to-r from-indigo-50 to-purple-50 border-b border-indigo-100 px-5 py-3 flex flex-wrap items-center justify-between gap-2">
+        <div class="font-bold text-indigo-950 text-sm md:text-base">วงล้อสุ่มเลือกผู้ตอบ และ ตารางคะแนนสะสม</div>
+        <div class="text-xs text-indigo-700 font-medium">เพิ่ม/ลด/แก้ไขชื่อผู้ตอบได้ตลอดเวลา • ตอบถูก +1 คะแนน • ตอบผิด 0 คะแนน</div>
+      </div>
+
+      <div class="p-5 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+        <div class="lg:col-span-5 flex flex-col items-center justify-center">
+          <div class="relative flex items-center justify-center">
+            <div class="absolute -top-3 z-20 w-0 h-0 border-l-[14px] border-l-transparent border-r-[14px] border-r-transparent border-t-[24px] border-t-rose-600 drop-shadow"></div>
+            <canvas id="wheelCanvas" width="270" height="270" class="rounded-full shadow-lg border-4 border-white bg-slate-100"></canvas>
+          </div>
+          <div class="mt-4 flex items-center gap-3">
+            <button id="spinBtn" type="button" onclick="spinWheel()" class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-600 hover:to-orange-700 text-white font-bold text-sm md:text-base shadow-md transition active:scale-95">
+              หมุนป้ายวงกลมเลือกผู้ตอบ
+            </button>
+          </div>
+          <div id="activeResponderBanner" class="mt-3 w-full text-center px-4 py-2 rounded-xl bg-indigo-50 border border-indigo-200 text-sm font-semibold text-indigo-900">
+            กดปุ่ม หมุนป้ายวงกลมเลือกผู้ตอบ เพื่อสุ่มคนตอบข้อนี้
+          </div>
+        </div>
+
+        <div class="lg:col-span-7 space-y-4">
+          <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
+            <div class="text-xs font-bold text-slate-700 uppercase tracking-wide mb-2">เพิ่ม / ลดรายชื่อผู้ตอบ</div>
+            <div class="flex gap-2">
+              <input id="newPlayerInput" type="text" placeholder="พิมพ์ชื่อนักเรียน อ.3..." class="flex-1 px-3 py-2 rounded-lg border border-slate-300 text-sm focus:outline-none focus:border-indigo-500" onkeydown="if(event.key==='Enter') addPlayer()" />
+              <button type="button" onclick="addPlayer()" class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shadow-sm transition">
+                + เพิ่มผู้ตอบ
+              </button>
+            </div>
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-bold text-slate-700 uppercase tracking-wide">คะแนนสะสมผู้เล่น (วิชานี้)</span>
+              <button type="button" onclick="resetPlayerScores()" class="text-xs text-rose-600 hover:underline font-medium">รีเซ็ตคะแนนผู้เล่น</button>
+            </div>
+            <div id="playersScoreList" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Question Navigation Bar -->
+    <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+      <div class="flex items-center gap-2">
+        <button type="button" onclick="changeQuestion(currentIndex - 1)" class="px-4 py-2 rounded-lg bg-white border border-slate-300 hover:bg-slate-50 font-medium text-sm shadow-sm">
+          ข้อก่อนหน้า
+        </button>
+        <span id="qIndicator" class="px-3.5 py-2 rounded-lg bg-indigo-50 text-indigo-900 font-bold text-sm border border-indigo-200">
+          ข้อที่ 1 / 15
+        </span>
+        <button type="button" onclick="changeQuestion(currentIndex + 1)" class="px-4 py-2 rounded-lg bg-blue-700 text-white hover:bg-blue-800 font-medium text-sm shadow">
+          ข้อถัดไป
+        </button>
+      </div>
+      <div id="turnReminderBadge" class="hidden px-4 py-2 rounded-xl bg-amber-100 border border-amber-300 text-amber-950 text-sm font-bold">
+        ผู้ตอบข้อนี้: <span id="turnPlayerName">-</span>
+      </div>
+    </div>
+
+    <!-- Quick Question Buttons Grid -->
+    <div id="qNavGrid" class="q-grid-15 mb-6 bg-white p-3 rounded-xl border border-slate-200 shadow-sm"></div>
+
+    <!-- Two-Frame Container -->
+    <div id="examStage" class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
+      <!-- LEFT FRAME -->
+      <section class="bg-white rounded-2xl shadow-md border border-slate-200 overflow-hidden">
+        <div class="bg-blue-50 border-b border-blue-100 px-5 py-3 flex items-center justify-between gap-2">
+          <span class="font-bold text-blue-900 text-sm md:text-base">FRAME ซ้าย: โจทย์ ตัวเลือก และเฉลยทันที</span>
+          <span id="qSourceBadge" class="text-xs bg-blue-700 text-white px-2.5 py-1 rounded-full font-medium shrink-0"></span>
+        </div>
+        <div class="p-5 md:p-6">
+          <div id="questionText" class="text-base md:text-lg font-semibold text-slate-900 leading-relaxed mb-5"></div>
+          <div id="choicesList" class="space-y-3"></div>
+          <div id="choiceFeedback" class="hidden mt-5 p-4 rounded-xl border text-sm leading-relaxed"></div>
+        </div>
+      </section>
+
+      <!-- RIGHT FRAME -->
+      <section class="bg-white rounded-2xl shadow-md border border-slate-200 overflow-hidden">
+        <div class="bg-teal-50 border-b border-teal-100 px-5 py-3 flex items-center justify-between gap-2">
+          <span class="font-bold text-teal-900 text-sm md:text-base">FRAME ขวา: วิเคราะห์โจทย์ แสดงวิธีทำ และเติมช่องว่าง</span>
+          <span class="text-xs bg-teal-700 text-white px-2.5 py-1 rounded-full font-medium shrink-0">ฝึกคิดเอง</span>
+        </div>
+        <div class="p-5 md:p-6 space-y-4">
+          <div class="bg-amber-50/80 border border-amber-200 rounded-xl p-4">
+            <div class="text-xs font-bold text-amber-900 uppercase tracking-wide mb-1">1. การวิเคราะห์โจทย์</div>
+            <div id="analysisBox" class="text-sm text-slate-700 leading-relaxed"></div>
+          </div>
+
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-4">
+            <div class="text-xs font-bold text-slate-800 uppercase tracking-wide mb-1">2. สูตร / หลักการที่ใช้</div>
+            <div id="formulaBox" class="text-sm font-medium text-indigo-900 leading-relaxed"></div>
+          </div>
+
+          <div class="bg-indigo-50/60 border border-indigo-200 rounded-xl p-4">
+            <div class="text-xs font-bold text-indigo-900 uppercase tracking-wide mb-2">3. แสดงวิธีทำ / เติมคำตอบสั้น ๆ (สำหรับครู/ผู้ปกครองช่วยฝึก)</div>
+            <div id="workspaceBox" class="text-sm md:text-base text-slate-800 leading-loose"></div>
+            <div class="mt-4 flex flex-wrap gap-2">
+              <button type="button" onclick="checkWorkInputs()" class="px-4 py-2 rounded-lg bg-teal-700 hover:bg-teal-800 text-white text-sm font-semibold shadow transition">
+                ตรวจคำตอบวิธีทำ
+              </button>
+              <button type="button" onclick="resetWorkInputs()" class="px-3 py-2 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 text-sm font-medium transition">
+                ล้างช่องว่าง
+              </button>
+            </div>
+          </div>
+
+          <div id="workFeedback" class="hidden p-4 rounded-xl border text-sm leading-relaxed"></div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Subject Summary Card -->
+    <section class="mt-8 bg-white rounded-2xl shadow-md border border-slate-200 p-6">
+      <h2 class="text-lg font-bold text-slate-900 mb-2">สรุปผลการฝึกทำ คะแนนสะสม และจุดที่ควรทบทวน</h2>
+      <div id="summaryText" class="text-sm text-slate-600 leading-relaxed"></div>
+    </section>
+  </main>
+
+  <script>
+    window.onerror = function(msg, url, line) {
+      const banner = document.getElementById("runtimeErrorBanner");
+      if (banner) {
+        banner.classList.remove("hidden");
+        banner.textContent = "ตรวจพบข้อผิดพลาดบรรทัดที่ " + line + ": " + msg;
+      }
+      return false;
+    };
+
+    const QUESTION_COUNT = 15;
+
+    const SUBJECT_META = {
+      thai: { name: "ภาษาไทย อ.3", colorClass: "bg-rose-700 text-white shadow" },
+      eng: { name: "ภาษาอังกฤษ อ.3", colorClass: "bg-indigo-700 text-white shadow" },
+      math: { name: "คณิตศาสตร์ อ.3", colorClass: "bg-blue-700 text-white shadow" },
+      cog: { name: "เชาว์ปัญญา อ.3", colorClass: "bg-teal-700 text-white shadow" }
+    };
+
+    function mkQ(source, q, choices, ans, analysis, formula, steps, tip, reason) {
+      return { source, q, choices, ans, analysis, formula, steps, tip, reason };
+    }
+
+    const RAW_BANK = {
+      thai: [
+        mkQ("แบบฝึกทักษะ อ.3", "พยัญชนะใดอยู่ในหมวดอักษรกลางและออกเสียง กอ", ["พยัญชนะ ก", "พยัญชนะ ข", "พยัญชนะ ค", "พยัญชนะ ง"], 0, "พยัญชนะ ก เป็นอักษรกลาง ออกเสียง กอ ใช้ฝึกคู่กับคำว่า ไก่", "\\text{อักษรกลาง} \\rightarrow \\text{ก ไก่ (เสียง กอ)}", "พยัญชนะต้นคำว่า ไก่ คือตัว <input data-ans='ก' class='blank-input' placeholder='พยัญชนะ' />", "ชี้ตัวอักษรพร้อมออกเสียงตามช้า ๆ", "สับสนรูปร่างพยัญชนะที่คล้ายกัน เช่น ก กับ ถ"),
+        mkQ("แบบฝึกทักษะ อ.3", "สระในข้อใดออกเสียงว่า สระอา", ["สระ -า", "สระ -ี", "สระ -ู", "สระ -ะ"], 0, "เครื่องหมาย -า แทนเสียงสระอา ส่วน -ี คือสระอี และ -ู คือสระอู", "\\text{สระอา} \\leftrightarrow \\text{-า}", "สระที่ออกเสียงว่า อา เขียนว่า <input data-ans='อา' class='blank-input' placeholder='สระ' />", "เปรียบเทียบเสียงสั้นกับเสียงยาวให้ชัดเจน", "จำตำแหน่งสระผิดจากการมองผ่าน ๆ"),
+        mkQ("แบบฝึกทักษะ อ.3", "เมื่อได้รับของขวัญหรือความช่วยเหลือ ควรพูดอย่างไร", ["ขอบคุณค่ะ", "ขอโทษค่ะ", "ไม่เป็นไร", "ลาก่อนค่ะ"], 0, "การกล่าวขอบคุณแสดงถึงความมีน้ำใจเมื่อได้รับสิ่งดี ๆ จากผู้อื่น", "\\text{ได้รับสิ่งดี/ความช่วยเหลือ} \\rightarrow \\text{กล่าวขอบคุณ}", "คำที่ใช้แสดงความขอบคุณคือ <input data-ans='ขอบคุณ' class='blank-input' placeholder='คำสุภาพ' />", "ฝึกให้เด็กพูดคำสุภาพให้ติดเป็นนิสัยในชีวิตประจำวัน", "สับสนระหว่างคำว่า ขอบคุณ กับ ขอโทษ"),
+        mkQ("แบบฝึกทักษะ อ.3", "คำใดเป็นชื่อของผลไม้ที่มีรสหวานเมื่อสุก", ["ผลกล้วย", "ตัวปู", "ตัวช้าง", "ใบไม้"], 0, "กล้วยเป็นผลไม้ ส่วนปูและช้างเป็นสัตว์ และใบไม้เป็นส่วนของพืช", "\\text{ผลไม้} \\rightarrow \\text{กล้วย มะม่วง ส้ม}", "ผลไม้สีเหลืองเมื่อสุกในตัวเลือกคือ <input data-ans='กล้วย' class='blank-input' placeholder='ชื่อผลไม้' />", "จัดหมวดหมู่สิ่งของตามประเภทเดียวกัน", "เลือกชื่อสัตว์แทนชื่อผลไม้"),
+        mkQ("แบบฝึกทักษะ อ.3", "คำใดเป็นคำกริยาที่บอกการกระทำในห้องเรียน", ["นั่งฟังครู", "กล่องดินสอ", "กระเป๋าผ้า", "โต๊ะไม้"], 0, "นั่งฟังครู เป็นการกระทำ ส่วนกล่องดินสอ กระเป๋า และโต๊ะเป็นสิ่งของ", "\\text{คำกริยา} \\rightarrow \\text{บอกอาการหรือการกระทำ}", "คำที่บอกการกระทำในตัวเลือกคือนั่งและ <input data-ans='ฟัง' class='blank-input' placeholder='คำกริยา' />", "ลองถามว่า ทำอะไรอยู่ เพื่อหาคำกริยา", "เลือกคำนามที่เป็นสิ่งของแทนคำกริยา"),
+        mkQ("แบบฝึกทักษะ อ.3", "พยัญชนะใดใช้ฝึกอ่านคู่กับคำว่า ช้าง", ["พยัญชนะ ช", "พยัญชนะ ซ", "พยัญชนะ ญ", "พยัญชนะ ด"], 0, "ช้าง ขึ้นต้นด้วยพยัญชนะ ช (ชอ ช้าง)", "\\text{พยัญชนะ ช} \\rightarrow \\text{ช ช้าง}", "คำว่า ช้าง ขึ้นต้นด้วยตัว <input data-ans='ช' class='blank-input' placeholder='พยัญชนะต้น' />", "สังเกตหางพยัญชนะ ช ที่ต่างจาก ซ", "สับสนระหว่าง ช กับ ซ"),
+        mkQ("แบบฝึกทักษะ อ.3", "สระใดออกเสียงว่า สระอี", ["สระ -ี", "สระ -ุ", "สระ -อ", "สระ -ึ"], 0, "เครื่องหมาย -ี อยู่ด้านบนพยัญชนะ แทนเสียงสระอี", "\\text{สระอี} \\leftrightarrow \\text{-ี}", "สระที่ออกเสียงว่า อี เขียนว่า <input data-ans='อี' class='blank-input' placeholder='สระ' />", "ฝึกออกเสียงสระอีลากเสียงยาวเล็กน้อย", "สับสนกับสระ -ุ หรือ -ึ"),
+        mkQ("แบบฝึกทักษะ อ.3", "เมื่อเดินชนเพื่อนโดยไม่ได้ตั้งใจ ควรพูดอย่างไร", ["ขอโทษครับ", "ยินดีครับ", "สวัสดีครับ", "โชคดีครับ"], 0, "เมื่อทำผิดหรือทำให้ผู้อื่นไม่สบายใจ ควรกล่าวคำขอโทษ", "\\text{ทำผิด/เดินชน} \\rightarrow \\text{กล่าวขอโทษ}", "คำที่ใช้เมื่อทำผิดพลาดคือ <input data-ans='ขอโทษ' class='blank-input' placeholder='คำสุภาพ' />", "เชื่อมโยงสถานการณ์จริงกับคำสุภาพที่เหมาะสม", "ใช้คำทักทายแทนคำขอโทษ"),
+        mkQ("แบบฝึกทักษะ อ.3", "คำใดเป็นชื่อสัตว์ที่อาศัยอยู่ในน้ำ", ["ปลาทอง", "ไก่แจ้", "แมวเหมียว", "กระต่าย"], 0, "ปลาทองอาศัยอยู่ในน้ำ ส่วนไก่ แมว และกระต่ายอยู่บนบก", "\\text{สัตว์น้ำ} \\rightarrow \\text{หายใจและเคลื่อนที่ในน้ำ}", "สัตว์ในน้ำที่นิยมเลี้ยงในตู้คือ <input data-ans='ปลา' class='blank-input' placeholder='ชื่อสัตว์' />", "แยกที่อยู่อาศัยของสัตว์: บนบก กับ ในน้ำ", "เลือกสัตว์บกแทนสัตว์น้ำ"),
+        mkQ("แบบฝึกทักษะ อ.3", "คำใดมีความหมายตรงข้ามกับคำว่า สูง", ["ตัวเตี้ย", "ตัวใหญ่", "ตัวโต", "ตัวยาว"], 0, "เตี้ย มีความหมายตรงข้ามกับ สูง", "\\text{สูง} \\leftrightarrow \\text{ตรงข้ามกับ เตี้ย}", "คำตรงข้ามกับ สูง คือคำว่า <input data-ans='เตี้ย' class='blank-input' placeholder='คำตรงข้าม' />", "เปรียบเทียบความสูงของคนหรือสิ่งของจริง", "เลือกคำที่มีความหมายใกล้เคียงกันแทนคำตรงข้าม"),
+        mkQ("แบบฝึกทักษะ อ.3", "พยัญชนะใดใช้ฝึกอ่านคู่กับคำว่า ม้า", ["พยัญชนะ ม", "พยัญชนะ น", "พยัญชนะ บ", "พยัญชนะ ป"], 0, "ม้า ขึ้นต้นด้วยพยัญชนะ ม (มอ ม้า)", "\\text{พยัญชนะ ม} \\rightarrow \\text{ม ม้า}", "คำว่า ม้า ขึ้นต้นด้วยตัว <input data-ans='ม' class='blank-input' placeholder='พยัญชนะต้น' />", "ดูส่วนโค้งด้านล่างของตัว ม", "สับสนระหว่าง ม กับ น หรือ บ"),
+        mkQ("แบบฝึกทักษะ อ.3", "สระใดออกเสียงว่า สระอู", ["สระ -ู", "สระ -า", "สระ -ิ", "สระ -ี"], 0, "เครื่องหมาย -ู อยู่ด้านล่างพยัญชนะ แทนเสียงสระอู", "\\text{สระอู} \\leftrightarrow \\text{-ู}", "สระที่ออกเสียงว่า อู เขียนว่า <input data-ans='อู' class='blank-input' placeholder='สระ' />", "สังเกตตำแหน่งสระด้านล่างของพยัญชนะ", "สับสนกับสระ -ุ ที่สั้นกว่า"),
+        mkQ("แบบฝึกทักษะ อ.3", "ข้อใดเป็นคำทักทายเมื่อพบคุณครูในตอนเช้า", ["สวัสดีค่ะ", "ฝันดีค่ะ", "บายบายค่ะ", "ขอบใจจ้ะ"], 0, "สวัสดี ใช้ทักทายเมื่อพบกันในเวลาต่าง ๆ รวมถึงตอนเช้า", "\\text{พบกันตอนเช้า} \\rightarrow \\text{กล่าวสวัสดี}", "คำทักทายที่สุภาพคือคำว่า <input data-ans='สวัสดี' class='blank-input' placeholder='คำทักทาย' />", "ยกมือไหว้พร้อมกล่าวคำสวัสดีอย่างสุภาพ", "ใช้คำบอกลาแทนคำทักทาย"),
+        mkQ("แบบฝึกทักษะ อ.3", "คำใดเป็นชื่อของกินประเภทขนมหรืออาหารหวาน", ["ขนมเค้ก", "ยางลบ", "ไม้บรรทัด", "สมุดวาดเขียน"], 0, "ขนมเค้กเป็นของกิน ส่วนยางลบ ไม้บรรทัด และสมุดเป็นเครื่องเขียน", "\\text{ของกิน} \\neq \\text{เครื่องเขียน}", "ของกินในตัวเลือกคือขนม <input data-ans='เค้ก' class='blank-input' placeholder='ชื่อขนม' />", "แยกประเภทระหว่างของกินกับอุปกรณ์การเรียน", "เลือกเครื่องเขียนแทนของกิน"),
+        mkQ("แบบฝึกทักษะ อ.3", "คำใดมีความหมายตรงข้ามกับคำว่า ร้อน", ["น้ำเย็น", "ไฟอุ่น", "แดดจ้า", "ไอร้อน"], 0, "เย็น มีความหมายตรงข้ามกับ ร้อน", "\\text{ร้อน} \\leftrightarrow \\text{ตรงข้ามกับ เย็น}", "คำตรงข้ามกับ ร้อน คือคำว่า <input data-ans='เย็น' class='blank-input' placeholder='คำตรงข้าม' />", "สัมผัสความแตกต่างของน้ำอุ่นกับน้ำเย็นอย่างระมัดระวัง", "เลือกคำที่หมายถึงความร้อนแทนคำตรงข้าม")
+      ],
+      eng: [
+        mkQ("แบบฝึกทักษะ อ.3", "What color is a ripe banana?", ["Yellow", "Green", "Purple", "Orange"], 0, "Ripe bananas are typically yellow. Yellow means สีเหลือง.", "\\text{Yellow} = \\text{สีเหลือง}", "Ripe banana color in English is <input data-ans='yellow' class='blank-input' placeholder='color' />", "Connect color words with real fruit colors.", "Confusing yellow with other color words."),
+        mkQ("แบบฝึกทักษะ อ.3", "Which word means แมว in English?", ["Cat", "Dog", "Bird", "Fish"], 0, "Cat means แมว, Dog means สุนัข, Bird means นก, and Fish means ปลา.", "\\text{Cat} = \\text{แมว}", "The English word for แมว is <input data-ans='cat' class='blank-input' placeholder='animal' />", "Practice animal names with clear picture cards.", "Mixing up cat with dog or bird."),
+        mkQ("แบบฝึกทักษะ อ.3", "What do you say in the morning?", ["Good morning", "Good night", "See you", "Thank you"], 0, "Good morning is used as a greeting in the morning.", "\\text{Good morning} = \\text{สวัสดีตอนเช้า}", "Morning greeting is good <input data-ans='morning' class='blank-input' placeholder='word' />", "Use Good night before going to sleep.", "Using Good night for morning greetings."),
+        mkQ("แบบฝึกทักษะ อ.3", "Which number word equals 5?", ["Five", "Three", "Seven", "Eight"], 0, "Five represents the number 5.", "\\text{Five} = 5", "The number word for 5 is <input data-ans='five' class='blank-input' placeholder='number word' />", "Count five fingers aloud while saying five.", "Confusing five with three or seven."),
+        mkQ("แบบฝึกทักษะ อ.3", "Which body part helps us hear sounds?", ["Ears", "Eyes", "Nose", "Hands"], 0, "Ears are for hearing sounds; eyes are for seeing.", "\\text{Ears} = \\text{หู (ใช้ฟังเสียง)}", "We listen with our <input data-ans='ears' class='blank-input' placeholder='body part' />", "Point to each body part when saying the word.", "Confusing ears with eyes or nose."),
+        mkQ("แบบฝึกทักษะ อ.3", "Which word means สุนัข in English?", ["Dog", "Duck", "Cow", "Pig"], 0, "Dog means สุนัข, while Duck is เป็ด and Cow is วัว.", "\\text{Dog} = \\text{สุนัข}", "The English word for สุนัข is <input data-ans='dog' class='blank-input' placeholder='animal' />", "Notice the spelling difference between dog and duck.", "Confusing dog with duck."),
+        mkQ("แบบฝึกทักษะ อ.3", "What color is the clear daytime sky?", ["Blue", "Black", "Brown", "Pink"], 0, "Blue means สีน้ำเงิน/สีฟ้า.", "\\text{Blue} = \\text{สีฟ้า / สีน้ำเงิน}", "Blue in Thai means สี <input data-ans='ฟ้า' class='blank-input' placeholder='สี' />", "Look outside during the day to connect blue with the sky.", "Confusing blue with black."),
+        mkQ("แบบฝึกทักษะ อ.3", "Which number word equals 3?", ["Three", "Two", "Four", "Six"], 0, "Three represents the number 3.", "\\text{Three} = 3", "The number word for 3 is <input data-ans='three' class='blank-input' placeholder='number word' />", "Count three objects one by one.", "Confusing three with two or four."),
+        mkQ("แบบฝึกทักษะ อ.3", "Which word means ปลา in English?", ["Fish", "Frog", "Bear", "Lion"], 0, "Fish means ปลา, while Frog is กบ and Bear is หมี.", "\\text{Fish} = \\text{ปลา}", "The English word for ปลา is <input data-ans='fish' class='blank-input' placeholder='animal' />", "Say the word out loud clearly.", "Confusing fish with frog."),
+        mkQ("แบบฝึกทักษะ อ.3", "Which body part do we use to see?", ["Eyes", "Mouth", "Toes", "Chin"], 0, "Eyes are used for seeing.", "\\text{Eyes} = \\text{ตา (ใช้มองเห็น)}", "We see with our <input data-ans='eyes' class='blank-input' placeholder='body part' />", "Link eyes with looking and reading.", "Confusing eyes with mouth."),
+        mkQ("แบบฝึกทักษะ อ.3", "What color is a fresh green leaf?", ["Green", "White", "Gray", "Gold"], 0, "Green means สีเขียว.", "\\text{Green} = \\text{สีเขียว}", "Green in Thai means สี <input data-ans='เขียว' class='blank-input' placeholder='สี' />", "Match green with leaves and grass.", "Confusing green with white."),
+        mkQ("แบบฝึกทักษะ อ.3", "Which number word equals 10?", ["Ten", "Nine", "Seven", "One"], 0, "Ten represents the number 10.", "\\text{Ten} = 10", "The number word for 10 is <input data-ans='ten' class='blank-input' placeholder='number word' />", "Count all ten fingers.", "Confusing ten with nine."),
+        mkQ("แบบฝึกทักษะ อ.3", "Which word means นก in English?", ["Bird", "Boat", "Ball", "Book"], 0, "Bird means นก, while Boat is เรือ and Ball is ลูกบอล.", "\\text{Bird} = \\text{นก}", "The English word for นก is <input data-ans='bird' class='blank-input' placeholder='animal' />", "Distinguish bird from objects like boat or ball.", "Confusing bird with boat."),
+        mkQ("แบบฝึกทักษะ อ.3", "What do you say before going to sleep?", ["Good night", "Good noon", "Hello", "Please"], 0, "Good night is said before sleeping at night.", "\\text{Good night} = \\text{ราตรีสวัสดิ์ / ฝันดี}", "Before sleeping we say good <input data-ans='night' class='blank-input' placeholder='word' />", "Use Good night at bedtime.", "Using Hello or Please instead of Good night."),
+        mkQ("แบบฝึกทักษะ อ.3", "Which body part do we use to smell flowers?", ["Nose", "Knee", "Elbow", "Cheek"], 0, "Nose is used for smelling.", "\\text{Nose} = \\text{จมูก (ใช้ดมกลิ่น)}", "We smell with our <input data-ans='nose' class='blank-input' placeholder='body part' />", "Connect nose with smelling pleasant scents.", "Confusing nose with knee or elbow.")
+      ],
+      math: [
+        mkQ("แบบฝึกทักษะ อ.3", "มีแอปเปิล $4$ ผล เก็บเพิ่มอีก $2$ ผล รวมเป็นกี่ผล", ["$6$ ผล", "$5$ ผล", "$7$ ผล", "$8$ ผล"], 0, "นับต่อจาก $4$ ไปอีก $2$ คือ $5, 6$ รวมเป็น $6$ ผล", "4 + 2 = 6", "$4 + 2 =$ <input data-ans='6' class='blank-input' placeholder='ผลรวม' /> ผล", "ใช้การนับต่อไปข้างหน้าทีละหนึ่ง", "นับข้ามหรือบวกผิดเป็น $5$ หรือ $7$"),
+        mkQ("แบบฝึกทักษะ อ.3", "จำนวนใดมากกว่า $8$", ["$10$", "$7$", "$6$", "$5$"], 0, "$10$ อยู่ถัดจาก $8$ ไปทางขวา จึงมากกว่า $8$", "10 > 8", "จำนวนที่มากกว่า $8$ ในตัวเลือกคือ <input data-ans='10' class='blank-input' placeholder='จำนวน' />", "เปรียบเทียบจำนวนบนเส้นนับ $1$ ถึง $10$", "เลือกจำนวนที่น้อยกว่า $8$"),
+        mkQ("แบบฝึกทักษะ อ.3", "มีขนม $7$ ชิ้น กินไป $3$ ชิ้น เหลือกี่ชิ้น", ["$4$ ชิ้น", "$3$ ชิ้น", "$5$ ชิ้น", "$6$ ชิ้น"], 0, "หักออก $3$ จาก $7$ เหลือ $4$ ชิ้น", "7 - 3 = 4", "$7 - 3 =$ <input data-ans='4' class='blank-input' placeholder='คงเหลือ' /> ชิ้น", "การกินออกคือจำนวนที่ลดลง", "นับลดจำนวนผิดพลาด"),
+        mkQ("แบบฝึกทักษะ อ.3", "สิ่งของใดมีรูปทรงกลมและกลิ้งได้รอบทิศทาง", ["ลูกบอล", "กล่องนม", "ไม้บรรทัด", "หนังสือ"], 0, "ลูกบอลมีผิวโค้งกลมรอบด้านจึงกลิ้งได้ทุกทาง", "\\text{ทรงกลม} \\rightarrow \\text{กลิ้งได้รอบทิศทาง}", "สิ่งของทรงกลมในตัวเลือกคือลูก <input data-ans='บอล' class='blank-input' placeholder='ชื่อสิ่งของ' />", "สังเกตผิวโค้งกับเหลี่ยมมุมของสิ่งของจริง", "เลือกสิ่งของทรงสี่เหลี่ยมที่มีมุม"),
+        mkQ("แบบฝึกทักษะ อ.3", "จำนวนใดน้อยที่สุดในกลุ่มนี้", ["$2$", "$4$", "$6$", "$9$"], 0, "$2$ น้อยกว่า $4, 6$ และ $9$", "2 < 4 < 6 < 9", "จำนวนที่น้อยที่สุดคือ <input data-ans='2' class='blank-input' placeholder='จำนวน' />", "เรียงลำดับจากน้อยไปมากก่อนแล้วดูตัวแรก", "เลือกจำนวนที่มีค่ามากที่สุด"),
+        mkQ("แบบฝึกทักษะ อ.3", "มีนกเกาะบนกิ่งไม้ $3$ ตัว บินมาเพิ่มอีก $3$ ตัว รวมเป็นกี่ตัว", ["$6$ ตัว", "$5$ ตัว", "$4$ ตัว", "$7$ ตัว"], 0, "$3$ รวมกับ $3$ ได้ $6$ ตัว", "3 + 3 = 6", "$3 + 3 =$ <input data-ans='6' class='blank-input' placeholder='ผลรวม' /> ตัว", "ฝึกบวกเลขเหมือนสองจำนวนที่เท่ากัน", "บวกผิดเป็น $5$ หรือ $7$"),
+        mkQ("แบบฝึกทักษะ อ.3", "มีดินสอ $8$ แท่ง แจกเพื่อนไป $2$ แท่ง เหลือกี่แท่ง", ["$6$ แท่ง", "$5$ แท่ง", "$7$ แท่ง", "$4$ แท่ง"], 0, "$8$ ลบออก $2$ เหลือ $6$ แท่ง", "8 - 2 = 6", "$8 - 2 =$ <input data-ans='6' class='blank-input' placeholder='คงเหลือ' /> แท่ง", "นับถอยหลัง $2$ ก้าวจาก $8$ คือ $7, 6$", "ลบเลขผิดพลาด"),
+        mkQ("แบบฝึกทักษะ อ.3", "เลขใดอยู่ถัดจาก $6$ ไปหนึ่งจำนวน", ["$7$", "$5$", "$4$", "$8$"], 0, "ลำดับจำนวนคือ $5, 6, 7, 8$ ดังนั้นหลัง $6$ คือ $7$", "6 \\rightarrow 7", "จำนวนถัดจาก $6$ คือ <input data-ans='7' class='blank-input' placeholder='เลขถัดไป' />", "นับเรียงลำดับทีละหนึ่งให้คล่อง", "เลือกเลขก่อนหน้า $6$ แทนเลขถัดไป"),
+        mkQ("แบบฝึกทักษะ อ.3", "รูปใดมีลักษณะเป็นวงกลม", ["เหรียญบาท", "ธงชาติ", "ประตูห้อง", "สมุดบันทึก"], 0, "เหรียญบาทมีขอบโค้งกลมเป็นรูปวงกลม", "\\text{วงกลม} \\rightarrow \\text{ไม่มีมุมและไม่มีด้านตรง}", "สิ่งของรูปวงกลมในตัวเลือกคือเหรียญ <input data-ans='บาท' class='blank-input' placeholder='ชื่อสิ่งของ' />", "เปรียบเทียบกับรูปสี่เหลี่ยมและสามเหลี่ยม", "เลือกสิ่งของที่เป็นรูปสี่เหลี่ยม"),
+        mkQ("แบบฝึกทักษะ อ.3", "มีส้ม $5$ ผล ซื้อมาเพิ่มอีก $4$ ผล รวมเป็นกี่ผล", ["$9$ ผล", "$8$ ผล", "$7$ ผล", "$10$ ผล"], 0, "$5 + 4 = 9$ ผล", "5 + 4 = 9", "$5 + 4 =$ <input data-ans='9' class='blank-input' placeholder='ผลรวม' /> ผล", "นับต่อไปอีก $4$ จาก $5$ ได้ $9$", "บวกเลขคลาดเคลื่อน"),
+        mkQ("แบบฝึกทักษะ อ.3", "มีลูกโป่ง $9$ ลูก แตกไป $4$ ลูก เหลือกี่ลูก", ["$5$ ลูก", "$4$ ลูก", "$6$ ลูก", "$3$ ลูก"], 0, "$9 - 4 = 5$ ลูก", "9 - 4 = 5", "$9 - 4 =$ <input data-ans='5' class='blank-input' placeholder='คงเหลือ' /> ลูก", "ใช้การนับหักออกทีละหนึ่งจนครบ $4$", "ลบเลขผิดพลาด"),
+        mkQ("แบบฝึกทักษะ อ.3", "จำนวนใดเท่ากับ $5$", ["$2 + 3$", "$4 + 2$", "$6 - 2$", "$1 + 1$"], 0, "$2 + 3 = 5$ ส่วน $4 + 2 = 6$ และ $6 - 2 = 4$", "2 + 3 = 5", "$2 + 3 =$ <input data-ans='5' class='blank-input' placeholder='ผลบวก' />", "หาผลลัพธ์ของแต่ละตัวเลือกก่อนเปรียบเทียบ", "เลือกคู่ที่บวกหรือลบแล้วไม่ได้ $5$"),
+        mkQ("แบบฝึกทักษะ อ.3", "เชือกเส้นที่ $1$ ยาว $2$ คืบ เชือกเส้นที่ $2$ ยาว $3$ คืบ เส้นใดยาวกว่า", ["เส้นที่ $2$", "เส้นที่ $1$", "ยาวเท่ากัน", "สั้นเท่ากัน"], 0, "$3$ คืบ มากกว่า $2$ คืบ ดังนั้นเส้นที่ $2$ ยาวกว่า", "3 > 2", "ความยาวที่มากกว่าคือ <input data-ans='3' class='blank-input' placeholder='จำนวนคืบ' /> คืบ", "เปรียบเทียบจำนวนที่วัดได้โดยตรง", "เลือกเส้นที่สั้นกว่าแทนเส้นที่ยาวกว่า"),
+        mkQ("แบบฝึกทักษะ อ.3", "มีดอกไม้ $1$ ดอก เก็บเพิ่มอีก $6$ ดอก รวมเป็นกี่ดอก", ["$7$ ดอก", "$6$ ดอก", "$5$ ดอก", "$8$ ดอก"], 0, "$1 + 6 = 7$ ดอก", "1 + 6 = 7", "$1 + 6 =$ <input data-ans='7' class='blank-input' placeholder='ผลรวม' /> ดอก", "บวกด้วย $1$ คือจำนวนที่อยู่ถัดไปทันที", "บวกเลขผิดพลาด"),
+        mkQ("แบบฝึกทักษะ อ.3", "มีแก้วน้ำ $6$ ใบ เก็บเข้าตู้ $6$ ใบ เหลือกี่ใบ", ["$0$ ใบ", "$1$ ใบ", "$6$ ใบ", "$12$ ใบ"], 0, "นำออกไปทั้งหมดเท่ากับจำนวนที่มีอยู่ จึงเหลือ $0$ ใบ", "6 - 6 = 0", "$6 - 6 =$ <input data-ans='0' class='blank-input' placeholder='คงเหลือ' /> ใบ", "จำนวนเดียวกันลบกันได้ผลลัพธ์เป็นศูนย์", "สับสนระหว่างเหลือ $0$ กับเหลือ $6$")
+      ],
+      cog: [
+        mkQ("แบบฝึกทักษะ อ.3", "ลำดับรูปต่อจาก แดง เขียว แดง เขียว คือสีใด", ["สีแดง", "สีฟ้า", "สีม่วง", "สีส้ม"], 0, "รูปแบบสลับซ้ำทีละสองสี แดง-เขียว ดังนั้นลำดับถัดไปคือ สีแดง", "\\text{รูปแบบซ้ำ} : \\text{แดง, เขียว, แดง, เขียว} \\rightarrow \\text{แดง}", "สีที่ต่อจากรูปแบบนี้คือสี <input data-ans='แดง' class='blank-input' placeholder='สีถัดไป' />", "อ่านชุดที่ซ้ำกันให้เจอจังหวะก่อนทำนายตัวถัดไป", "เลือกสีที่ไม่ได้อยู่ในรูปแบบซ้ำ"),
+        mkQ("แบบฝึกทักษะ อ.3", "สิ่งใดแตกต่างจากพวกในกลุ่มนี้", ["ช้อนกินข้าว", "สุนัข", "แมว", "กระต่าย"], 0, "สุนัข แมว กระต่าย เป็นสัตว์ ส่วนช้อนกินข้าวเป็นสิ่งของเครื่องใช้", "\\text{จำแนกหมวดหมู่} : \\text{สัตว์} \\neq \\text{สิ่งของ}", "สิ่งของที่ต่างจากกลุ่มสัตว์คือ <input data-ans='ช้อน' class='blank-input' placeholder='สิ่งของ' />", "หาความเหมือนของส่วนใหญ่ก่อนแล้วจึงหาตัวที่ต่าง", "เลือกสัตว์ที่มีลักษณะเหมือนกลุ่มใหญ่"),
+        mkQ("แบบฝึกทักษะ อ.3", "หากฝนกำลังตกหนัก ควรเลือกใช้อุปกรณ์ใดเมื่อออกจากบ้าน", ["ร่มกันฝน", "พัดลมตั้งโต๊ะ", "แว่นกันแดด", "ผ้าเช็ดหน้า"], 0, "ร่มกันฝนช่วยป้องกันละอองฝนได้โดยตรงเมื่อฝนตก", "\\text{สถานการณ์ฝนตก} \\rightarrow \\text{ใช้อุปกรณ์กันฝน}", "อุปกรณ์ที่ใช้กันฝนคือ <input data-ans='ร่ม' class='blank-input' placeholder='อุปกรณ์' />", "เชื่อมโยงสภาพอากาศกับของใช้ที่เหมาะสม", "เลือกของใช้ที่ไม่เหมาะกับฝนตก"),
+        mkQ("แบบฝึกทักษะ อ.3", "รูปใดหายไปในลำดับ วงกลม สี่เหลี่ยม วงกลม [ ? ]", ["สี่เหลี่ยม", "วงกลม", "สามเหลี่ยม", "ดาว"], 0, "รูปสลับกันระหว่างวงกลมกับสี่เหลี่ยม จึงต้องเป็น สี่เหลี่ยม", "\\text{วงกลม, สี่เหลี่ยม, วงกลม} \\rightarrow \\text{สี่เหลี่ยม}", "รูปเรขาคณิตที่หายไปคือรูป <input data-ans='สี่เหลี่ยม' class='blank-input' placeholder='ชื่อรูป' />", "สังเกตลำดับสลับไปมาทีละรูป", "เลือกซ้ำรูปวงกลมแทนที่จะสลับ"),
+        mkQ("แบบฝึกทักษะ อ.3", "สิ่งใดเป็นสิ่งมีชีวิตที่เติบโตได้เองตามธรรมชาติ", ["ต้นถั่วงอก", "ก้อนกรวด", "ลูกแก้ว", "ดินสอไม้"], 0, "ต้นถั่วงอกเป็นพืชที่มีชีวิตและเจริญเติบโตได้ ส่วนก้อนกรวดและลูกแก้วไม่มีชีวิต", "\\text{สิ่งมีชีวิต} \\rightarrow \\text{เติบโตและต้องการปัจจัยดำรงชีวิต}", "สิ่งมีชีวิตในตัวเลือกคือต้น <input data-ans='ถั่วงอก' class='blank-input' placeholder='ชื่อพืช' />", "แยกสิ่งมีชีวิตออกจากสิ่งไม่มีชีวิต", "เลือกสิ่งไม่มีชีวิตแทนสิ่งมีชีวิต"),
+        mkQ("แบบฝึกทักษะ อ.3", "เมื่อต้องการตัดกระดาษเป็นรูปง่าย ๆ ควรใช้อุปกรณ์ใดอย่างระมัดระวัง", ["กรรไกรปลายมน", "ดินสอสี", "ยางลบ", "ไม้บรรทัด"], 0, "กรรไกรใช้สำหรับตัดกระดาษ และควรใช้แบบปลายมนเพื่อความปลอดภัยของเด็กเล็ก", "\\text{ตัดกระดาษอย่างปลอดภัย} \\rightarrow \\text{กรรไกรปลายมน}", "อุปกรณ์สำหรับตัดกระดาษคือ <input data-ans='กรรไกร' class='blank-input' placeholder='อุปกรณ์' />", "จับกรรไกรให้ถูกต้องและระวังนิ้วมือเสมอ", "เลือกอุปกรณ์ที่ไม่ได้ใช้ตัดกระดาษ"),
+        mkQ("แบบฝึกทักษะ อ.3", "ภาพใดเข้าคู่กับ รองเท้า ได้เหมาะสมที่สุด", ["ถุงเท้า", "หมวกแก๊ป", "ชามข้าว", "แปรงสีฟัน"], 0, "ถุงเท้าและรองเท้าเป็นเครื่องสวมใส่ที่เท้าคู่กัน", "\\text{เข้าคู่กัน} : \\text{ถุงเท้า} \\leftrightarrow \\text{รองเท้า}", "สิ่งที่สวมใส่คู่กับรองเท้าคือถุง <input data-ans='เท้า' class='blank-input' placeholder='คำตอบ' />", "คิดถึงการใช้งานจริงในชีวิตประจำวัน", "จับคู่ผิดตำแหน่งอวัยวะ"),
+        mkQ("แบบฝึกทักษะ อ.3", "หากเห็นพื้นห้องเรียนเปียกน้ำ ควรปฏิบัติอย่างไร", ["เดินช้า ๆ ระวังลื่นและแจ้งคุณครู", "วิ่งผ่านอย่างรวดเร็ว", "กระโดดข้ามไปมา", "เทน้ำเพิ่มลงบนพื้น"], 0, "พื้นเปียกลื่นอาจทำให้หกล้มได้ จึงควรเดินระวังและแจ้งผู้ใหญ่", "\\text{พื้นลื่น} \\rightarrow \\text{ระวังอุบัติเหตุและแจ้งผู้ใหญ่}", "เมื่อเจอพื้นเปียกลื่นต้องเดินอย่าง <input data-ans='ระวัง' class='blank-input' placeholder='อาการ' />", "สังเกตอันตรายรอบตัวเพื่อป้องกันการหกล้ม", "วิ่งหรือกระโดดบนพื้นลื่นเสี่ยงต่อการบาดเจ็บ"),
+        mkQ("แบบฝึกทักษะ อ.3", "ลำดับตัวเลขใดเรียงจากน้อยไปมากได้ถูกต้อง", ["$1, 3, 5$", "$5, 3, 1$", "$4, 2, 6$", "$7, 6, 5$"], 0, "$1$ น้อยกว่า $3$ และ $3$ น้อยกว่า $5$ จึงเรียงจากน้อยไปมากถูกต้อง", "1 < 3 < 5", "ตัวเลขสุดท้ายของลำดับนี้คือ <input data-ans='5' class='blank-input' placeholder='เลขสุดท้าย' />", "ตรวจดูว่าตัวเลขค่อย ๆ เพิ่มขึ้นทีละลำดับหรือไม่", "เลือกชุดที่เรียงจากมากไปน้อยแทน"),
+        mkQ("แบบฝึกทักษะ อ.3", "สิ่งใดแตกต่างจากพวกในกลุ่มนี้", ["รถจักรยาน", "นกพิราบ", "ผีเสื้อ", "ค้างคาว"], 0, "นก ผีเสื้อ และค้างคาวเป็นสิ่งมีชีวิต ส่วนรถจักรยานเป็นยานพาหนะ", "\\text{จำแนกประเภท} : \\text{สิ่งมีชีวิต} \\neq \\text{ยานพาหนะ}", "สิ่งที่ต่างจากกลุ่มคือรถ <input data-ans='จักรยาน' class='blank-input' placeholder='ชื่อสิ่งของ' />", "แยกสิ่งมีชีวิตออกจากยานพาหนะหรือสิ่งของ", "เลือกสิ่งมีชีวิตที่คล้ายกันแทน"),
+        mkQ("แบบฝึกทักษะ อ.3", "เมื่อแปรงฟันเสร็จแล้ว ควรปิดก๊อกน้ำอย่างไร", ["ปิดให้สนิทไม่ให้น้ำหยด", "เปิดน้ำไหลทิ้งไว้", "แง้มก๊อกทิ้งไว้เล็กน้อย", "ดึงสายยางออก"], 0, "ปิดก๊อกน้ำให้สนิทช่วยประหยัดน้ำและไม่ทำให้น้ำนองพื้น", "\\text{ใช้น้ำเสร็จ} \\rightarrow \\text{ปิดก๊อกให้สนิท}", "หลังใช้น้ำควร <input data-ans='ปิด' class='blank-input' placeholder='การกระทำ' /> ก๊อกน้ำให้สนิท", "ฝึกนิสัยประหยัดทรัพยากรตั้งแต่เด็กเล็ก", "ปล่อยน้ำไหลทิ้งทำให้สิ้นเปลืองน้ำ"),
+        mkQ("แบบฝึกทักษะ อ.3", "ลำดับรูปต่อจาก เล็ก กลาง ใหญ่ เล็ก กลาง คือขนาดใด", ["ขนาดใหญ่", "ขนาดเล็ก", "ขนาดกลาง", "ขนาดจิ๋ว"], 0, "รูปแบบซ้ำสามขนาด เล็ก-กลาง-ใหญ่ ดังนั้นลำดับถัดไปคือ ขนาดใหญ่", "\\text{เล็ก, กลาง, ใหญ่, เล็ก, กลาง} \\rightarrow \\text{ใหญ่}", "ขนาดที่ต่อจากลำดับนี้คือขนาด <input data-ans='ใหญ่' class='blank-input' placeholder='ขนาด' />", "สังเกตความแตกต่างของขนาดทีละขั้น", "เลือกขนาดที่ซ้ำกับตัวก่อนหน้า"),
+        mkQ("แบบฝึกทักษะ อ.3", "สิ่งใดใช้สำหรับเช็ดมือให้แห้งหลังล้างมือ", ["ผ้าเช็ดตัว", "ถ้วยน้ำ", "จานข้าว", "ช้อนส้อม"], 0, "ผ้าเช็ดตัวหรือผ้าเช็ดมือใช้ซับน้ำให้แห้งหลังล้างมือ", "\\text{ล้างมือแล้ว} \\rightarrow \\text{ซับให้แห้งด้วยผ้า}", "สิ่งที่ใช้เช็ดมือคือ <input data-ans='ผ้า' class='blank-input' placeholder='สิ่งของ' />", "จับคู่เครื่องใช้กับการใช้งานที่ถูกต้อง", "เลือกภาชนะใส่อาหารหรือเครื่องดื่ม"),
+        mkQ("แบบฝึกทักษะ อ.3", "หากลืมของเล่นไว้บนโต๊ะเรียน ควรทำอย่างไร", ["เดินกลับไปเก็บให้เรียบร้อย", "ปล่อยทิ้งไว้บนโต๊ะ", "แอบซ่อนไว้ใต้โต๊ะ", "โยนลงถังขยะ"], 0, "เก็บของของตนเองให้เรียบร้อยเป็นระเบียบและไม่สูญหาย", "\\text{ลืมของไว้} \\rightarrow \\text{เก็บให้เรียบร้อย}", "ควร <input data-ans='เก็บ' class='blank-input' placeholder='การกระทำ' /> ของให้เรียบร้อยเมื่อใช้งานเสร็จ", "ฝึกความรับผิดชอบต่อข้าวของของตนเอง", "ทิ้งหรือซ่อนของทำให้หาไม่พบและเสียของ"),
+        mkQ("แบบฝึกทักษะ อ.3", "รูปใดมีจำนวนเหลี่ยมและมุมมากที่สุดในกลุ่มนี้", ["รูปสี่เหลี่ยม", "รูปสามเหลี่ยม", "รูปวงกลม", "เส้นตรง"], 0, "รูปสี่เหลี่ยมมี $4$ มุม ส่วนรูปสามเหลี่ยมมี $3$ มุม และวงกลมไม่มีมุม", "\\text{จำนวนมุม} : \\text{สี่เหลี่ยม (4)} > \\text{สามเหลี่ยม (3)} > \\text{วงกลม (0)}", "รูปสี่เหลี่ยมมีทั้งหมด <input data-ans='4' class='blank-input' placeholder='จำนวนมุม' /> มุม", "นับจำนวนมุมของรูปเรขาคณิตแต่ละชนิด", "เลือกวงกลมหรือสามเหลี่ยมที่มีมุมน้อยกว่า")
+      ]
+    };
+
+    function cloneBank(bank) {
+      return {
+        thai: bank.thai.map(item => ({ ...item, choices: [...item.choices] })),
+        eng: bank.eng.map(item => ({ ...item, choices: [...item.choices] })),
+        math: bank.math.map(item => ({ ...item, choices: [...item.choices] })),
+        cog: bank.cog.map(item => ({ ...item, choices: [...item.choices] }))
+      };
+    }
+
+    function fisherYates(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    // สุ่มสลับตัวเลือกและกระจายตำแหน่งคำตอบที่ถูกต้องไม่ให้ซ้ำที่เดิมติดกันและไม่ให้ยาวเกินไปเป็นประจำ
+    function buildNonRepeatingSet(rawList) {
+      const items = rawList.map(it => ({ ...it, choices: [...it.choices] }));
+      const numChoices = 4;
+      let prevPos = -1;
+      const posUsage = [0, 0, 0, 0];
+
+      return items.map((item, idx) => {
+        const correctText = item.choices[item.ans];
+        const others = item.choices.filter((_, cIdx) => cIdx !== item.ans);
+
+        // เลือกตำแหน่งเฉลยที่กระจายสมดุลและไม่ซ้ำตำแหน่งก่อนหน้า
+        const candidates = [0, 1, 2, 3].filter(pos => pos !== prevPos);
+        const minUsed = Math.min(...candidates.map(pos => posUsage[pos]));
+        const leastUsedCandidates = candidates.filter(pos => posUsage[pos] === minUsed);
+        const targetPos = leastUsedCandidates[Math.floor(Math.random() * leastUsedCandidates.length)];
+
+        // ปรับลดความยาวของตัวเลือกที่ถูกเล็กน้อยหากยาวกว่าตัวลวงทุกตัวเกินไป เพื่อกันเด็กเดาข้อที่ยาวที่สุด
+        const avgOtherLen = others.reduce((sum, s) => sum + s.length, 0) / others.length;
+        let finalCorrectText = correctText;
+        if (finalCorrectText.length > avgOtherLen + 8 && idx % 2 === 0) {
+          finalCorrectText = finalCorrectText.replace(/\s*\(.*?\)\s*/g, "").trim();
+        }
+
+        const shuffledOthers = fisherYates(others);
+        const finalChoices = [];
+        let otherPtr = 0;
+        for (let pos = 0; pos < numChoices; pos++) {
+          if (pos === targetPos) {
+            finalChoices.push(finalCorrectText);
+          } else {
+            finalChoices.push(shuffledOthers[otherPtr++]);
+          }
+        }
+
+        prevPos = targetPos;
+        posUsage[targetPos] += 1;
+
+        return {
+          ...item,
+          id: idx + 1,
+          choices: finalChoices,
+          ans: targetPos
+        };
+      });
+    }
+
+    let EXAM_DATA = {
+      thai: buildNonRepeatingSet(RAW_BANK.thai),
+      eng: buildNonRepeatingSet(RAW_BANK.eng),
+      math: buildNonRepeatingSet(RAW_BANK.math),
+      cog: buildNonRepeatingSet(RAW_BANK.cog)
+    };
+
+    const WHEEL_COLORS = [
+      "#2563eb", "#0d9488", "#d97706", "#7c3aed",
+      "#db2777", "#059669", "#ea580c", "#4f46e5"
+    ];
+
+    let currentSubject = "thai";
+    let currentMode = "solo";
+    let currentIndex = 0;
+
+    let players = [
+      { id: 1, name: "ผู้ตอบที่ 1", score: { thai: 0, eng: 0, math: 0, cog: 0 } },
+      { id: 2, name: "ผู้ตอบที่ 2", score: { thai: 0, eng: 0, math: 0, cog: 0 } },
+      { id: 3, name: "ผู้ตอบที่ 3", score: { thai: 0, eng: 0, math: 0, cog: 0 } }
+    ];
+    let selectedPlayerId = null;
+    let wheelAngle = 0;
+    let isSpinning = false;
+
+    function createEmptySubjectState() {
+      return {
+        selected: Array(QUESTION_COUNT).fill(null),
+        correctCount: Array(QUESTION_COUNT).fill(false),
+        workDone: Array(QUESTION_COUNT).fill(false),
+        answeredBy: Array(QUESTION_COUNT).fill(null)
+      };
+    }
+
+    const state = {
+      thai: createEmptySubjectState(),
+      eng: createEmptySubjectState(),
+      math: createEmptySubjectState(),
+      cog: createEmptySubjectState()
+    };
+
+    function playTone(freq, duration = 0.12, type = "sine") {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, ctx.currentTime);
+        gain.gain.setValueAtTime(0.15, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + duration);
+      } catch (e) {}
+    }
+
+    function switchSubject(subj) {
+      if (!EXAM_DATA[subj]) return;
+      currentSubject = subj;
+      currentIndex = 0;
+      Object.keys(SUBJECT_META).forEach(key => {
+        const btn = document.getElementById("tab-" + key);
+        if (btn) {
+          btn.className = key === subj
+            ? "px-3 py-2.5 rounded-xl font-semibold text-sm transition text-center " + SUBJECT_META[key].colorClass
+            : "px-3 py-2.5 rounded-xl font-semibold text-sm bg-slate-100 text-slate-700 hover:bg-slate-200 transition text-center";
+        }
+      });
+      renderPlayersList();
+      renderQuestion();
+    }
+
+    function switchMode(mode) {
+      currentMode = mode;
+      document.getElementById("mode-solo").className = mode === "solo"
+        ? "px-4 py-2 rounded-lg font-semibold text-sm bg-indigo-700 text-white shadow transition"
+        : "px-4 py-2 rounded-lg font-semibold text-sm text-slate-700 hover:bg-white transition";
+      document.getElementById("mode-wheel").className = mode === "wheel"
+        ? "px-4 py-2 rounded-lg font-semibold text-sm bg-purple-700 text-white shadow transition"
+        : "px-4 py-2 rounded-lg font-semibold text-sm text-slate-700 hover:bg-white transition";
+
+      const wheelPanel = document.getElementById("wheelPanel");
+      const turnBadge = document.getElementById("turnReminderBadge");
+      if (mode === "wheel") {
+        wheelPanel.classList.remove("hidden");
+        turnBadge.classList.remove("hidden");
+        drawWheel();
+        renderPlayersList();
+        updateTurnBanner();
+      } else {
+        wheelPanel.classList.add("hidden");
+        turnBadge.classList.add("hidden");
+      }
+      updateStats();
+    }
+
+    function addPlayer() {
+      const inp = document.getElementById("newPlayerInput");
+      const raw = inp.value.trim();
+      const name = raw || ("ผู้ตอบที่ " + (players.length + 1));
+      players.push({
+        id: Date.now() + Math.random(),
+        name: name,
+        score: { thai: 0, eng: 0, math: 0, cog: 0 }
+      });
+      inp.value = "";
+      drawWheel();
+      renderPlayersList();
+      updateStats();
+    }
+
+    function removePlayer(id) {
+      if (players.length <= 1) return;
+      players = players.filter(p => p.id !== id);
+      if (selectedPlayerId === id) selectedPlayerId = null;
+      drawWheel();
+      renderPlayersList();
+      updateTurnBanner();
+      updateStats();
+    }
+
+    function renamePlayer(id, newName) {
+      const p = players.find(x => x.id === id);
+      if (p && newName.trim()) {
+        p.name = newName.trim();
+        drawWheel();
+        updateTurnBanner();
+        updateStats();
+      }
+    }
+
+    function resetPlayerScores() {
+      players.forEach(p => { p.score[currentSubject] = 0; });
+      renderPlayersList();
+      updateStats();
+    }
+
+    function resetSubjectProgress() {
+      state[currentSubject] = createEmptySubjectState();
+      players.forEach(p => { p.score[currentSubject] = 0; });
+      currentIndex = 0;
+      renderPlayersList();
+      renderQuestion();
+    }
+
+    function reshuffleChoicesAndReset() {
+      EXAM_DATA[currentSubject] = buildNonRepeatingSet(RAW_BANK[currentSubject]);
+      resetSubjectProgress();
+      playTone(620, 0.12, "sine");
+    }
+
+    function drawWheel() {
+      const canvas = document.getElementById("wheelCanvas");
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return;
+      const cx = canvas.width / 2;
+      const cy = canvas.height / 2;
+      const radius = cx - 8;
+      const count = Math.max(players.length, 1);
+      const arc = (2 * Math.PI) / count;
+
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      for (let i = 0; i < count; i++) {
+        const start = wheelAngle + i * arc;
+        const end = start + arc;
+
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.arc(cx, cy, radius, start, end);
+        ctx.closePath();
+        ctx.fillStyle = WHEEL_COLORS[i % WHEEL_COLORS.length];
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = "#ffffff";
+        ctx.stroke();
+
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(start + arc / 2);
+        ctx.textAlign = "right";
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "bold 14px Prompt, sans-serif";
+        const pName = players[i] ? players[i].name : "";
+        const label = pName.length > 14 ? pName.slice(0, 13) + "…" : pName;
+        ctx.fillText(label, radius - 14, 5);
+        ctx.restore();
+      }
+
+      ctx.beginPath();
+      ctx.arc(cx, cy, 22, 0, 2 * Math.PI);
+      ctx.fillStyle = "#ffffff";
+      ctx.fill();
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = "#1e1b4b";
+      ctx.stroke();
+    }
+
+    function spinWheel() {
+      if (isSpinning || players.length === 0) return;
+      isSpinning = true;
+      const spinBtn = document.getElementById("spinBtn");
+      spinBtn.disabled = true;
+      spinBtn.classList.add("opacity-60");
+
+      const extraSpins = 5 + Math.random() * 4;
+      const targetAngle = wheelAngle + extraSpins * 2 * Math.PI + Math.random() * 2 * Math.PI;
+      const duration = 2600;
+      const startTime = performance.now();
+      const startAngle = wheelAngle;
+      let lastTick = 0;
+
+      function animate(now) {
+        const elapsed = now - startTime;
+        const t = Math.min(elapsed / duration, 1);
+        const easeOut = 1 - Math.pow(1 - t, 3);
+        wheelAngle = startAngle + (targetAngle - startAngle) * easeOut;
+        drawWheel();
+
+        const arc = (2 * Math.PI) / players.length;
+        const tickIndex = Math.floor(wheelAngle / arc);
+        if (tickIndex !== lastTick) {
+          lastTick = tickIndex;
+          playTone(520, 0.04, "triangle");
+        }
+
+        if (t < 1) {
+          requestAnimationFrame(animate);
+        } else {
+          isSpinning = false;
+          spinBtn.disabled = false;
+          spinBtn.classList.remove("opacity-60");
+
+          const normalized = ((-Math.PI / 2 - wheelAngle) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI);
+          const winnerIndex = Math.floor(normalized / arc) % players.length;
+          selectedPlayerId = players[winnerIndex].id;
+
+          playTone(660, 0.14, "sine");
+          setTimeout(() => playTone(880, 0.2, "sine"), 120);
+
+          renderPlayersList();
+          updateTurnBanner();
+        }
+      }
+      requestAnimationFrame(animate);
+    }
+
+    function updateTurnBanner() {
+      const p = players.find(x => x.id === selectedPlayerId);
+      const banner = document.getElementById("activeResponderBanner");
+      const badgeName = document.getElementById("turnPlayerName");
+      if (p) {
+        banner.className = "mt-3 w-full text-center px-4 py-2.5 rounded-xl bg-amber-100 border-2 border-amber-400 text-sm md:text-base font-bold text-amber-950";
+        banner.innerHTML = "ผู้ตอบที่ได้รับเลือก: <span class='underline'>" + p.name + "</span>";
+        badgeName.textContent = p.name;
+      } else {
+        banner.className = "mt-3 w-full text-center px-4 py-2 rounded-xl bg-indigo-50 border border-indigo-200 text-sm font-semibold text-indigo-900";
+        banner.textContent = "กดปุ่ม หมุนป้ายวงกลมเลือกผู้ตอบ เพื่อสุ่มคนตอบข้อนี้";
+        badgeName.textContent = "ยังไม่สุ่มผู้ตอบ";
+      }
+    }
+
+    function renderPlayersList() {
+      const list = document.getElementById("playersScoreList");
+      if (!list) return;
+      list.innerHTML = "";
+      players.forEach((p, idx) => {
+        const isTurn = p.id === selectedPlayerId;
+        const card = document.createElement("div");
+        card.className = isTurn
+          ? "flex items-center justify-between gap-2 p-2.5 rounded-xl border-2 border-amber-400 bg-amber-50 shadow-sm"
+          : "flex items-center justify-between gap-2 p-2.5 rounded-xl border border-slate-200 bg-white";
+
+        const colorDot = WHEEL_COLORS[idx % WHEEL_COLORS.length];
+        const safeName = String(p.name).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+        card.innerHTML =
+          "<div class='flex items-center gap-2 min-w-0 flex-1'>" +
+            "<span class='w-3.5 h-3.5 rounded-full shrink-0' style='background:" + colorDot + "'></span>" +
+            "<input value=\"" + safeName + "\" onchange='renamePlayer(" + p.id + ", this.value)' class='text-sm font-semibold text-slate-800 bg-transparent border-b border-transparent focus:border-indigo-400 focus:outline-none w-full truncate' title='คลิกเพื่อแก้ไขชื่อ' />" +
+          "</div>" +
+          "<div class='flex items-center gap-2 shrink-0'>" +
+            "<span class='px-2.5 py-1 rounded-lg bg-indigo-100 text-indigo-900 font-bold text-xs'>" + p.score[currentSubject] + " คะแนน</span>" +
+            "<button type='button' onclick='selectedPlayerId=" + p.id + "; renderPlayersList(); updateTurnBanner();' class='px-2 py-1 rounded bg-slate-100 hover:bg-indigo-100 text-xs font-medium text-slate-700'>เลือก</button>" +
+            "<button type='button' onclick='removePlayer(" + p.id + ")' class='px-2 py-1 rounded bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold'>ลบ</button>" +
+          "</div>";
+        list.appendChild(card);
+      });
+    }
+
+    function changeQuestion(idx) {
+      if (idx < 0) idx = 0;
+      if (idx > QUESTION_COUNT - 1) idx = QUESTION_COUNT - 1;
+      currentIndex = idx;
+      renderQuestion();
+    }
+
+    function renderNavGrid() {
+      const grid = document.getElementById("qNavGrid");
+      const sState = state[currentSubject];
+      grid.innerHTML = "";
+      for (let i = 0; i < QUESTION_COUNT; i++) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        let cls = "py-1.5 rounded-lg text-xs font-bold border transition ";
+        if (i === currentIndex) {
+          cls += "bg-indigo-700 text-white border-indigo-700 ring-2 ring-indigo-300";
+        } else if (sState.selected[i] !== null) {
+          cls += sState.correctCount[i]
+            ? "bg-emerald-100 text-emerald-900 border-emerald-400"
+            : "bg-rose-100 text-rose-900 border-rose-400";
+        } else {
+          cls += "bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100";
+        }
+        btn.className = cls;
+        btn.textContent = i + 1;
+        btn.onclick = () => changeQuestion(i);
+        grid.appendChild(btn);
+      }
+    }
+
+    function renderQuestion() {
+      const item = EXAM_DATA[currentSubject][currentIndex];
+      const sState = state[currentSubject];
+      const labels = ["ก.", "ข.", "ค.", "ง."];
+
+      document.getElementById("qIndicator").textContent = "ข้อที่ " + item.id + " / " + QUESTION_COUNT;
+      document.getElementById("qSourceBadge").textContent = item.source;
+      document.getElementById("questionText").innerHTML = "<span class='text-blue-700 mr-1.5'>ข้อ " + item.id + ".</span> " + item.q;
+
+      const choicesEl = document.getElementById("choicesList");
+      choicesEl.innerHTML = "";
+      const chosen = sState.selected[currentIndex];
+
+      item.choices.forEach((ch, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        let btnClass = "choice-btn w-full text-left px-4 py-3 rounded-xl border-2 border-slate-200 font-medium text-sm md:text-base transition flex items-center gap-3 ";
+        if (chosen !== null) {
+          btn.disabled = true;
+          if (idx === item.ans) {
+            btnClass += "reveal-correct";
+          } else if (idx === chosen && chosen !== item.ans) {
+            btnClass += "selected-wrong";
+          } else {
+            btnClass += "opacity-65";
+          }
+        } else {
+          btnClass += "hover:border-blue-400 hover:bg-blue-50/40";
+        }
+        btn.className = btnClass;
+        btn.innerHTML = "<span class='w-7 h-7 rounded-full bg-slate-100 border border-slate-300 flex items-center justify-center text-xs font-bold shrink-0'>" + labels[idx] + "</span><span>" + ch + "</span>";
+        btn.onclick = () => selectChoice(idx);
+        choicesEl.appendChild(btn);
+      });
+
+      const fb = document.getElementById("choiceFeedback");
+      if (chosen !== null) {
+        const isCorrect = chosen === item.ans;
+        const responderName = sState.answeredBy[currentIndex];
+        const responderTag = responderName ? " (" + responderName + " " + (isCorrect ? "+1 คะแนน" : "0 คะแนน") + ")" : "";
+
+        fb.classList.remove("hidden");
+        fb.className = isCorrect
+          ? "mt-5 p-4 rounded-xl border bg-emerald-50 border-emerald-300 text-emerald-950 text-sm leading-relaxed"
+          : "mt-5 p-4 rounded-xl border bg-rose-50 border-rose-300 text-rose-950 text-sm leading-relaxed";
+        fb.innerHTML =
+          "<div class='font-bold mb-1'>" + (isCorrect ? "ถูกต้องครับ! เก่งมาก" + responderTag : "ยังไม่ถูกครับ เฉลยคือข้อ " + labels[item.ans] + responderTag) + "</div>" +
+          "<div class='mb-1'><strong>หลักการ/เหตุผล:</strong> " + item.analysis + "</div>" +
+          "<div><strong>จุดที่ต้องระวัง:</strong> " + item.reason + "</div>";
+      } else {
+        fb.classList.add("hidden");
+      }
+
+      document.getElementById("analysisBox").innerHTML = item.analysis;
+      document.getElementById("formulaBox").innerHTML = "$$" + item.formula + "$$";
+      document.getElementById("workspaceBox").innerHTML = item.steps;
+      document.getElementById("workFeedback").classList.add("hidden");
+
+      renderNavGrid();
+      updateStats();
+      if (window.MathJax && typeof window.MathJax.typesetPromise === "function") {
+        window.MathJax.typesetPromise().catch(() => {});
+      }
+    }
+
+    function selectChoice(idx) {
+      const sState = state[currentSubject];
+      if (sState.selected[currentIndex] !== null) return;
+
+      if (currentMode === "wheel" && !selectedPlayerId && players.length > 0) {
+        selectedPlayerId = players[0].id;
+        updateTurnBanner();
+      }
+
+      const item = EXAM_DATA[currentSubject][currentIndex];
+      const isCorrect = (idx === item.ans);
+
+      sState.selected[currentIndex] = idx;
+      sState.correctCount[currentIndex] = isCorrect;
+
+      if (currentMode === "wheel") {
+        const p = players.find(x => x.id === selectedPlayerId);
+        if (p) {
+          sState.answeredBy[currentIndex] = p.name;
+          if (isCorrect) {
+            p.score[currentSubject] += 1;
+          }
+          renderPlayersList();
+        }
+      }
+
+      if (isCorrect) {
+        playTone(660, 0.12, "sine");
+        setTimeout(() => playTone(880, 0.18, "sine"), 100);
+      } else {
+        playTone(220, 0.25, "sawtooth");
+      }
+
+      renderQuestion();
+    }
+
+    function normalizeAns(val) {
+      return (val || "").trim().toLowerCase().replace(/\s+/g, "");
+    }
+
+    function checkWorkInputs() {
+      const item = EXAM_DATA[currentSubject][currentIndex];
+      const inputs = document.querySelectorAll("#workspaceBox .blank-input");
+      let allMatch = true;
+      let filledAny = false;
+
+      inputs.forEach(inp => {
+        const expected = normalizeAns(inp.dataset.ans);
+        const actual = normalizeAns(inp.value);
+        if (actual.length > 0) filledAny = true;
+        inp.classList.remove("blank-correct", "blank-wrong");
+        if (actual === expected) {
+          inp.classList.add("blank-correct");
+        } else {
+          inp.classList.add("blank-wrong");
+          allMatch = false;
+        }
+      });
+
+      const wfb = document.getElementById("workFeedback");
+      wfb.classList.remove("hidden");
+      if (!filledAny) {
+        wfb.className = "p-4 rounded-xl border bg-amber-50 border-amber-300 text-amber-950 text-sm leading-relaxed";
+        wfb.innerHTML = "<strong>คำแนะนำ:</strong> ลองกรอกคำตอบลงในช่องว่างก่อนกดตรวจนะครับ — <em>เคล็ดลับคิดเร็ว:</em> " + item.tip;
+      } else if (allMatch) {
+        state[currentSubject].workDone[currentIndex] = true;
+        playTone(740, 0.15, "sine");
+        wfb.className = "p-4 rounded-xl border bg-emerald-50 border-emerald-300 text-emerald-950 text-sm leading-relaxed";
+        wfb.innerHTML =
+          "<div class='font-bold mb-1'>วิธีทำในช่องว่างถูกต้องครบถ้วน!</div>" +
+          "<div><strong>เทคนิคคิดเร็ว:</strong> " + item.tip + "</div>";
+      } else {
+        wfb.className = "p-4 rounded-xl border bg-rose-50 border-rose-300 text-rose-950 text-sm leading-relaxed";
+        wfb.innerHTML =
+          "<div class='font-bold mb-1'>มีบางช่องที่ยังคลาดเคลื่อน — ชี้จุดผิดและวิธีคิด</div>" +
+          "<div class='mb-1'><strong>สาเหตุที่มักพลาด:</strong> " + item.reason + "</div>" +
+          "<div class='mb-1'><strong>วิธีคิดที่ถูกต้อง:</strong> " + item.analysis + "</div>" +
+          "<div><strong>เทคนิคคิดเร็ว:</strong> " + item.tip + "</div>";
+      }
+      updateStats();
+    }
+
+    function resetWorkInputs() {
+      document.querySelectorAll("#workspaceBox .blank-input").forEach(inp => {
+        inp.value = "";
+        inp.classList.remove("blank-correct", "blank-wrong");
+      });
+      document.getElementById("workFeedback").classList.add("hidden");
+    }
+
+    function updateStats() {
+      const sState = state[currentSubject];
+      const score = sState.correctCount.filter(Boolean).length;
+      const done = sState.selected.filter(v => v !== null).length;
+      const workCompleted = sState.workDone.filter(Boolean).length;
+
+      document.getElementById("scoreDisplay").textContent = score + " / " + QUESTION_COUNT + " ข้อ";
+      document.getElementById("progressDisplay").textContent = done + " / " + QUESTION_COUNT;
+
+      const wrongIndices = [];
+      sState.selected.forEach((sel, idx) => {
+        if (sel !== null && !sState.correctCount[idx]) wrongIndices.push(idx + 1);
+      });
+
+      const subjName = SUBJECT_META[currentSubject].name;
+      let html = "<p>วิชา<strong>" + subjName + "</strong> ทำตัวเลือกไปแล้ว <strong>" + done + "/" + QUESTION_COUNT + " ข้อ</strong> ได้คะแนนรวม <strong>" + score + "/" + QUESTION_COUNT + "</strong> และฝึกกรอกวิธีทำในช่องว่างถูกครบแล้ว <strong>" + workCompleted + " ข้อ</strong> ";
+      if (done === 0) {
+        html += "เริ่มต้นเลือกคำตอบใน Frame ซ้าย และเติมช่องว่างใน Frame ขวาได้เลยครับ</p>";
+      } else if (wrongIndices.length === 0) {
+        html += "<span class='text-emerald-700 font-semibold'>ยอดเยี่ยมมาก ยังไม่พบข้อที่เลือกผิดในข้อที่ทำไปแล้วครับ!</span></p>";
+      } else {
+        html += "<span class='text-rose-700 font-semibold'>ควรทบทวนซ้ำในข้อที่: " + wrongIndices.join(", ") + "</span> โดยดูคำอธิบายและวิธีคิดใน Frame ขวาประกอบครับ</p>";
+      }
+
+      if (currentMode === "wheel") {
+        const sorted = [...players].sort((a, b) => b.score[currentSubject] - a.score[currentSubject]);
+        const rankingStr = sorted.map((p, i) => (i + 1) + ". " + p.name + " (" + p.score[currentSubject] + " คะแนน)").join(" • ");
+        html += "<div class='mt-3 p-3 rounded-xl bg-indigo-50 border border-indigo-200 text-indigo-950 font-medium'>อันดับคะแนนสะสมโหมดวงล้อ: " + rankingStr + "</div>";
+      }
+
+      if (done === QUESTION_COUNT) {
+        html += "<div class='mt-3 p-3 rounded-xl bg-emerald-100 border border-emerald-300 text-emerald-950 font-bold'>ทำครบทั้ง " + QUESTION_COUNT + " ข้อแล้ว! คะแนนรวม " + score + "/" + QUESTION_COUNT + " คะแนน สามารถสลับวิชาหรือกด เริ่มวิชานี้ใหม่ เพื่อฝึกซ้ำได้ครับ</div>";
+      }
+
+      document.getElementById("summaryText").innerHTML = html;
+    }
+
+    function initExamApp() {
+      try {
+        drawWheel();
+        renderPlayersList();
+        renderQuestion();
+        const statusEl = document.getElementById("statusBarText");
+        if (statusEl) {
+          statusEl.textContent = "พร้อมใช้งานครบ 4 วิชา อ.3 (60 ข้อไม่ซ้ำ) • กันเดา + กระจายตำแหน่งเฉลย • 2 โหมด • 2 Frame";
+        }
+      } catch (err) {
+        const banner = document.getElementById("runtimeErrorBanner");
+        if (banner) {
+          banner.classList.remove("hidden");
+          banner.textContent = "เกิดข้อผิดพลาดในการเริ่มต้น: " + err.message;
+        }
+      }
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", initExamApp);
+    } else {
+      initExamApp();
+    }
+  </script>
+</body>
+</html>
