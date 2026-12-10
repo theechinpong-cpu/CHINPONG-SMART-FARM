@@ -1,0 +1,2933 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ห้องเรียนเสมือนจริงและคลังข้อสอบครบ 5 วิชา (ป.4–ป.6) - พระจอมเกล้าติวเตอร์</title>
+  <style>
+    /* ==========================================================================
+       1. DESIGN TOKENS & GLOBAL RESET (Self-Contained, Zero External CDN)
+       ========================================================================== */
+    :root {
+      --bg-page: #f4f7fb;
+      --bg-surface: #ffffff;
+      --bg-subtle: #f8fafc;
+      --bg-accent-soft: #eff6ff;
+      --text-main: #0f172a;
+      --text-secondary: #334155;
+      --text-muted: #64748b;
+      --border-light: #e2e8f0;
+      --border-medium: #cbd5e1;
+
+      --primary: #1d4ed8;
+      --primary-hover: #1e40af;
+      --primary-ring: rgba(29, 78, 216, 0.2);
+
+      --math-color: #1d4ed8;
+      --eng-color: #0284c7;
+      --soc-color: #b45309;
+      --sci-color: #0f766e;
+      --thai-color: #7e22ce;
+
+      --success-bg: #ecfdf5;
+      --success-border: #10b981;
+      --success-text: #065f46;
+
+      --error-bg: #fef2f2;
+      --error-border: #ef4444;
+      --error-text: #991b1b;
+
+      --clue-bg: #fffbeb;
+      --clue-border: #f59e0b;
+      --clue-text: #92400e;
+
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.07);
+      --shadow-lg: 0 10px 25px rgba(15, 23, 42, 0.1);
+
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 18px;
+      --radius-full: 9999px;
+
+      --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Thai", "Sarabun", "Tahoma", sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      font-size: 16px;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.65;
+      overflow-x: hidden;
+    }
+
+    button, input, select {
+      font-family: inherit;
+    }
+
+    /* ==========================================================================
+       2. UNIVERSAL MATHEMATICAL FRACTION & SUPERSCRIPT FORMATTING (HTML/CSS)
+       ========================================================================== */
+    .frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      margin: 0 0.22em;
+      font-size: 0.9em;
+      line-height: 1.15;
+    }
+    .frac .num {
+      padding: 0 0.25em 0.12em;
+      border-bottom: 1.5px solid currentColor;
+      text-align: center;
+      font-weight: 600;
+    }
+    .frac .den {
+      padding: 0.12em 0.25em 0;
+      text-align: center;
+      font-weight: 600;
+    }
+    .mixed-num {
+      display: inline-flex;
+      align-items: center;
+      vertical-align: middle;
+      gap: 0.1em;
+    }
+    .math-var {
+      font-style: italic;
+      font-family: Georgia, "Times New Roman", serif;
+      font-weight: 600;
+    }
+    sup {
+      font-size: 0.74em;
+      line-height: 0;
+      position: relative;
+      vertical-align: baseline;
+      top: -0.52em;
+    }
+
+    /* ==========================================================================
+       3. HEADER & TOP NAVIGATION BAR
+       ========================================================================== */
+    .app-header {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 58%, #1d4ed8 100%);
+      color: #ffffff;
+      padding: 1.5rem 1.25rem;
+      box-shadow: var(--shadow-md);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+    .header-inner {
+      max-width: 1380px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+    .brand-block {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+    .brand-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      color: #dbeafe;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 0.22rem 0.75rem;
+      border-radius: var(--radius-full);
+      width: fit-content;
+    }
+    .app-title {
+      font-size: clamp(1.18rem, 2.3vw, 1.68rem);
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      line-height: 1.25;
+    }
+    .app-subtitle {
+      font-size: 0.88rem;
+      color: #bfdbfe;
+      font-weight: 500;
+    }
+    .header-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.65rem;
+    }
+    .score-pill {
+      background: rgba(15, 23, 42, 0.45);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      padding: 0.45rem 0.9rem;
+      border-radius: var(--radius-full);
+      font-size: 0.86rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .score-pill span.val {
+      color: #34d399;
+      font-size: 0.98rem;
+    }
+    .btn-header {
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      background: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+      padding: 0.5rem 0.95rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+    .btn-header:hover {
+      background: rgba(255, 255, 255, 0.24);
+      transform: translateY(-1px);
+    }
+    .btn-header.btn-reset {
+      background: rgba(239, 68, 68, 0.22);
+      border-color: rgba(252, 165, 165, 0.5);
+    }
+    .btn-header.btn-reset:hover {
+      background: rgba(239, 68, 68, 0.38);
+    }
+
+    /* ==========================================================================
+       4. MAIN LAYOUT & SECTION CONTAINERS
+       ========================================================================== */
+    .main-container {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 1.5rem 1.25rem 3rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.75rem;
+    }
+    .section-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      padding: 1.4rem;
+    }
+    .section-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      border-bottom: 1px solid var(--border-light);
+      padding-bottom: 0.9rem;
+      margin-bottom: 1.15rem;
+    }
+    .section-kicker {
+      font-size: 0.75rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--primary);
+      display: block;
+    }
+    .section-title {
+      font-size: 1.22rem;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    /* Subject Tabs (Shared by Virtual Teaching Tool & Lesson Summary) */
+    .subject-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 1.15rem;
+    }
+    .tab-btn {
+      border: 1px solid var(--border-medium);
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      padding: 0.52rem 1rem;
+      border-radius: var(--radius-full);
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .tab-btn:hover {
+      background: #e2e8f0;
+    }
+    .tab-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(29, 78, 216, 0.28);
+    }
+    .tab-btn[data-sub="math"].active { background: var(--math-color); border-color: var(--math-color); }
+    .tab-btn[data-sub="eng"].active  { background: var(--eng-color);  border-color: var(--eng-color); }
+    .tab-btn[data-sub="soc"].active  { background: var(--soc-color);  border-color: var(--soc-color); }
+    .tab-btn[data-sub="sci"].active  { background: var(--sci-color);  border-color: var(--sci-color); }
+    .tab-btn[data-sub="thai"].active { background: var(--thai-color); border-color: var(--thai-color); }
+
+    /* ==========================================================================
+       5. VIRTUAL TEACHING TOOL / INTERACTIVE INFOGRAPHIC
+       ========================================================================== */
+    .sim-panel {
+      display: none;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 1.2rem;
+    }
+    .sim-panel.active {
+      display: block;
+    }
+    .sim-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.25rem;
+      align-items: start;
+    }
+    @media (max-width: 860px) {
+      .sim-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    .sim-box {
+      background: #ffffff;
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 1rem;
+    }
+    .sim-box h4 {
+      font-size: 0.98rem;
+      font-weight: 800;
+      margin-bottom: 0.65rem;
+      color: var(--text-main);
+    }
+    .sim-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      align-items: center;
+      margin-bottom: 0.75rem;
+    }
+    .sim-input {
+      border: 1px solid var(--border-medium);
+      border-radius: var(--radius-sm);
+      padding: 0.42rem 0.65rem;
+      font-size: 0.9rem;
+      width: 90px;
+      background: #ffffff;
+    }
+    .sim-select {
+      border: 1px solid var(--border-medium);
+      border-radius: var(--radius-sm);
+      padding: 0.45rem 0.7rem;
+      font-size: 0.9rem;
+      background: #ffffff;
+      width: 100%;
+    }
+    .sim-btn {
+      background: var(--primary);
+      color: #ffffff;
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 0.48rem 0.95rem;
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .sim-btn:hover {
+      background: var(--primary-hover);
+    }
+    .sim-output {
+      background: var(--bg-accent-soft);
+      border: 1px solid #bfdbfe;
+      border-radius: var(--radius-sm);
+      padding: 0.75rem 0.9rem;
+      font-size: 0.9rem;
+      color: #1e3a8a;
+      margin-top: 0.5rem;
+    }
+    .svg-stage {
+      width: 100%;
+      background: #f8fafc;
+      border: 1px dashed var(--border-medium);
+      border-radius: var(--radius-sm);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.6rem;
+      margin-top: 0.5rem;
+    }
+
+    /* ==========================================================================
+       6. LESSON SUMMARY (600+ WORDS) + MEMORY TRICKS + THOUGHT PROCESS
+       ========================================================================== */
+    .lesson-pane {
+      display: none;
+    }
+    .lesson-pane.active {
+      display: block;
+    }
+    .lesson-body {
+      font-size: 0.98rem;
+      color: var(--text-secondary);
+      line-height: 1.8;
+    }
+    .lesson-body p {
+      margin-bottom: 0.9rem;
+    }
+    .lesson-highlights {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+      margin-top: 1.1rem;
+    }
+    @media (max-width: 768px) {
+      .lesson-highlights {
+        grid-template-columns: 1fr;
+      }
+    }
+    .highlight-box {
+      border-radius: var(--radius-md);
+      padding: 1rem 1.15rem;
+      border: 1px solid;
+    }
+    .highlight-box.memory {
+      background: #fffbeb;
+      border-color: #fde68a;
+      color: #78350f;
+    }
+    .highlight-box.thought {
+      background: #f0f9ff;
+      border-color: #bae6fd;
+      color: #0c4a6e;
+    }
+    .highlight-box h4 {
+      font-size: 0.96rem;
+      font-weight: 800;
+      margin-bottom: 0.45rem;
+    }
+    .highlight-box ul, .highlight-box ol {
+      padding-left: 1.25rem;
+      font-size: 0.9rem;
+    }
+    .highlight-box li {
+      margin-bottom: 0.3rem;
+    }
+
+    /* ==========================================================================
+       7. TWO-FRAME EXAM WORKSPACE (70% EXAM LEFT / 30% WHITEBOARD RIGHT)
+       ========================================================================== */
+    .mobile-pane-switcher {
+      display: none;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+    }
+    @media (max-width: 980px) {
+      .mobile-pane-switcher {
+        display: flex;
+      }
+    }
+    .mobile-pane-btn {
+      flex: 1;
+      padding: 0.65rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-medium);
+      background: var(--bg-subtle);
+      font-weight: 800;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+    .mobile-pane-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: 7fr 3fr;
+      gap: 1.25rem;
+      align-items: start;
+    }
+    @media (max-width: 980px) {
+      .workspace-grid {
+        grid-template-columns: 1fr;
+      }
+      .workspace-pane.mobile-hidden {
+        display: none;
+      }
+    }
+
+    /* Exam Left Pane */
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      margin-bottom: 1rem;
+    }
+    .filter-btn {
+      border: 1px solid var(--border-medium);
+      background: #ffffff;
+      color: var(--text-secondary);
+      padding: 0.42rem 0.85rem;
+      border-radius: var(--radius-full);
+      font-size: 0.83rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .filter-btn.active {
+      background: #0f172a;
+      color: #ffffff;
+      border-color: #0f172a;
+    }
+
+    /* Question Navigator Grid */
+    .navigator-box {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 0.85rem;
+      margin-bottom: 1.25rem;
+    }
+    .nav-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.85rem;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-bottom: 0.65rem;
+      align-items: center;
+    }
+    .legend-dot {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      margin-right: 0.3rem;
+    }
+    .nav-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(34px, 1fr));
+      gap: 0.38rem;
+    }
+    .nav-item {
+      height: 34px;
+      border-radius: 7px;
+      border: 1px solid var(--border-medium);
+      background: #ffffff;
+      color: var(--text-secondary);
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.12s, background 0.15s;
+    }
+    .nav-item:hover {
+      transform: scale(1.06);
+      border-color: var(--primary);
+    }
+    .nav-item.correct {
+      background: #10b981;
+      border-color: #059669;
+      color: #ffffff;
+    }
+    .nav-item.wrong {
+      background: #ef4444;
+      border-color: #dc2626;
+      color: #ffffff;
+    }
+    .nav-item.filtered-out {
+      opacity: 0.32;
+    }
+
+    /* Question Cards */
+    .question-list {
+      display: flex;
+      flex-direction: column;
+      gap: 1.15rem;
+    }
+    .q-card {
+      background: #ffffff;
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 1.2rem;
+      box-shadow: var(--shadow-sm);
+      transition: border-color 0.2s;
+    }
+    .q-card.answered-correct {
+      border-left: 5px solid var(--success-border);
+    }
+    .q-card.answered-wrong {
+      border-left: 5px solid var(--error-border);
+    }
+    .q-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-bottom: 0.75rem;
+    }
+    .q-badges {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+    .q-num-badge {
+      background: #0f172a;
+      color: #ffffff;
+      font-size: 0.82rem;
+      font-weight: 800;
+      padding: 0.22rem 0.68rem;
+      border-radius: 6px;
+    }
+    .q-sub-badge {
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 0.2rem 0.65rem;
+      border-radius: var(--radius-full);
+      background: #eff6ff;
+      color: #1d4ed8;
+    }
+    .q-sub-badge[data-sub="eng"]  { background: #e0f2fe; color: #0369a1; }
+    .q-sub-badge[data-sub="soc"]  { background: #fef3c7; color: #92400e; }
+    .q-sub-badge[data-sub="sci"]  { background: #ccfbf1; color: #115e59; }
+    .q-sub-badge[data-sub="thai"] { background: #f3e8ff; color: #6b21a8; }
+
+    .btn-clue {
+      border: 1px solid #fcd34d;
+      background: #fffbeb;
+      color: #92400e;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 0.28rem 0.7rem;
+      border-radius: var(--radius-full);
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .btn-clue:hover {
+      background: #fef3c7;
+    }
+    .q-stem {
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--text-main);
+      margin-bottom: 0.9rem;
+      line-height: 1.7;
+    }
+    .clue-box {
+      display: none;
+      background: var(--clue-bg);
+      border: 1px solid var(--clue-border);
+      color: var(--clue-text);
+      border-radius: var(--radius-sm);
+      padding: 0.65rem 0.85rem;
+      font-size: 0.87rem;
+      margin-bottom: 0.9rem;
+    }
+    .clue-box.visible {
+      display: block;
+    }
+
+    .options-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.6rem;
+    }
+    @media (max-width: 640px) {
+      .options-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    .opt-btn {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.6rem;
+      text-align: left;
+      background: #ffffff;
+      border: 1.5px solid var(--border-light);
+      border-radius: var(--radius-sm);
+      padding: 0.68rem 0.85rem;
+      font-size: 0.92rem;
+      color: var(--text-main);
+      cursor: pointer;
+      transition: all 0.16s ease;
+      line-height: 1.5;
+    }
+    .opt-btn:hover {
+      border-color: #93c5fd;
+      background: #f8fafc;
+    }
+    .opt-label {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #f1f5f9;
+      color: #334155;
+      font-size: 0.78rem;
+      font-weight: 800;
+      flex-shrink: 0;
+      margin-top: 0.08rem;
+    }
+    .opt-btn.chosen-correct {
+      background: var(--success-bg);
+      border-color: var(--success-border);
+      color: var(--success-text);
+      font-weight: 600;
+    }
+    .opt-btn.chosen-correct .opt-label {
+      background: #10b981;
+      color: #ffffff;
+    }
+    .opt-btn.chosen-wrong {
+      background: var(--error-bg);
+      border-color: var(--error-border);
+      color: var(--error-text);
+      font-weight: 600;
+    }
+    .opt-btn.chosen-wrong .opt-label {
+      background: #ef4444;
+      color: #ffffff;
+    }
+    .opt-btn.reveal-correct {
+      background: var(--success-bg);
+      border-color: var(--success-border);
+      color: var(--success-text);
+    }
+    .opt-btn.reveal-correct .opt-label {
+      background: #10b981;
+      color: #ffffff;
+    }
+
+    /* Explanation & Fast Trick Panel */
+    .explanation-box {
+      display: none;
+      margin-top: 0.95rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      padding: 0.95rem;
+      font-size: 0.9rem;
+    }
+    .explanation-box.visible {
+      display: block;
+    }
+    .exp-status {
+      font-weight: 800;
+      font-size: 0.92rem;
+      margin-bottom: 0.45rem;
+    }
+    .exp-status.ok { color: #059669; }
+    .exp-status.no { color: #dc2626; }
+    .exp-detail {
+      color: var(--text-secondary);
+      margin-bottom: 0.65rem;
+      line-height: 1.65;
+    }
+    .fast-trick {
+      background: #eff6ff;
+      border-left: 4px solid #2563eb;
+      padding: 0.55rem 0.8rem;
+      border-radius: 0 6px 6px 0;
+      color: #1e3a8a;
+      font-size: 0.86rem;
+    }
+
+    /* ==========================================================================
+       8. WHITEBOARD RIGHT PANE (30% STICKY SCRATCHPAD)
+       ========================================================================== */
+    .whiteboard-card {
+      background: #ffffff;
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 1rem;
+      box-shadow: var(--shadow-sm);
+      position: sticky;
+      top: 5.5rem;
+    }
+    .wb-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 0.65rem;
+    }
+    .wb-header h3 {
+      font-size: 0.96rem;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+    .wb-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.45rem;
+      margin-bottom: 0.65rem;
+      padding-bottom: 0.65rem;
+      border-bottom: 1px solid var(--border-light);
+    }
+    .color-swatch {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 2px solid #ffffff;
+      box-shadow: 0 0 0 1px #cbd5e1;
+      cursor: pointer;
+    }
+    .color-swatch.active {
+      box-shadow: 0 0 0 2px #0f172a;
+      transform: scale(1.1);
+    }
+    .wb-tool-btn {
+      border: 1px solid var(--border-medium);
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      padding: 0.28rem 0.6rem;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .wb-tool-btn.active {
+      background: #0f172a;
+      color: #ffffff;
+      border-color: #0f172a;
+    }
+    .wb-canvas-wrap {
+      width: 100%;
+      height: 410px;
+      border: 1.5px solid var(--border-medium);
+      border-radius: var(--radius-sm);
+      background-color: #ffffff;
+      background-image:
+        linear-gradient(to right, #f1f5f9 1px, transparent 1px),
+        linear-gradient(to bottom, #f1f5f9 1px, transparent 1px);
+      background-size: 20px 20px;
+      overflow: hidden;
+      touch-action: none;
+    }
+    #whiteboardCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: crosshair;
+    }
+    .wb-hint {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      margin-top: 0.45rem;
+      text-align: center;
+    }
+
+    /* ==========================================================================
+       9. EVALUATION & ANALYSIS DASHBOARD
+       ========================================================================== */
+    .eval-actions {
+      display: flex;
+      justify-content: center;
+      margin-top: 1.25rem;
+    }
+    .btn-submit-exam {
+      background: linear-gradient(135deg, #059669 0%, #047857 100%);
+      color: #ffffff;
+      border: none;
+      border-radius: var(--radius-full);
+      padding: 0.85rem 2rem;
+      font-size: 1rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(5, 150, 105, 0.28);
+      transition: transform 0.18s, box-shadow 0.18s;
+    }
+    .btn-submit-exam:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 22px rgba(5, 150, 105, 0.36);
+    }
+
+    .dashboard-panel {
+      display: none;
+      margin-top: 1rem;
+    }
+    .dashboard-panel.visible {
+      display: block;
+    }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 0.9rem;
+      margin-bottom: 1.35rem;
+    }
+    .kpi-card {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 1rem;
+      text-align: center;
+    }
+    .kpi-label {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+    .kpi-value {
+      font-size: 1.65rem;
+      font-weight: 800;
+      color: var(--primary);
+      margin-top: 0.2rem;
+    }
+    .chart-rows {
+      display: flex;
+      flex-direction: column;
+      gap: 0.8rem;
+      margin-bottom: 1.4rem;
+    }
+    .chart-row {
+      display: grid;
+      grid-template-columns: 170px 1fr 75px;
+      align-items: center;
+      gap: 0.75rem;
+      font-size: 0.88rem;
+      font-weight: 700;
+    }
+    @media (max-width: 600px) {
+      .chart-row {
+        grid-template-columns: 120px 1fr 65px;
+        font-size: 0.82rem;
+      }
+    }
+    .bar-track {
+      height: 16px;
+      background: #e2e8f0;
+      border-radius: var(--radius-full);
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      border-radius: var(--radius-full);
+      transition: width 0.5s ease;
+    }
+    .analysis-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+    @media (max-width: 768px) {
+      .analysis-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    .analysis-box {
+      border-radius: var(--radius-md);
+      padding: 1rem 1.15rem;
+      border: 1px solid;
+    }
+    .analysis-box.strength {
+      background: #ecfdf5;
+      border-color: #a7f3d0;
+      color: #065f46;
+    }
+    .analysis-box.improve {
+      background: #fff1f2;
+      border-color: #fecdd3;
+      color: #9f1239;
+    }
+    .analysis-box h4 {
+      font-size: 0.96rem;
+      font-weight: 800;
+      margin-bottom: 0.45rem;
+    }
+    .analysis-box ul {
+      padding-left: 1.2rem;
+      font-size: 0.9rem;
+    }
+
+    /* Status Toast (Non-blocking notification instead of alert/confirm) */
+    .toast-msg {
+      position: fixed;
+      bottom: 1.25rem;
+      right: 1.25rem;
+      background: #0f172a;
+      color: #ffffff;
+      padding: 0.75rem 1.15rem;
+      border-radius: var(--radius-md);
+      font-size: 0.88rem;
+      font-weight: 600;
+      box-shadow: var(--shadow-lg);
+      z-index: 60;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(10px);
+      transition: all 0.25s ease;
+    }
+    .toast-msg.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Footer */
+    .app-footer {
+      background: #0f172a;
+      color: #cbd5e1;
+      text-align: center;
+      padding: 1.5rem 1rem;
+      font-size: 0.9rem;
+    }
+    .app-footer strong {
+      color: #ffffff;
+      font-weight: 800;
+    }
+  </style>
+</head>
+<body>
+  <!-- Non-blocking Toast Banner -->
+  <div id="toastBanner" class="toast-msg" role="status" aria-live="polite"></div>
+
+  <!-- ========================================================================
+       1. HEADER & CONTROLS
+       ======================================================================== -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand-block">
+        <div class="brand-badge" id="uiBrandBadge">ระดับชั้นประถมศึกษาตอนปลาย (ป.4–ป.6) · ครบทั้ง 5 วิชา</div>
+        <h1 class="app-title" id="uiAppTitle">ห้องเรียนเสมือนจริงและคลังข้อสอบครบ 5 วิชา (ป.4–ป.6)</h1>
+        <p class="app-subtitle" id="uiAppAuthor">โดย พระจอมเกล้าติวเตอร์</p>
+      </div>
+
+      <div class="header-controls">
+        <div class="score-pill">
+          <span id="uiScoreLabel">คะแนนสะสม:</span>
+          <span class="val" id="headerScoreVal">0 / 30</span>
+        </div>
+        <button type="button" class="btn-header" id="btnToggleLang" onclick="toggleLanguage()">
+          🌐 TH / EN
+        </button>
+        <button type="button" class="btn-header btn-reset" id="btnResetAll" onclick="resetExamSystem()">
+          ↻ <span id="uiResetText">เริ่มใหม่และสลับตัวเลือก</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-container">
+    <!-- ======================================================================
+         2. VIRTUAL TEACHING TOOL / INTERACTIVE INFOGRAPHIC (5 SUBJECTS)
+         ====================================================================== -->
+    <section class="section-card" aria-labelledby="simSectionHeading">
+      <div class="section-header">
+        <div>
+          <span class="section-kicker" id="uiSimKicker">INTERACTIVE LEARNING LAB</span>
+          <h2 class="section-title" id="simSectionHeading">สื่อการสอนจำลองเชิงโต้ตอบครบทั้ง 5 วิชา (ทดลองปรับค่าได้จริง)</h2>
+        </div>
+      </div>
+
+      <div class="subject-tabs" id="simTabs">
+        <button type="button" class="tab-btn active" data-sub="math" onclick="switchSimTab('math')" id="simTabMath">1. คณิตศาสตร์</button>
+        <button type="button" class="tab-btn" data-sub="eng" onclick="switchSimTab('eng')" id="simTabEng">2. ภาษาอังกฤษ</button>
+        <button type="button" class="tab-btn" data-sub="soc" onclick="switchSimTab('soc')" id="simTabSoc">3. สังคมศึกษา</button>
+        <button type="button" class="tab-btn" data-sub="sci" onclick="switchSimTab('sci')" id="simTabSci">4. วิทยาศาสตร์</button>
+        <button type="button" class="tab-btn" data-sub="thai" onclick="switchSimTab('thai')" id="simTabThai">5. ภาษาไทย</button>
+      </div>
+
+      <!-- SIM 1: MATH -->
+      <div class="sim-panel active" id="sim-math">
+        <div class="sim-grid">
+          <div class="sim-box">
+            <h4>เครื่องคำนวณจำลอง ห.ร.ม. / ค.ร.น. และอัตราส่วน</h4>
+            <div class="sim-row">
+              <label>จำนวน A:</label>
+              <input type="number" id="mathA" class="sim-input" value="20" min="1" max="999" />
+              <label>จำนวน B:</label>
+              <input type="number" id="mathB" class="sim-input" value="60" min="1" max="999" />
+              <label>จำนวน C:</label>
+              <input type="number" id="mathC" class="sim-input" value="90" min="1" max="999" />
+              <button type="button" class="sim-btn" onclick="runMathGcdSim()">คำนวณ</button>
+            </div>
+            <div class="sim-output" id="mathGcdOutput">
+              ห.ร.ม. = <strong>10</strong> | ค.ร.น. = <strong>180</strong><br/>
+              หากต่อท่อยาว 20, 60, 90 ซม. ให้เท่ากันที่ 180 ซม. ใช้ท่อทั้งหมด = 9 + 3 + 2 = <strong>14 ท่อน</strong>
+            </div>
+          </div>
+
+          <div class="sim-box">
+            <h4>เครื่องจำลองพื้นที่รูปสี่เหลี่ยมคางหมู (พร้อมภาพ SVG)</h4>
+            <div class="sim-row">
+              <label>ด้านคู่ขนาน 1:</label>
+              <input type="number" id="trapA" class="sim-input" value="5" min="1" max="50" oninput="updateTrapezoidSim()" />
+              <label>ด้านคู่ขนาน 2:</label>
+              <input type="number" id="trapB" class="sim-input" value="10" min="1" max="50" oninput="updateTrapezoidSim()" />
+              <label>สูง:</label>
+              <input type="number" id="trapH" class="sim-input" value="8" min="1" max="50" oninput="updateTrapezoidSim()" />
+            </div>
+            <div class="svg-stage">
+              <svg id="trapSvg" width="260" height="110" viewBox="0 0 260 110" aria-label="แผนภาพสี่เหลี่ยมคางหมู">
+                <polygon id="trapPoly" points="70,20 170,20 220,90 40,90" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2.5" />
+                <line id="trapHeightLine" x1="70" y1="20" x2="70" y2="90" stroke="#dc2626" stroke-width="2" stroke-dasharray="4,3" />
+                <text id="trapTxtTop" x="120" y="15" font-size="12" font-weight="bold" fill="#1e3a8a" text-anchor="middle">a = 5</text>
+                <text id="trapTxtBot" x="130" y="105" font-size="12" font-weight="bold" fill="#1e3a8a" text-anchor="middle">b = 10</text>
+                <text id="trapTxtH" x="76" y="58" font-size="12" font-weight="bold" fill="#dc2626">h = 8</text>
+              </svg>
+            </div>
+            <div class="sim-output" id="trapAreaOutput">
+              สูตร: <span class="frac"><span class="num">1</span><span class="den">2</span></span> × สูง × (ผลบวกด้านคู่ขนาน) = <span class="frac"><span class="num">1</span><span class="den">2</span></span> × 8 × (5 + 10) = <strong>60 ตารางหน่วย</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SIM 2: ENGLISH -->
+      <div class="sim-panel" id="sim-eng">
+        <div class="sim-grid">
+          <div class="sim-box">
+            <h4>เครื่องมือจำลองประโยคเงื่อนไข (First Conditional: If-Clause)</h4>
+            <div class="sim-row">
+              <select id="engIfCondition" class="sim-select" onchange="updateEngSim()">
+                <option value="study">If you study hard (ถ้าตั้งใจเรียน)</option>
+                <option value="rain">If it rains tomorrow (ถ้าพรุ่งนี้ฝนตก)</option>
+                <option value="exercise">If she exercises every day (ถ้าเธอออกกำลังกายทุกวัน)</option>
+              </select>
+            </div>
+            <div class="sim-output" id="engIfOutput">
+              <strong>โครงสร้าง:</strong> If + Present Simple (V.1), Subject + <strong>will + V.inf</strong><br/>
+              <strong>ประโยคสมบูรณ์:</strong> If you study hard, you <strong>will pass</strong> the examination.
+            </div>
+          </div>
+
+          <div class="sim-box">
+            <h4>ตัวช่วยเลือก Modal Verbs และ Wh-Questions ตามสถานการณ์</h4>
+            <div class="sim-row">
+              <select id="engModalScenario" class="sim-select" onchange="updateEngModalSim()">
+                <option value="rule">กฎจราจร: สวมหมวกนิรภัยเมื่อขี่จักรยานยนต์ (It's the rule.)</option>
+                <option value="distance">ถามระยะทาง: โรงแรมอยู่ห่างจากที่นี่แค่ไหน ("About a kilometer away.")</option>
+                <option value="farewell">อวยพรเพื่อนที่กำลังเดินทางไปต่างประเทศ (Going to the UK)</option>
+              </select>
+            </div>
+            <div class="sim-output" id="engModalOutput">
+              <strong>คำตอบที่เหมาะสม:</strong> <strong>must</strong> (You <u>must</u> wear a helmet when you ride a motorcycle.)<br/>
+              <strong>เหตุผล:</strong> ใช้ <em>must</em> เมื่อเป็นกฎระเบียบหรือข้อบังคับที่จำเป็นต้องปฏิบัติตาม
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SIM 3: SOCIAL STUDIES -->
+      <div class="sim-panel" id="sim-soc">
+        <div class="sim-grid">
+          <div class="sim-box">
+            <h4>ตัวจำแนก "ข้อเท็จจริง (Fact) vs ข้อคิดเห็น (Opinion)"</h4>
+            <div class="sim-row">
+              <select id="socFactSelect" class="sim-select" onchange="updateSocFactSim()">
+                <option value="f1">อนุสาวรีย์วีรชนชาวบ้านบางระจันตั้งอยู่ที่จังหวัดสิงห์บุรี</option>
+                <option value="f2">วิกฤตเศรษฐกิจทางการเงินของไทยเกิดขึ้นเมื่อ พ.ศ. 2540</option>
+                <option value="o1">สมัยรัตนโกสินทร์เป็นสมัยที่มีความเจริญรุ่งเรืองทางวัฒนธรรมมากที่สุด</option>
+                <option value="o2">สีแดงเป็นสีที่ทรงพลังมากที่สุดในบรรดาสีทั้งหมด</option>
+              </select>
+            </div>
+            <div class="sim-output" id="socFactOutput">
+              <strong>ผลการวิเคราะห์: เป็นข้อเท็จจริง (Fact)</strong><br/>
+              <strong>เหตุผล:</strong> สามารถตรวจสอบที่ตั้งทางภูมิศาสตร์ได้แน่นอน ไม่ขึ้นอยู่กับความรู้สึกส่วนบุคคล
+            </div>
+          </div>
+
+          <div class="sim-box">
+            <h4>โครงสร้างอำนาจหน้าที่: รัฐบาลส่วนกลาง vs ท้องถิ่น</h4>
+            <div class="sim-row">
+              <select id="socGovSelect" class="sim-select" onchange="updateSocGovSim()">
+                <option value="central">การปรับเพิ่มค่าแรงขั้นต่ำและนโยบายเศรษฐกิจระดับชาติ</option>
+                <option value="local1">การจัดเก็บขยะมูลฝอยและสิ่งปฏิกูลในเขตเทศบาล/อบต.</option>
+                <option value="local2">การจัดสร้างสวนสาธารณะและลานออกกำลังกายในชุมชน</option>
+              </select>
+            </div>
+            <div class="sim-output" id="socGovOutput">
+              <strong>หน่วยงานรับผิดชอบ: รัฐบาลส่วนกลาง (Central Government)</strong><br/>
+              <strong>เหตุผล:</strong> เป็นนโยบายที่มีผลบังคับใช้ทั่วประเทศ ต้องอาศัยอำนาจบริหารระดับชาติ
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SIM 4: SCIENCE -->
+      <div class="sim-panel" id="sim-sci">
+        <div class="sim-grid">
+          <div class="sim-box">
+            <h4>เครื่องมือจำลองการควบแน่น (หยดน้ำเกาะรอบขวดน้ำเย็น)</h4>
+            <div class="sim-row">
+              <label for="sciTempSlider">อุณหภูมิผิวขวดน้ำ: <strong id="sciTempVal">5 °C</strong></label>
+              <input type="range" id="sciTempSlider" min="2" max="35" value="5" style="width: 100%;" oninput="updateSciTempSim()" />
+            </div>
+            <div class="sim-output" id="sciTempOutput">
+              <strong>สถานะ: เกิดการควบแน่น (Condensation)</strong><br/>
+              ไอน้ำในอากาศรอบขวด (แก๊ส) สูญเสียความร้อนเมื่อสัมผัสผิวขวดเย็น จึงเปลี่ยนสถานะเป็นหยดน้ำ (ของเหลว) เกาะรอบขวด
+            </div>
+          </div>
+
+          <div class="sim-box">
+            <h4>เครื่องมือจำลองการต่อเซลล์ไฟฟ้าและการเกิดเสียงในขวดน้ำ</h4>
+            <div class="sim-row">
+              <select id="sciLabSelect" class="sim-select" onchange="updateSciLabSim()">
+                <option value="bat_ok">ต่อถ่านไฟฉายขั้วบวก (+) ชนขั้วลบ (-) แบบอนุกรม</option>
+                <option value="bat_bad">ต่อถ่านไฟฉายขั้วบวก (+) ชนขั้วบวก (+)</option>
+                <option value="sound_high">เคาะขวดน้ำแล้วเสียงแหลมเกินไป ต้องการให้เสียงทุ้มลง</option>
+              </select>
+            </div>
+            <div class="sim-output" id="sciLabOutput">
+              <strong>ผลลัพธ์: หลอดไฟฟ้าสว่างมากขึ้น</strong><br/>
+              <strong>หลักการ:</strong> การต่อเซลล์ไฟฟ้าแบบอนุกรม (ขั้วต่างกันสัมผัสกัน) ช่วยเสริมแรงดันไฟฟ้าในวงจร
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SIM 5: THAI -->
+      <div class="sim-panel" id="sim-thai">
+        <div class="sim-grid">
+          <div class="sim-box">
+            <h4>เครื่องตรวจสอบการใช้คำราชาศัพท์ "ทรง"</h4>
+            <div class="sim-row">
+              <select id="thaiRoyalSelect" class="sim-select" onchange="updateThaiRoyalSim()">
+                <option value="ok1">ทรงฟัง / ทรงถาม (ทรง + คำกริยาสามัญ)</option>
+                <option value="ok2">ทรงช้าง / ทรงดนตรี (ทรง + คำนามสามัญ)</option>
+                <option value="ok3">เสด็จพระราชดำเนิน (กริยาราชาศัพท์สมบูรณ์)</option>
+                <option value="bad1">ทรงเสวย / ทรงประทับ / ทรงเสด็จ</option>
+              </select>
+            </div>
+            <div class="sim-output" id="thaiRoyalOutput">
+              <strong>ผลการตรวจสอบ: ถูกต้องตามหลักราชาศัพท์</strong><br/>
+              <strong>เหตุผล:</strong> คำว่า "ฟัง" และ "ถาม" เป็นคำกริยาสามัญ เมื่อใช้กับพระมหากษัตริย์จึงเติมคำว่า "ทรง" ข้างหน้าได้
+            </div>
+          </div>
+
+          <div class="sim-box">
+            <h4>ตัวแยกประเภท กลุ่มคำ (วลี) vs ประโยค</h4>
+            <div class="sim-row">
+              <select id="thaiPhraseSelect" class="sim-select" onchange="updateThaiPhraseSim()">
+                <option value="phrase">คณะกรรมการอาหารและยา</option>
+                <option value="sent1">แม่กำลังทำกับข้าว</option>
+                <option value="sent2">เธอหยุดเดี๋ยวนี้นะ</option>
+                <option value="sent3">ลมพายุพัดแรงมาก</option>
+              </select>
+            </div>
+            <div class="sim-output" id="thaiPhraseOutput">
+              <strong>ประเภท: กลุ่มคำ (วลี) — ไม่ใช่ประโยค</strong><br/>
+              <strong>เหตุผล:</strong> มีเพียงภาคประธาน (คำนามขยายกัน) แต่ไม่มีภาคแสดง (กริยา) จึงยังไม่เป็นประโยคสมบูรณ์
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         3. COMPREHENSIVE LESSON SUMMARY (600+ WORDS) + MEMORY TRICKS + THOUGHT PROCESS
+         ====================================================================== -->
+    <section class="section-card" aria-labelledby="lessonSectionHeading">
+      <div class="section-header">
+        <div>
+          <span class="section-kicker" id="uiLessonKicker">CORE CONCEPTS & STUDY GUIDE</span>
+          <h2 class="section-title" id="lessonSectionHeading">สรุปเนื้อหาบทเรียนเจาะลึก เทคนิคการจำ และกระบวนการคิดทั้ง 5 วิชา</h2>
+        </div>
+      </div>
+
+      <div class="subject-tabs" id="lessonTabs">
+        <button type="button" class="tab-btn active" data-sub="math" onclick="switchLessonTab('math')">คณิตศาสตร์</button>
+        <button type="button" class="tab-btn" data-sub="eng" onclick="switchLessonTab('eng')">ภาษาอังกฤษ</button>
+        <button type="button" class="tab-btn" data-sub="soc" onclick="switchLessonTab('soc')">สังคมศึกษา</button>
+        <button type="button" class="tab-btn" data-sub="sci" onclick="switchLessonTab('sci')">วิทยาศาสตร์</button>
+        <button type="button" class="tab-btn" data-sub="thai" onclick="switchLessonTab('thai')">ภาษาไทย</button>
+      </div>
+
+      <!-- LESSON 1: MATH -->
+      <div class="lesson-pane active" id="lesson-math">
+        <div class="lesson-body">
+          <p>
+            <strong>สรุปหลักการคณิตศาสตร์ระดับประถมศึกษาตอนปลาย (ป.4–ป.6):</strong> การแก้โจทย์ปัญหาคณิตศาสตร์ในระดับประถมศึกษาตอนปลายต้องอาศัยความแม่นยำทั้งในด้านสมบัติของจำนวนและการแปลงหน่วยทางเรขาคณิต เริ่มต้นจากเรื่อง <strong>จำนวนนับและค่าประจำหลัก</strong> เมื่อนำเลขโดดมาสร้างจำนวนนับที่มีค่าน้อยที่สุด ต้องเรียงเลขโดดจากน้อยไปหามากจากซ้ายไปขวา แต่ห้ามนำเลขศูนย์ไว้ในหลักซ้ายสุดเด็ดขาด ส่วนการตรวจสอบการหารลงตัว เช่น การหารด้วย 9 ลงตัวให้พิจารณาผลบวกของเลขโดดทุกหลักที่ต้องหารด้วย 9 ลงตัว และเมื่อพบโจทย์ที่ต้องแบ่งสิ่งของให้มีขนาดใหญ่ที่สุดหรือยาวที่สุดโดยไม่เหลือเศษ ให้ประยุกต์ใช้ <strong>ตัวหารร่วมมาก (ห.ร.ม.)</strong> ในทางกลับกัน หากเป็นโจทย์ที่ถามถึงการเกิดเหตุการณ์พร้อมกันอีกครั้ง หรือการต่อสิ่งของให้มีความยาวเท่ากันโดยใช้จำนวนน้อยที่สุด ให้หา <strong>ตัวคูณร่วมน้อย (ค.ร.น.)</strong> ก่อน แล้วจึงนำความยาวร่วมนั้นหารด้วยความยาวเดิมของแต่ละชนิดเพื่อหาจำนวนชิ้นทั้งหมด
+          </p>
+          <p>
+            ในส่วนของ <strong>อัตราส่วน ร้อยละ และเรขาคณิต</strong> เมื่อโจทย์กำหนดอัตราส่วนต่อเนื่องอย่าง <span class="math-var">a</span> : <span class="math-var">b</span> และ <span class="math-var">b</span> : <span class="math-var">c</span> ผู้เรียนต้องทำตัวร่วม <span class="math-var">b</span> ให้มีค่าเท่ากันโดยใช้ ค.ร.น. ของพจน์กลาง ก่อนเชื่อมเป็นอัตราส่วนอย่างต่ำ <span class="math-var">a</span> : <span class="math-var">b</span> : <span class="math-var">c</span> สำหรับโจทย์กำไรขาดทุนหลายขั้นตอน ต้องคำนวณฐานราคาใหม่ทุกครั้งที่มีการปรับราคา เช่น ตั้งราคาบวกกำไร 20% จากทุน 100 บาท จะได้ราคาป้าย 120 บาท เมื่อลดราคาลง 20% จะคิดจากฐาน 120 บาท ทำให้ขายจริงที่ 96 บาท (ขาดทุน 4% ของทุนเสมอ) ด้านเรขาคณิต พื้นที่รูปสี่เหลี่ยมคางหมูคำนวณจากสูตร
+            <span class="frac"><span class="num">1</span><span class="den">2</span></span> × สูง × ผลบวกของด้านคู่ขนาน
+            และรูปหกเหลี่ยมด้านเท่ามุมเท่าที่แนบในวงกลมรัศมี <span class="math-var">r</span> จะแบ่งออกเป็นรูปสามเหลี่ยมด้านเท่า 6 รูป ทำให้ความยาวแต่ละด้านเท่ากับรัศมี <span class="math-var">r</span> เสมอ
+          </p>
+        </div>
+        <div class="lesson-highlights">
+          <div class="highlight-box memory">
+            <h4>💡 เทคนิคการจำ (Memory Tricks)</h4>
+            <ul>
+              <li><strong>ห.ร.ม. vs ค.ร.น.:</strong> "แบ่งมากที่สุด = ห.ร.ม." / "ต่อให้เท่ากันน้อยที่สุด = ค.ร.น."</li>
+              <li><strong>บวก X% แล้วลด X%:</strong> ผลลัพธ์สุดท้ายจะ <em>ขาดทุนเสมอ</em> เท่ากับ <span class="frac"><span class="num">X<sup>2</sup></span><span class="den">100</span></span>% ของทุน</li>
+              <li><strong>หกเหลี่ยมด้านเท่าในวงกลม:</strong> ด้านยาวเท่ากับรัศมี (<span class="math-var">s</span> = <span class="math-var">r</span>) รอบรูป = 6<span class="math-var">r</span></li>
+            </ul>
+          </div>
+          <div class="highlight-box thought">
+            <h4>🧠 กระบวนการคิด (Thought Process)</h4>
+            <ol>
+              <li>แปลงหน่วยให้เป็นหน่วยเดียวกันทั้งหมดก่อนเริ่มคำนวณ</li>
+              <li>เชื่อมตัวแปรร่วม (เช่น พจน์กลางของอัตราส่วน หรือ ค.ร.น. ของความยาว)</li>
+              <li>ตรวจสอบคำถามสุดท้ายว่าถามหา "ความยาวรวม" หรือ "จำนวนท่อน/จำนวนชิ้น"</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+
+      <!-- LESSON 2: ENGLISH -->
+      <div class="lesson-pane" id="lesson-eng">
+        <div class="lesson-body">
+          <p>
+            <strong>สรุปหลักภาษาอังกฤษเพื่อการสื่อสารและไวยากรณ์ (ป.4–ป.6):</strong> การทำข้อสอบภาษาอังกฤษระดับประถมศึกษาตอนปลายแบ่งออกเป็น 4 ทักษะหลัก ได้แก่ บทสนทนาในชีวิตประจำวัน คำศัพท์ ไวยากรณ์ และการอ่านจับใจความ ในส่วนของ <strong>บทสนทนา (Conversation)</strong> ผู้เรียนต้องสังเกตบริบทและคำตอบรับเป็นสำคัญ เช่น หากคู่สนทนาตอบระยะทางเป็นกิโลเมตร คำถามต้องขึ้นต้นด้วย <em>How far</em> หากพูดถึงการเดินทางไกลไปต่างประเทศ สำนวนอวยพรที่เหมาะสมคือ <em>Bon voyage</em> และเมื่อแสดงความเสียใจต่อข่าวร้าย ควรใช้ประโยคอย่าง <em>I'm sorry to hear that</em> ด้าน <strong>คำศัพท์ (Vocabulary)</strong> เน้นคำศัพท์อาชีพและลักษณะเฉพาะ เช่น <em>engineer</em> (วิศวกรผู้ทำงานในเขตก่อสร้างและสวมหมวกนิรภัย) หรือพฤติกรรมการกินอย่าง <em>vegetarian</em> (ผู้ที่รับประทานเฉพาะผักไม่ทานเนื้อสัตว์)
+          </p>
+          <p>
+            สำหรับ <strong>หลักไวยากรณ์ (Grammar)</strong> ประเด็นที่ออกสอบสม่ำเสมอคือการใช้กริยาช่วยแสดงข้อบังคับตามกฎระเบียบ (<em>must</em>) การเลือกใช้ประโยคเงื่อนไขแบบที่ 1 (<em>First Conditional</em>) ซึ่งมีโครงสร้าง <strong>If + Subject + V.1 (Present Simple), Subject + will + V.inf</strong> เพื่อบอกเหตุการณ์ที่คาดว่าจะเกิดขึ้นจริงในอนาคต การใช้ <em>Relative Pronoun</em> แสดงความเป็นเจ้าของ (<em>whose</em> + คำนาม) การเปรียบเทียบขั้นกว่าและขั้นสูงสุด รวมถึงการแยกแยะกาลของกริยา (<em>Tense</em>) จากคำบอกเวลา เช่น <em>five minutes ago</em> หรือ <em>yesterday</em> ที่ต้องใช้กริยาช่องที่ 2 (Past Simple)
+          </p>
+        </div>
+        <div class="lesson-highlights">
+          <div class="highlight-box memory">
+            <h4>💡 เทคนิคการจำ (Memory Tricks)</h4>
+            <ul>
+              <li><strong>If-Clause แบบที่ 1:</strong> "หลัง If ใช้ V.1 คู่กับ will + V.inf"</li>
+              <li><strong>กฎระเบียบ (Rule):</strong> เห็นคำว่า <em>rule</em> หรือป้ายห้าม ให้เลือก <strong>must / must not</strong></li>
+              <li><strong>คำถามระยะทาง vs เวลา:</strong> ระยะทาง = <em>How far</em> / ระยะเวลา = <em>How long</em></li>
+            </ul>
+          </div>
+          <div class="highlight-box thought">
+            <h4>🧠 กระบวนการคิด (Thought Process)</h4>
+            <ol>
+              <li>อ่านประโยคก่อนหน้าและประโยคถัดไปเพื่อจับบริบทและคำสำคัญ (Keywords)</li>
+              <li>มองหาคำบอกเวลา (Time Markers) เพื่อระบุ Tense ให้ถูกต้อง</li>
+              <li>ตัดตัวเลือกที่ผิดโครงสร้างไวยากรณ์ออกก่อนตัดสินใจ</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+
+      <!-- LESSON 3: SOCIAL STUDIES -->
+      <div class="lesson-pane" id="lesson-soc">
+        <div class="lesson-body">
+          <p>
+            <strong>สรุปสาระสำคัญวิชาสังคมศึกษา ศาสนา และวัฒนธรรม (ป.4–ป.6):</strong> ครอบคลุม 5 สาระหลักที่เชื่อมโยงกับชีวิตจริง ในด้าน <strong>พระพุทธศาสนาและศาสนาสากล</strong> ผู้เรียนต้องแม่นยำในสังเวชนียสถานทั้ง 4 แห่ง โดยเฉพาะสถานที่ตรัสรู้ซึ่งอยู่ใต้ต้นศรีมหาโพธิ์ ริมฝั่งแม่น้ำเนรัญชรา ตำบลพุทธคยา (ไม่ใช่แม่น้ำคงคา) รวมถึงหัวใจคำสอน <strong>โอวาท 3</strong> ได้แก่ การไม่ทำความชั่ว การทำความดี และการทำจิตใจให้ผ่องใสบริสุทธิ์ ตลอดจนพุทธศาสนสุภาษิตอย่าง <em>ยถาวาที ตถาการี</em> (พูดอย่างไรทำอย่างนั้น) และพิธีศีลศักดิ์สิทธิ์ของศาสนาคริสต์ เช่น ศีลแก้บาป
+          </p>
+          <p>
+            ในด้าน <strong>หน้าที่พลเมือง เศรษฐศาสตร์ ประวัติศาสตร์ และภูมิศาสตร์</strong> ต้องเข้าใจหลักการกระจายอำนาจที่เปิดโอกาสให้ท้องถิ่นดูแลกิจการใกล้ตัวประชาชน เช่น การเก็บขยะและจัดสร้างสวนสาธารณะ ในขณะที่รัฐบาลส่วนกลางดูแลนโยบายระดับชาติอย่างการกำหนดค่าแรงขั้นต่ำ หลักการสหกรณ์ยึดหลักประชาธิปไตย "หนึ่งคน หนึ่งเสียง" ไม่ขึ้นอยู่กับจำนวนหุ้นที่ถือ ด้านประวัติศาสตร์เน้นการแยกแยะ <strong>ข้อเท็จจริง</strong> (ตรวจสอบได้แน่นอน) ออกจาก <strong>ข้อคิดเห็น</strong> (มีคำแสดงความรู้สึกหรือการประเมินคุณค่า) และด้านภูมิศาสตร์เน้นแนวเทือกเขากั้นพรมแดนไทย–กัมพูชา คือ เทือกเขาพนมดงรักและเทือกเขาบรรทัด รวมถึงสาเหตุหลักของปัญหาสิ่งแวดล้อมซึ่งเกิดจากการขาดจิตสำนึกในการอนุรักษ์ของมนุษย์
+          </p>
+        </div>
+        <div class="lesson-highlights">
+          <div class="highlight-box memory">
+            <h4>💡 เทคนิคการจำ (Memory Tricks)</h4>
+            <ul>
+              <li><strong>ตรัสรู้ &amp; ทุกกรกิริยา:</strong> เกิดขึ้นริมแม่น้ำ <strong>เนรัญชรา</strong> ทั้งคู่</li>
+              <li><strong>โอวาท 3:</strong> "ละชั่ว ทำดี ทำใจให้บริสุทธิ์" (ไม่มีคำว่าเมตตาอยู่ในหัวข้อหลัก 3 ข้อนี้)</li>
+              <li><strong>พรมแดนไทย–กัมพูชา:</strong> จำคู่ "พนมดงรัก – บรรทัด"</li>
+            </ul>
+          </div>
+          <div class="highlight-box thought">
+            <h4>🧠 กระบวนการคิด (Thought Process)</h4>
+            <ol>
+              <li>จับคำปฏิเสธในโจทย์ เช่น "ไม่ใช่" หรือ "ไม่ถูกต้อง"</li>
+              <li>แยกขอบเขตอำนาจ "ระดับชาติ (รัฐบาล)" กับ "ระดับชุมชน (ท้องถิ่น)"</li>
+              <li>พิจารณาเหตุผลเชิงโครงสร้างและจิตสำนึกเมื่อวิเคราะห์ปัญหาสังคมและสิ่งแวดล้อม</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+
+      <!-- LESSON 4: SCIENCE -->
+      <div class="lesson-pane" id="lesson-sci">
+        <div class="lesson-body">
+          <p>
+            <strong>สรุปหลักการทางวิทยาศาสตร์และเทคโนโลยี (ป.4–ป.6):</strong> เริ่มต้นจาก <strong>สิ่งมีชีวิตและสิ่งแวดล้อม</strong> องค์ประกอบในระบบนิเวศแบ่งเป็นปัจจัยทางกายภาพ (สิ่งไม่มีชีวิต เช่น อุณหภูมิ แสงสว่าง ความกดดัน แร่ธาตุ) และปัจจัยทางชีวภาพ (สิ่งมีชีวิต เช่น พืช สัตว์ จุลินทรีย์) ระบบนิเวศที่สมดุลต้องมีผู้ผลิตมากกว่าผู้บริโภคเสมอ และความสัมพันธ์แบบภาวะพึ่งพากัน (<span class="math-var">+</span>/<span class="math-var">+</span>) คือการอยู่ร่วมกันที่ทั้งสองฝ่ายได้ประโยชน์และแยกจากกันไม่ได้ เช่น ปลวกกับโพรโทซัวในลำไส้ปลวก ด้านพันธุศาสตร์ หากพ่อแม่มีลักษณะเด่นทั้งคู่และมีลูกแสดงลักษณะด้อย แสดงว่าพ่อแม่มีจีโนไทป์แบบพันทาง (<span class="math-var">Aa</span> × <span class="math-var">Aa</span>) โอกาสเกิดลูกแสดงลักษณะด้อย (<span class="math-var">aa</span>) จะเท่ากับ 25%
+          </p>
+          <p>
+            ในด้าน <strong>สาร แรง พลังงาน และโลกดาราศาสตร์</strong> การเกิดหยดน้ำเกาะรอบขวดน้ำเย็นเกิดจากไอน้ำในอากาศรอบขวดสูญเสียความร้อนแล้ว <strong>ควบแน่น</strong> จากแก๊สเป็นของเหลว การเปลี่ยนแปลงทางเคมีจะต้องเกิดสารใหม่ที่มีสมบัติต่างจากเดิม เช่น การหมัก การเผาไหม้ หรือการเกิดสีน้ำตาลของเนื้อแอปเปิล ส่วนการต้มน้ำเกลือหรือการละลายสารเป็นเพียงการเปลี่ยนแปลงทางกายภาพ ด้านแรงและไฟฟ้า แรงเสียดทานช่วยให้วัตถุหยุดนิ่งและช่วยให้เราเดินได้โดยไม่ลื่น ส่วนการต่อเซลล์ไฟฟ้าแบบอนุกรมต้องต่อขั้วต่างกัน (+ ชน -) เพื่อเสริมแรงดันไฟฟ้า และเสียงจากขวดน้ำจะทุ้มลงเมื่อเติมน้ำเพิ่มเพราะมวลสั่นสะเทือนมากขึ้น
+          </p>
+        </div>
+        <div class="lesson-highlights">
+          <div class="highlight-box memory">
+            <h4>💡 เทคนิคการจำ (Memory Tricks)</h4>
+            <ul>
+              <li><strong>ปัจจัยทางกายภาพ:</strong> จำว่า "กาย = ไม่มีชีวิต" (แสง อุณหภูมิ ความกดดัน ดิน น้ำ)</li>
+              <li><strong>หยดน้ำข้างแก้ว/ขวดเย็น:</strong> มาจาก <em>ไอน้ำในอากาศ</em> ควบแน่น ไม่ใช่น้ำซึมทะลุขวด</li>
+              <li><strong>เสียงขวดน้ำ:</strong> เคาะขวด → น้ำมาก = เสียงทุ้ม / น้ำน้อย = เสียงแหลม</li>
+            </ul>
+          </div>
+          <div class="highlight-box thought">
+            <h4>🧠 กระบวนการคิด (Thought Process)</h4>
+            <ol>
+              <li>สังเกตว่าเกิด "สารใหม่" หรือไม่ เพื่อแยกการเปลี่ยนแปลงทางเคมีกับกายภาพ</li>
+              <li>ตรวจสอบทิศทางของแรงและขั้วไฟฟ้าในแผนภาพวงจร</li>
+              <li>เชื่อมโยงตำแหน่งดวงอาทิตย์ โลก ดวงจันทร์ เพื่ออธิบายข้างขึ้นข้างแรมและอุปราคา</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+
+      <!-- LESSON 5: THAI -->
+      <div class="lesson-pane" id="lesson-thai">
+        <div class="lesson-body">
+          <p>
+            <strong>สรุปหลักการใช้ภาษาและวรรณคดีไทย (ป.4–ป.6):</strong> การใช้ภาษาไทยอย่างถูกต้องเริ่มจากการเข้าใจ <strong>ความหมายของสำนวนและโวหาร</strong> เช่น สำนวน "ไม้ใกล้ฝั่ง" หมายถึงคนชราที่มีอายุมากและใกล้จะหมดอายุขัย สำนวน "จมไม่ลง" หมายถึงผู้ที่เคยมั่งมีแต่เมื่อตกอับแล้วยังทำตัวหรูหราไม่ยอมรับความจริง และ "เขียนเสือให้วัวกลัว" หมายถึงการข่มขู่ให้ผู้อื่นเกรงกลัว ด้าน <strong>การเขียนและหลักภาษา</strong> การย่อความบทร้อยกรองประเภทโคลงหรือกลอน ต้องถอดคำประพันธ์เป็นร้อยแก้วก่อนเป็นลำดับแรกเพื่อจับใจความสำคัญให้ครบถ้วน ส่วนภาษาระดับไม่เป็นทางการมีจุดเด่นคือการใช้ภาษาพูดที่กระชับเป็นกันเอง
+          </p>
+          <p>
+            ในด้าน <strong>โครงสร้างประโยค การสร้างคำ และราชาศัพท์</strong> ประโยคที่สมบูรณ์ต้องประกอบด้วยภาคประธานและภาคแสดง หากมีเพียงกลุ่มคำนามต่อกันโดยไม่มีกริยาแสดงอาการ เช่น "คณะกรรมการอาหารและยา" จะจัดเป็นเพียง <strong>กลุ่มคำ (วลี)</strong> ไม่ใช่ประโยค ส่วนการสร้างคำประสมเกิดจากการนำคำมูลตั้งแต่สองคำขึ้นไปมารวมกันแล้วเกิดความหมายใหม่ เช่น ลูกมือ คอห่าน ไข่ลูกเขย และหลักการใช้คำราชาศัพท์คำว่า <strong>"ทรง"</strong> สามารถนำหน้าคำนามสามัญ (ทรงช้าง ทรงดนตรี) หรือคำกริยาสามัญ (ทรงฟัง ทรงถาม) ได้ แต่ <strong>ห้าม</strong> นำหน้าคำราชาศัพท์ที่สมบูรณ์อยู่แล้ว เช่น ไม่ใช้คำว่า <em>ทรงเสวย</em>, <em>ทรงประทับ</em> หรือ <em>ทรงเสด็จ</em>
+          </p>
+        </div>
+        <div class="lesson-highlights">
+          <div class="highlight-box memory">
+            <h4>💡 เทคนิคการจำ (Memory Tricks)</h4>
+            <ul>
+              <li><strong>กฎเหล็กคำว่า "ทรง":</strong> ทรง + นาม/กริยาสามัญ = ถูก | ทรง + ราชาศัพท์ = ผิด!</li>
+              <li><strong>วลี vs ประโยค:</strong> ไม่มีกริยาหลัก = วลี (กลุ่มคำ) ไม่ใช่ประโยค</li>
+              <li><strong>ย่อความร้อยกรอง:</strong> ขั้นแรกสุดต้อง "ถอดคำประพันธ์เป็นร้อยแก้ว" เสมอ</li>
+            </ul>
+          </div>
+          <div class="highlight-box thought">
+            <h4>🧠 กระบวนการคิด (Thought Process)</h4>
+            <ol>
+              <li>แยกโครงสร้างคำและประโยคหาประธาน–กริยาหลักให้พบ</li>
+              <li>ตรวจสอบตัวสะกดและสระตามพจนานุกรมอย่างละเอียดทีละพยางค์</li>
+              <li>พิจารณาระดับภาษาและกาลเทศะให้สอดคล้องกับผู้รับสาร</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         4. TWO-FRAME EXAM WORKSPACE (70% LEFT EXAM + 30% RIGHT WHITEBOARD)
+         ====================================================================== -->
+    <section class="section-card" aria-labelledby="examWorkspaceHeading">
+      <div class="section-header">
+        <div>
+          <span class="section-kicker" id="uiExamKicker">PRACTICE EXAM &amp; SCRATCHPAD</span>
+          <h2 class="section-title" id="examWorkspaceHeading">สนามสอบจำลองครบทั้ง 5 วิชา (30 ข้อ) พร้อมกระดานทดเลข</h2>
+        </div>
+      </div>
+
+      <!-- Mobile Tab Switcher (Only visible on screens <= 980px) -->
+      <div class="mobile-pane-switcher">
+        <button type="button" class="mobile-pane-btn active" id="mobBtnExam" onclick="switchMobilePane('exam')">
+          📝 ข้อสอบ (30 ข้อ)
+        </button>
+        <button type="button" class="mobile-pane-btn" id="mobBtnBoard" onclick="switchMobilePane('board')">
+          ✏️ กระดานทดเลข (Whiteboard)
+        </button>
+      </div>
+
+      <div class="workspace-grid">
+        <!-- LEFT FRAME (70%): EXAM FILTER, NAVIGATOR & QUESTIONS -->
+        <div class="workspace-pane" id="paneExam">
+          <!-- Subject Filter Bar -->
+          <div class="filter-bar" id="examFilterBar">
+            <button type="button" class="filter-btn active" data-filter="all" onclick="setSubjectFilter('all')">ทั้งหมด (30 ข้อ)</button>
+            <button type="button" class="filter-btn" data-filter="math" onclick="setSubjectFilter('math')">คณิตศาสตร์ (6)</button>
+            <button type="button" class="filter-btn" data-filter="eng" onclick="setSubjectFilter('eng')">ภาษาอังกฤษ (6)</button>
+            <button type="button" class="filter-btn" data-filter="soc" onclick="setSubjectFilter('soc')">สังคมศึกษา (6)</button>
+            <button type="button" class="filter-btn" data-filter="sci" onclick="setSubjectFilter('sci')">วิทยาศาสตร์ (6)</button>
+            <button type="button" class="filter-btn" data-filter="thai" onclick="setSubjectFilter('thai')">ภาษาไทย (6)</button>
+          </div>
+
+          <!-- Question Navigator -->
+          <div class="navigator-box">
+            <div class="nav-legend">
+              <span><i class="legend-dot" style="background:#ffffff;border:1px solid #94a3b8;"></i>ยังไม่ตอบ</span>
+              <span><i class="legend-dot" style="background:#10b981;"></i>ตอบถูก</span>
+              <span><i class="legend-dot" style="background:#ef4444;"></i>ตอบผิด</span>
+            </div>
+            <div class="nav-grid" id="questionNavigator"></div>
+          </div>
+
+          <!-- Questions List -->
+          <div class="question-list" id="questionsList"></div>
+
+          <!-- Submit / Show Evaluation Button -->
+          <div class="eval-actions">
+            <button type="button" class="btn-submit-exam" id="btnSubmitExam" onclick="showEvaluationDashboard()">
+              📊 ส่งข้อสอบและดูผลวิเคราะห์เชิงลึก
+            </button>
+          </div>
+        </div>
+
+        <!-- RIGHT FRAME (30%): HTML5 CANVAS WHITEBOARD -->
+        <aside class="workspace-pane mobile-hidden" id="paneBoard">
+          <div class="whiteboard-card">
+            <div class="wb-header">
+              <h3 id="uiWbTitle">✏️ กระดานทดเลข / วาดภาพ</h3>
+              <button type="button" class="wb-tool-btn" onclick="clearWhiteboard()" id="uiWbClear">ล้างกระดาน</button>
+            </div>
+
+            <div class="wb-toolbar">
+              <button type="button" class="color-swatch active" style="background:#0f172a;" data-color="#0f172a" onclick="setPenColor('#0f172a', this)" title="สีดำ"></button>
+              <button type="button" class="color-swatch" style="background:#1d4ed8;" data-color="#1d4ed8" onclick="setPenColor('#1d4ed8', this)" title="สีน้ำเงิน"></button>
+              <button type="button" class="color-swatch" style="background:#dc2626;" data-color="#dc2626" onclick="setPenColor('#dc2626', this)" title="สีแดง"></button>
+              <button type="button" class="color-swatch" style="background:#059669;" data-color="#059669" onclick="setPenColor('#059669', this)" title="สีเขียว"></button>
+
+              <button type="button" class="wb-tool-btn active" id="toolPenBtn" onclick="setPenMode('pen')">ปากกา</button>
+              <button type="button" class="wb-tool-btn" id="toolEraserBtn" onclick="setPenMode('eraser')">ยางลบ</button>
+
+              <select id="penSizeSelect" class="wb-tool-btn" onchange="setPenSize(this.value)" aria-label="ขนาดเส้น">
+                <option value="2">เส้นเล็ก</option>
+                <option value="4" selected>เส้นกลาง</option>
+                <option value="8">เส้นหนา</option>
+              </select>
+            </div>
+
+            <div class="wb-canvas-wrap" id="wbCanvasContainer">
+              <canvas id="whiteboardCanvas"></canvas>
+            </div>
+            <p class="wb-hint" id="uiWbHint">รองรับทั้งเมาส์และหน้าจอสัมผัส (Touch) สำหรับทดคำนวณ</p>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         5. EVALUATION & ANALYSIS DASHBOARD
+         ====================================================================== -->
+    <section class="section-card dashboard-panel" id="evaluationDashboard" aria-labelledby="evalHeading">
+      <div class="section-header">
+        <div>
+          <span class="section-kicker" id="uiEvalKicker">PERFORMANCE ANALYTICS</span>
+          <h2 class="section-title" id="evalHeading">รายงานสรุปผลคะแนนและวิเคราะห์จุดเด่น–จุดที่ควรพัฒนา</h2>
+        </div>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label" id="kpiTotalLabel">คะแนนรวมทั้งหมด</div>
+          <div class="kpi-value" id="kpiTotalScore">0 / 30</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label" id="kpiPercentLabel">ร้อยละความถูกต้อง</div>
+          <div class="kpi-value" id="kpiPercentVal">0%</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label" id="kpiAnsweredLabel">ทำข้อสอบไปแล้ว</div>
+          <div class="kpi-value" id="kpiAnsweredVal">0 / 30 ข้อ</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label" id="kpiLevelLabel">ระดับผลการประเมิน</div>
+          <div class="kpi-value" id="kpiLevelVal" style="font-size:1.25rem;">กำลังประเมิน</div>
+        </div>
+      </div>
+
+      <h3 style="font-size:1rem;font-weight:800;margin-bottom:0.75rem;" id="uiChartTitle">กราฟคะแนนแยกรายวิชาทั้ง 5 วิชา</h3>
+      <div class="chart-rows" id="subjectChartRows"></div>
+
+      <div class="analysis-grid">
+        <div class="analysis-box strength">
+          <h4 id="uiStrengthHeading">🌟 จุดเด่นของผู้เรียน (Strengths)</h4>
+          <ul id="strengthList"></ul>
+        </div>
+        <div class="analysis-box improve">
+          <h4 id="uiImproveHeading">🎯 จุดที่ต้องพัฒนาและเนื้อหาที่ควรทบทวน (Areas for Improvement)</h4>
+          <ul id="improveList"></ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <p id="uiFooterText">ระบบข้อสอบจำลองและสื่อการสอนเชิงโต้ตอบครบทั้ง 5 วิชา ระดับชั้นประถมศึกษาตอนปลาย (ป.4–ป.6)</p>
+    <p style="margin-top:0.35rem;"><strong>เขียนโดย พระจอมเกล้าติวเตอร์</strong></p>
+  </footer>
+
+  <script>
+    /* ==========================================================================
+       1. EXAM DATA BANK (30 VERIFIED QUESTIONS ACROSS 5 SUBJECTS)
+       All options are balanced in length/structure (Anti-Guessing) & verified 100%.
+       ========================================================================== */
+    const RAW_QUESTIONS = [
+      // -------------------- SUBJECT 1: MATHEMATICS (6 ITEMS) --------------------
+      {
+        id: 1,
+        subject: 'math',
+        stemTh: 'กำหนดเลขโดด 0, 1, 2, 5, 7, 8 นำมาสร้างจำนวนนับที่มีค่าน้อยที่สุดโดยใช้เลขโดดทุกตัว ตัวละ 1 หลัก ค่าประจำหลักของเลขโดด 5 ตรงกับข้อใด',
+        stemEn: 'Using each of the digits 0, 1, 2, 5, 7, 8 once to form the smallest possible counting number, what is the place value of the digit 5?',
+        clueTh: 'จำนวนนับ 6 หลักห้ามขึ้นต้นด้วยเลข 0 ให้วางเลข 1 ไว้ซ้ายสุด แล้วเรียงเลขที่เหลือจากน้อยไปหามาก',
+        clueEn: 'A 6-digit counting number cannot start with 0. Place 1 in the leftmost position, then order the rest ascending.',
+        options: [
+          { key: 'A', th: 'มีค่าประจำหลักเท่ากับ 1', en: 'Place value is 1', isCorrect: false },
+          { key: 'B', th: 'มีค่าประจำหลักเท่ากับ 10', en: 'Place value is 10', isCorrect: false },
+          { key: 'C', th: 'มีค่าประจำหลักเท่ากับ 100', en: 'Place value is 100', isCorrect: true },
+          { key: 'D', th: 'มีค่าประจำหลักเท่ากับ 1,000', en: 'Place value is 1,000', isCorrect: false }
+        ],
+        expTh: 'จำนวนนับที่มีค่าน้อยที่สุดจากเลขโดด 0, 1, 2, 5, 7, 8 คือ 102,578 ซึ่งเลขโดด 5 อยู่ในหลักร้อย จึงมีค่าประจำหลักเท่ากับ 100',
+        expEn: 'The smallest counting number formed is 102,578. The digit 5 is in the hundreds place, so its place value is 100.',
+        trickTh: 'สร้างเลขน้อยสุดที่มี 0 ให้สลับ 0 กับเลขน้อยสุดอันดับสองไว้คู่หน้าเสมอ (10...) แล้วเรียงที่เหลือ 2, 5, 7, 8',
+        trickEn: 'Put the smallest non-zero digit first, followed immediately by 0, then sort the remaining digits ascending.'
+      },
+      {
+        id: 2,
+        subject: 'math',
+        stemTh: 'ท่อสามชนิดยาว 20, 60 และ 90 เซนติเมตร ตามลำดับ ถ้าต้องการนำท่อแต่ละชนิดมาต่อให้มีความยาวรวมเท่ากัน จะต้องใช้ท่อจำนวนน้อยที่สุดทั้งหมดกี่ท่อน',
+        stemEn: 'Three types of pipes have lengths of 20, 60, and 90 cm. If each type is connected to reach the same total length, what is the minimum total number of pipes required?',
+        clueTh: 'หาความยาวร่วมที่น้อยที่สุดด้วย ค.ร.น. ของ 20, 60 และ 90 ก่อน แล้วนำความยาวแต่ละชนิดไปหาร',
+        clueEn: 'Find the LCM of 20, 60, and 90 first, then divide that common length by each pipe length.',
+        options: [
+          { key: 'A', th: 'ใช้ท่อน้อยที่สุด 10 ท่อน', en: 'Minimum of 10 pipes', isCorrect: false },
+          { key: 'B', th: 'ใช้ท่อน้อยที่สุด 14 ท่อน', en: 'Minimum of 14 pipes', isCorrect: true },
+          { key: 'C', th: 'ใช้ท่อน้อยที่สุด 18 ท่อน', en: 'Minimum of 18 pipes', isCorrect: false },
+          { key: 'D', th: 'ใช้ท่อน้อยที่สุด 24 ท่อน', en: 'Minimum of 24 pipes', isCorrect: false }
+        ],
+        expTh: 'หา ค.ร.น. ของ 20, 60, 90 ได้ 180 ซม. ดังนั้นท่อ 20 ซม. ใช้ 180 ÷ 20 = 9 ท่อน, ท่อ 60 ซม. ใช้ 180 ÷ 60 = 3 ท่อน และท่อ 90 ซม. ใช้ 180 ÷ 90 = 2 ท่อน รวมทั้งหมด 9 + 3 + 2 = 14 ท่อน',
+        expEn: 'LCM(20, 60, 90) = 180 cm. Pipes needed: 180÷20 = 9, 180÷60 = 3, and 180÷90 = 2. Total = 9 + 3 + 2 = 14 pipes.',
+        trickTh: 'สังเกต 60 หาร 20 ลงตัว จึงหาแค่ ค.ร.น. ของ 60 กับ 90 ได้ 180 ทันที แล้วจับหารทีละตัวบวกกัน',
+        trickEn: 'Since 60 is divisible by 20, simply find LCM(60, 90) = 180, then sum the quotients.'
+      },
+      {
+        id: 3,
+        subject: 'math',
+        stemTh: 'กำหนดให้ <span class="math-var">a</span> : <span class="math-var">b</span> = 3 : 4 และ <span class="math-var">b</span> : <span class="math-var">c</span> = 5 : 6 เมื่อ <span class="math-var">a</span> : <span class="math-var">b</span> : <span class="math-var">c</span> เป็นอัตราส่วนอย่างต่ำ แล้วค่าของ 2<span class="math-var">a</span> + <span class="math-var">b</span> − <span class="math-var">c</span> มีค่าเท่าใด',
+        stemEn: 'Given <span class="math-var">a</span> : <span class="math-var">b</span> = 3 : 4 and <span class="math-var">b</span> : <span class="math-var">c</span> = 5 : 6 in simplest form, what is the value of 2<span class="math-var">a</span> + <span class="math-var">b</span> − <span class="math-var">c</span>?',
+        clueTh: 'ทำตัวร่วม b ให้เท่ากันที่ ค.ร.น. ของ 4 และ 5 คือ 20 ก่อนหาค่า a, b, c',
+        clueEn: 'Make the common term b equal to LCM(4, 5) = 20 before substituting into the expression.',
+        options: [
+          { key: 'A', th: 'มีค่าเท่ากับ 16', en: 'Equals 16', isCorrect: false },
+          { key: 'B', th: 'มีค่าเท่ากับ 20', en: 'Equals 20', isCorrect: false },
+          { key: 'C', th: 'มีค่าเท่ากับ 24', en: 'Equals 24', isCorrect: false },
+          { key: 'D', th: 'มีค่าเท่ากับ 26', en: 'Equals 26', isCorrect: true }
+        ],
+        expTh: 'ทำ b ให้เท่ากับ 20: จะได้ a : b = 15 : 20 และ b : c = 20 : 24 ดังนั้น a : b : c = 15 : 20 : 24 แทนค่า 2(15) + 20 − 24 = 30 + 20 − 24 = 26',
+        expEn: 'Equalize b to 20: a : b = 15 : 20 and b : c = 20 : 24, so a : b : c = 15 : 20 : 24. Then 2(15) + 20 − 24 = 26.',
+        trickTh: 'คูณไขว้ตัวเชื่อม b: เอา 5 คูณคู่แรกได้ (15 : 20) เอา 4 คูณคู่หลังได้ (20 : 24) จับแทนค่าได้ทันที',
+        trickEn: 'Cross-multiply the bridge term b: multiply first ratio by 5 and second by 4.'
+      },
+      {
+        id: 4,
+        subject: 'math',
+        stemTh: 'โมเน่ซื้อเสื้อกันหนาวมาในราคา 600 บาท ต้องการขายให้ได้กำไร 20% แต่ขายไม่ได้ จึงติดป้ายลดราคา 20% จากราคาที่ตั้งไว้ อยากทราบว่าโมเน่ขายเสื้อกันหนาวได้กำไรหรือขาดทุนกี่บาท',
+        stemEn: 'Mone bought a jacket for 600 baht and marked it up for a 20% profit. When it did not sell, she gave a 20% discount off the marked price. Did she make a profit or loss, and by how much?',
+        clueTh: 'หาป้ายราคาขายที่บวกกำไร 20% ก่อน แล้วจึงคิดส่วนลด 20% จากราคาป้ายใหม่นั้น',
+        clueEn: 'Calculate the marked-up price (+20%) first, then apply the 20% discount to that new price.',
+        options: [
+          { key: 'A', th: 'ได้กำไรสุทธิ 24 บาท', en: 'Net profit of 24 baht', isCorrect: false },
+          { key: 'B', th: 'ขาดทุนสุทธิ 24 บาท', en: 'Net loss of 24 baht', isCorrect: true },
+          { key: 'C', th: 'ได้กำไรสุทธิ 48 บาท', en: 'Net profit of 48 baht', isCorrect: false },
+          { key: 'D', th: 'ขาดทุนสุทธิ 48 บาท', en: 'Net loss of 48 baht', isCorrect: false }
+        ],
+        expTh: 'ตั้งราคาขายบวกกำไร 20% = 600 × <span class="frac"><span class="num">120</span><span class="den">100</span></span> = 720 บาท จากนั้นลดราคา 20% ของป้าย = 720 × <span class="frac"><span class="num">80</span><span class="den">100</span></span> = 576 บาท เทียบกับทุน 600 บาท จึงขาดทุน 600 − 576 = 24 บาท',
+        expEn: 'Marked price = 600 × 1.20 = 720 baht. Discounted price = 720 × 0.80 = 576 baht. Compared to 600 baht cost, net loss = 24 baht.',
+        trickTh: 'สูตรลัดบวก 20% แล้วลด 20% จะขาดทุน 4% ของทุนเสมอ: 4% × 600 = 24 บาท',
+        trickEn: 'Fast rule: +20% then −20% always yields a 4% loss on cost: 0.04 × 600 = 24 baht.'
+      },
+      {
+        id: 5,
+        subject: 'math',
+        stemTh: 'รูปหกเหลี่ยมด้านเท่ามุมเท่าที่แนบในวงกลมซึ่งมีรัศมียาว 9 หน่วย จะมีความยาวรอบรูปทั้งหมดกี่หน่วย',
+        stemEn: 'A regular hexagon is inscribed in a circle of radius 9 units. What is the perimeter of the hexagon?',
+        clueTh: 'เมื่อลากเส้นจากจุดศูนย์กลางไปยังจุดยอดทั้ง 6 ของหกเหลี่ยมด้านเท่า จะเกิดเป็นรูปสามเหลี่ยมด้านเท่า 6 รูป',
+        clueEn: 'Connecting the center to all 6 vertices forms 6 equilateral triangles, so each side equals the radius.',
+        options: [
+          { key: 'A', th: 'ความยาวรอบรูป 36 หน่วย', en: 'Perimeter of 36 units', isCorrect: false },
+          { key: 'B', th: 'ความยาวรอบรูป 45 หน่วย', en: 'Perimeter of 45 units', isCorrect: false },
+          { key: 'C', th: 'ความยาวรอบรูป 54 หน่วย', en: 'Perimeter of 54 units', isCorrect: true },
+          { key: 'D', th: 'ความยาวรอบรูป 63 หน่วย', en: 'Perimeter of 63 units', isCorrect: false }
+        ],
+        expTh: 'รูปหกเหลี่ยมด้านเท่ามุมเท่าที่แนบในวงกลมจะมีมุมที่จุดศูนย์กลางช่องละ 360° ÷ 6 = 60° ทำให้เกิดรูปสามเหลี่ยมด้านเท่าที่มีความยาวด้านละเท่ากับรัศมี 9 หน่วย ความยาวรอบรูปจึงเท่ากับ 6 × 9 = 54 หน่วย',
+        expEn: 'Each central angle is 360° ÷ 6 = 60°, forming 6 equilateral triangles with side length = radius = 9. Perimeter = 6 × 9 = 54 units.',
+        trickTh: 'จำขึ้นใจ: หกเหลี่ยมด้านเท่าในวงกลม ด้าน = รัศมี ทันที → 6 × 9 = 54',
+        trickEn: 'Remember: For an inscribed regular hexagon, side = radius → 6 × 9 = 54.'
+      },
+      {
+        id: 6,
+        subject: 'math',
+        stemTh: 'คาดคะเนพื้นที่รูปสี่เหลี่ยมคางหมูโดยใช้ความสูง 8 เซนติเมตร และความยาวด้านคู่ขนาน 5 กับ 10 เซนติเมตร เมื่อวัดจริงได้พื้นที่ 42 ตารางเซนติเมตร ค่าที่คาดคะเนคลาดเคลื่อนจากพื้นที่จริงกี่ตารางเซนติเมตร',
+        stemEn: 'A trapezoid’s area is estimated using height 8 cm and parallel sides 5 cm and 10 cm. If the actual measured area is 42 sq. cm, by how many sq. cm does the estimate differ?',
+        clueTh: 'ใช้สูตรพื้นที่คางหมู <span class="frac"><span class="num">1</span><span class="den">2</span></span> × สูง × ผลบวกด้านคู่ขนาน แล้วนำมาลบกับ 42',
+        clueEn: 'Use Area = <span class="frac"><span class="num">1</span><span class="den">2</span></span> × height × (sum of parallel sides), then find the difference with 42.',
+        options: [
+          { key: 'A', th: 'คลาดเคลื่อนไป 12 ตารางเซนติเมตร', en: 'Differs by 12 sq. cm', isCorrect: false },
+          { key: 'B', th: 'คลาดเคลื่อนไป 15 ตารางเซนติเมตร', en: 'Differs by 15 sq. cm', isCorrect: false },
+          { key: 'C', th: 'คลาดเคลื่อนไป 18 ตารางเซนติเมตร', en: 'Differs by 18 sq. cm', isCorrect: true },
+          { key: 'D', th: 'คลาดเคลื่อนไป 20 ตารางเซนติเมตร', en: 'Differs by 20 sq. cm', isCorrect: false }
+        ],
+        expTh: 'พื้นที่คาดคะเน = <span class="frac"><span class="num">1</span><span class="den">2</span></span> × 8 × (5 + 10) = 4 × 15 = 60 ตารางเซนติเมตร คลาดเคลื่อนจากพื้นที่จริง 60 − 42 = 18 ตารางเซนติเมตร',
+        expEn: 'Estimated area = <span class="frac"><span class="num">1</span><span class="den">2</span></span> × 8 × (5 + 10) = 60 sq. cm. Difference = 60 − 42 = 18 sq. cm.',
+        trickTh: 'ตัด <span class="frac"><span class="num">1</span><span class="den">2</span></span> กับ 8 ได้ 4 คูณ 15 ได้ 60 แล้วลบ 42 เหลือ 18 ใน 5 วินาที',
+        trickEn: 'Half of 8 is 4; 4 × 15 = 60; 60 − 42 = 18.'
+      },
+
+      // -------------------- SUBJECT 2: ENGLISH (6 ITEMS) --------------------
+      {
+        id: 7,
+        subject: 'eng',
+        stemTh: 'Annie: "Sand, I won a scholarship to study in the UK."<br/>Sand: "Congratulations, ______"<br/>Annie: "By the end of this month."',
+        stemEn: 'Annie: "Sand, I won a scholarship to study in the UK."<br/>Sand: "Congratulations, ______"<br/>Annie: "By the end of this month."',
+        clueTh: 'สังเกตคำตอบของ Annie ที่ตอบเป็นช่วงเวลา ("By the end of this month") แสดงว่า Sand ถามถึงเวลาเดินทาง',
+        clueEn: 'Look at Annie’s reply ("By the end of this month")—it answers a question about travel time.',
+        options: [
+          { key: 'A', th: 'When will you go there?', en: 'When will you go there?', isCorrect: true },
+          { key: 'B', th: 'Where are you studying?', en: 'Where are you studying?', isCorrect: false },
+          { key: 'C', th: 'Whom will you go with?', en: 'Whom will you go with?', isCorrect: false },
+          { key: 'D', th: 'How long will you stay?', en: 'How long will you stay?', isCorrect: false }
+        ],
+        expTh: 'Annie ตอบว่า "ภายในสิ้นเดือนนี้" (By the end of this month) ซึ่งเป็นจุดเวลาที่จะออกเดินทาง คำถามที่สอดคล้องที่สุดคือ "When will you go there?" (เธอจะไปที่นั่นเมื่อไร)',
+        expEn: '"By the end of this month" specifies a departure time, which directly answers "When will you go there?"',
+        trickTh: 'คำตอบบอกเวลา (month / day / o’clock) ให้หาคำถามที่ขึ้นต้นด้วย When ทันที',
+        trickEn: 'A specific time point in the answer always pairs with a "When" question.'
+      },
+      {
+        id: 8,
+        subject: 'eng',
+        stemTh: 'A man: "______"<br/>Staff: "It is about a kilometer away from this station."',
+        stemEn: 'A man: "______"<br/>Staff: "It is about a kilometer away from this station."',
+        clueTh: 'คำตอบระบุระยะทาง ("about a kilometer away") จึงต้องเลือกคำถามที่ถามระยะทาง',
+        clueEn: 'The staff mentions distance ("about a kilometer away"), so choose a distance question.',
+        options: [
+          { key: 'A', th: 'How much does the ticket cost?', en: 'How much does the ticket cost?', isCorrect: false },
+          { key: 'B', th: 'How long is the train journey?', en: 'How long is the train journey?', isCorrect: false },
+          { key: 'C', th: 'How far is the hotel from here?', en: 'How far is the hotel from here?', isCorrect: true },
+          { key: 'D', th: 'How often does the bus arrive?', en: 'How often does the bus arrive?', isCorrect: false }
+        ],
+        expTh: 'วลี "about a kilometer away" บอกระยะห่างเป็นกิโลเมตร จึงต้องถามด้วย "How far is the hotel from here?" (โรงแรมอยู่ห่างจากที่นี่แค่ไหน)',
+        expEn: '"About a kilometer away" expresses distance, which matches "How far is the hotel from here?"',
+        trickTh: 'เห็นหน่วยระยะทาง (meter / kilometer / mile) คู่กับ How far เสมอ',
+        trickEn: 'Distance units (kilometer, meter) pair with "How far".'
+      },
+      {
+        id: 9,
+        subject: 'eng',
+        stemTh: '"I work at a construction site. I design and build house structures. I always wear a hard hat." Who am I?',
+        stemEn: '"I work at a construction site. I design and build house structures. I always wear a hard hat." Who am I?',
+        clueTh: 'พิจารณาคำสำคัญ: construction site (เขตก่อสร้าง), design structures (ออกแบบโครงสร้าง), hard hat (หมวกนิรภัย)',
+        clueEn: 'Focus on keywords: construction site, design structures, and hard hat.',
+        options: [
+          { key: 'A', th: 'A florist', en: 'A florist', isCorrect: false },
+          { key: 'B', th: 'An engineer', en: 'An engineer', isCorrect: true },
+          { key: 'C', th: 'An accountant', en: 'An accountant', isCorrect: false },
+          { key: 'D', th: 'A veterinarian', en: 'A veterinarian', isCorrect: false }
+        ],
+        expTh: 'วิศวกร (engineer) มีหน้าที่ออกแบบและควบคุมการสร้างโครงสร้างอาคารที่เขตก่อสร้างและสวมหมวกนิรภัย ส่วน florist คือช่างจัดดอกไม้, accountant คือนักบัญชี และ veterinarian คือสัตวแพทย์',
+        expEn: 'An engineer designs and builds structures at a construction site and wears a hard hat.',
+        trickTh: 'จับคำว่า construction site + design structure → engineer (วิศวกร)',
+        trickEn: 'Construction site + design structures = engineer.'
+      },
+      {
+        id: 10,
+        subject: 'eng',
+        stemTh: 'You ______ wear a helmet when you ride a motorcycle. It is the traffic rule.',
+        stemEn: 'You ______ wear a helmet when you ride a motorcycle. It is the traffic rule.',
+        clueTh: 'ประโยคหลังย้ำว่าเป็นกฎจราจร ("It is the traffic rule") จึงต้องใช้กริยาช่วยแสดงข้อบังคับ',
+        clueEn: 'The second sentence states "It is the traffic rule," indicating a strict obligation.',
+        options: [
+          { key: 'A', th: 'might', en: 'might', isCorrect: false },
+          { key: 'B', th: 'could', en: 'could', isCorrect: false },
+          { key: 'C', th: 'would', en: 'would', isCorrect: false },
+          { key: 'D', th: 'must', en: 'must', isCorrect: true }
+        ],
+        expTh: 'คำว่า "must" แปลว่า "ต้อง" ใช้กับกฎระเบียบหรือข้อบังคับที่ผู้ขับขี่ต้องปฏิบัติตามอย่างเคร่งครัด',
+        expEn: '"Must" expresses strong obligation required by rules or laws.',
+        trickTh: 'เห็นคำว่า rule / law ให้เลือก must ทันที',
+        trickEn: 'Keywords like "rule" or "law" signal "must".'
+      },
+      {
+        id: 11,
+        subject: 'eng',
+        stemTh: 'If you study hard, you ______ the final examination easily.',
+        stemEn: 'If you study hard, you ______ the final examination easily.',
+        clueTh: 'ประโยคเงื่อนไขแบบที่ 1 (First Conditional): If + V.1, Subject + will + V.inf',
+        clueEn: 'First Conditional structure: If + Present Simple, Subject + will + base verb.',
+        options: [
+          { key: 'A', th: 'passed', en: 'passed', isCorrect: false },
+          { key: 'B', th: 'will pass', en: 'will pass', isCorrect: true },
+          { key: 'C', th: 'would pass', en: 'would pass', isCorrect: false },
+          { key: 'D', th: 'are passing', en: 'are passing', isCorrect: false }
+        ],
+        expTh: 'ประโยคขึ้นต้นด้วย "If you study hard" ซึ่งเป็น Present Simple Tense แสดงเงื่อนไขที่เป็นไปได้ในอนาคต ประโยคผลลัพธ์จึงต้องใช้ Future Simple คือ "will pass"',
+        expEn: 'In First Conditional sentences, an "If + Present Simple" clause takes "will + base verb" in the main clause.',
+        trickTh: 'If + V.1 → คู่กับ will + V.1 เสมอ',
+        trickEn: 'If + V.1 pairs with will + V.1.'
+      },
+      {
+        id: 12,
+        subject: 'eng',
+        stemTh: 'Fahsai broke her leg while she ______ a horse in the field yesterday afternoon.',
+        stemEn: 'Fahsai broke her leg while she ______ a horse in the field yesterday afternoon.',
+        clueTh: 'เหตุการณ์ที่กำลังดำเนินอยู่ในอดีต (while) แล้วมีอีกเหตุการณ์แทรกเข้ามา (broke) ใช้ Past Continuous',
+        clueEn: 'An ongoing past action ("while") interrupted by a sudden past event ("broke") uses Past Continuous.',
+        options: [
+          { key: 'A', th: 'is riding', en: 'is riding', isCorrect: false },
+          { key: 'B', th: 'was riding', en: 'was riding', isCorrect: true },
+          { key: 'C', th: 'has ridden', en: 'has ridden', isCorrect: false },
+          { key: 'D', th: 'will ride', en: 'will ride', isCorrect: false }
+        ],
+        expTh: 'คำเชื่อม "while" (ในขณะที่) ตามด้วยเหตุการณ์ที่กำลังเกิดขึ้นต่อเนื่องในอดีต (yesterday afternoon) โครงสร้างคือ was/were + V.ing สำหรับประธานเอกพจน์ she จึงใช้ "was riding"',
+        expEn: 'Use Past Continuous ("was riding") after "while" for an ongoing past action interrupted by "broke".',
+        trickTh: 'เห็น while + อดีต (yesterday / V.2) → เลือก was/were + V.ing ทันที',
+        trickEn: 'While + past context → was/were + V.ing.'
+      },
+
+      // -------------------- SUBJECT 3: SOCIAL STUDIES (6 ITEMS) --------------------
+      {
+        id: 13,
+        subject: 'soc',
+        stemTh: 'สถานที่สำคัญที่เกิดขึ้นในพุทธประวัติข้อใดต่อไปนี้กล่าว <strong>ไม่ถูกต้อง</strong>',
+        stemEn: 'Which of the following historical sites in the life of the Buddha is stated INCORRECTLY?',
+        clueTh: 'ตรวจสอบชื่อแม่น้ำที่เป็นสถานที่บำเพ็ญทุกกรกิริยาและสถานที่ตรัสรู้ของพระพุทธเจ้า',
+        clueEn: 'Check the name of the river near the site of the Buddha’s enlightenment.',
+        options: [
+          { key: 'A', th: 'สถานที่ประสูติ คือ ใต้ต้นสาละ ณ สวนลุมพินีวัน', en: 'Birthplace: Under Sal trees at Lumbini Grove', isCorrect: false },
+          { key: 'B', th: 'สถานที่บำเพ็ญทุกกรกิริยา คือ ริมฝั่งแม่น้ำเนรัญชรา', en: 'Asceticism site: Banks of the Neranjara River', isCorrect: false },
+          { key: 'C', th: 'สถานที่ตรัสรู้ คือ ใต้ต้นศรีมหาโพธิ์ ริมฝั่งแม่น้ำคงคา', en: 'Enlightenment: Under the Bodhi tree by the Ganges River', isCorrect: true },
+          { key: 'D', th: 'สถานที่แสดงปฐมเทศนา คือ ป่าอิสิปตนมฤคทายวัน', en: 'First Sermon: Deer Park at Isipatana', isCorrect: false }
+        ],
+        expTh: 'พระพุทธเจ้าทรงตรัสรู้ใต้ต้นศรีมหาโพธิ์ ริมฝั่งแม่น้ำเนรัญชรา ตำบลพุทธคยา ไม่ใช่ริมฝั่งแม่น้ำคงคา ดังนั้นข้อ C จึงไม่ถูกต้อง',
+        expEn: 'The Buddha attained enlightenment under the Bodhi tree on the banks of the Neranjara River, not the Ganges River.',
+        trickTh: 'จำแม่นๆ: บำเพ็ญเพียรและตรัสรู้ อยู่ที่ริมแม่น้ำ "เนรัญชรา" ทั้งสองเหตุการณ์',
+        trickEn: 'Both asceticism and enlightenment took place by the Neranjara River.'
+      },
+      {
+        id: 14,
+        subject: 'soc',
+        stemTh: 'หลักธรรมข้อใดต่อไปนี้ <strong>ไม่ใช่</strong> หัวข้อหลักของ "โอวาท 3" อันเป็นหัวใจสำคัญของพระพุทธศาสนา',
+        stemEn: 'Which of the following is NOT one of the three core principles of Ovada Patimokkha (Ovada 3)?',
+        clueTh: 'โอวาท 3 ประกอบด้วยหลักปฏิบัติ 3 ประการเกี่ยวกับความชั่ว ความดี และจิตใจ',
+        clueEn: 'Ovada 3 consists of three principles regarding evil, good deeds, and purifying the mind.',
+        options: [
+          { key: 'A', th: 'การแผ่เมตตาแก่สรรพสัตว์ทั้งปวง', en: 'Spreading loving-kindness to all beings', isCorrect: true },
+          { key: 'B', th: 'การไม่ทำความชั่วทั้งปวงทั้งกาย วาจา ใจ', en: 'Abstaining from all evil deeds', isCorrect: false },
+          { key: 'C', th: 'การทำความดีให้ถึงพร้อมอยู่เสมอ', en: 'Cultivating all wholesome deeds', isCorrect: false },
+          { key: 'D', th: 'การทำจิตใจให้ผ่องใสบริสุทธิ์ปราศจากกิเลส', en: 'Purifying one’s mind from defilements', isCorrect: false }
+        ],
+        expTh: 'โอวาท 3 คือ 1) การไม่ทำความชั่วทั้งปวง 2) การทำความดีให้ถึงพร้อม และ 3) การทำจิตใจให้บริสุทธิ์ผ่องใส ส่วนการมีเมตตาจัดอยู่ในพรหมวิหาร 4 และเบญจธรรม',
+        expEn: 'Ovada 3 comprises abstaining from evil, doing good, and purifying the mind; loving-kindness belongs to Brahmavihara 4.',
+        trickTh: 'โอวาท 3 = ละชั่ว + ทำดี + ทำใจให้บริสุทธิ์ (ไม่มีคำว่าเมตตา)',
+        trickEn: 'Ovada 3 = Avoid evil + Do good + Purify mind.'
+      },
+      {
+        id: 15,
+        subject: 'soc',
+        stemTh: 'เหตุการณ์หรือภารกิจใดต่อไปนี้จัดเป็นบทบาทหน้าที่ของ "รัฐบาลส่วนกลาง" ที่องค์กรปกครองส่วนท้องถิ่นไม่สามารถดำเนินการเองได้',
+        stemEn: 'Which responsibility belongs exclusively to the Central Government rather than Local Administrative Organizations?',
+        clueTh: 'เลือกนโยบายที่มีผลบังคับใช้ในระดับประเทศ ไม่ใช่เฉพาะภายในเขตชุมชนหรือจังหวัดเดียว',
+        clueEn: 'Choose a nationwide policy rather than a community-level municipal service.',
+        options: [
+          { key: 'A', th: 'การจัดเก็บขยะมูลฝอยและสิ่งปฏิกูลในเขตชุมชน', en: 'Collecting municipal garbage within communities', isCorrect: false },
+          { key: 'B', th: 'การจัดสร้างสวนสาธารณะและลานกีฬาในท้องถิ่น', en: 'Building local public parks and sports fields', isCorrect: false },
+          { key: 'C', th: 'การจัดงานสืบสานประเพณีสงกรานต์ประจำจังหวัด', en: 'Organizing provincial Songkran traditions', isCorrect: false },
+          { key: 'D', th: 'การปรับเพิ่มค่าแรงขั้นต่ำและกำหนดนโยบายเศรษฐกิจ', en: 'Adjusting minimum wage and national economic policy', isCorrect: true }
+        ],
+        expTh: 'การปรับเพิ่มค่าแรงขั้นต่ำและการกำหนดนโยบายเศรษฐกิจมหภาคเป็นอำนาจหน้าที่ของรัฐบาลส่วนกลางที่มีผลบังคับใช้ทั่วประเทศ ส่วนข้ออื่นเป็นงานบริการสาธารณะในท้องถิ่น',
+        expEn: 'Minimum wage adjustments and national economic policies are central government duties with nationwide scope.',
+        trickTh: 'งานระดับประเทศ (ค่าแรง เงินตรา กลาโหม ต่างประเทศ) = รัฐบาลส่วนกลาง',
+        trickEn: 'Nationwide policies (wage, currency, defense) = Central Government.'
+      },
+      {
+        id: 16,
+        subject: 'soc',
+        stemTh: 'ข้อความใดต่อไปนี้กล่าว <strong>ไม่ถูกต้อง</strong> เกี่ยวกับหลักการดำเนินงานของสหกรณ์',
+        stemEn: 'Which statement is INCORRECT regarding the core principles of a cooperative?',
+        clueTh: 'สหกรณ์ยึดหลักความเสมอภาคตามระบอบประชาธิปไตยในการออกเสียงลงคะแนนของสมาชิก',
+        clueEn: 'Cooperatives operate on democratic equality regardless of how many shares a member holds.',
+        options: [
+          { key: 'A', th: 'การเปิดรับสมัครสมาชิกต้องเป็นไปด้วยความสมัครใจ', en: 'Membership is voluntary and open to all', isCorrect: false },
+          { key: 'B', th: 'ประธานสหกรณ์คือผู้มีอำนาจสูงสุดเพราะถือหุ้นมากที่สุด', en: 'The president holds supreme power due to owning the most shares', isCorrect: true },
+          { key: 'C', th: 'การดำเนินกิจการสหกรณ์ควบคุมโดยสมาชิกตามหลักประชาธิปไตย', en: 'Democratic member control guides operations', isCorrect: false },
+          { key: 'D', th: 'สมาชิกทุกคนมีส่วนร่วมทางเศรษฐกิจและเสนอความคิดเห็นได้', en: 'All members participate economically and voice opinions', isCorrect: false }
+        ],
+        expTh: 'สหกรณ์ยึดหลักประชาธิปไตย "สมาชิก 1 คน มี 1 เสียงเท่ากัน" ไม่ว่าสมาชิกคนนั้นจะถือหุ้นมากหรือน้อยเพียงใด จึงไม่มีใครมีอำนาจสูงสุดจากจำนวนหุ้น',
+        expEn: 'Cooperatives follow "one member, one vote" regardless of share size, so no single person holds supreme power by shares.',
+        trickTh: 'จำจุดต่างบริษัท vs สหกรณ์: บริษัทนับตามหุ้น แต่สหกรณ์ "1 คน = 1 เสียง"',
+        trickEn: 'Company = votes by shares; Cooperative = 1 person, 1 vote.'
+      },
+      {
+        id: 17,
+        subject: 'soc',
+        stemTh: 'แนวเทือกเขาคู่ใดที่เป็นพรมแดนธรรมชาติกั้นเขตแดนระหว่างประเทศไทยกับประเทศกัมพูชา',
+        stemEn: 'Which pair of mountain ranges forms a natural border between Thailand and Cambodia?',
+        clueTh: 'พรมแดนด้านภาคตะวันออกเฉียงเหนือตอนล่างและภาคตะวันออกของไทยติดกับประเทศกัมพูชา',
+        clueEn: 'Consider the ranges along lower Northeastern and Eastern Thailand bordering Cambodia.',
+        options: [
+          { key: 'A', th: 'เทือกเขาพนมดงรัก และเทือกเขาบรรทัด', en: 'Phnom Dong Rak and Banthat mountain ranges', isCorrect: true },
+          { key: 'B', th: 'เทือกเขาตะนาวศรี และเทือกเขาแดนลาว', en: 'Tenasserim and Daen Lao mountain ranges', isCorrect: false },
+          { key: 'C', th: 'เทือกเขาผีปันน้ำ และเทือกเขาสันกาลาคีรี', en: 'Phi Pan Nam and Sankalakhiri mountain ranges', isCorrect: false },
+          { key: 'D', th: 'เทือกเขาถนนธงชัย และเทือกเขาหลวงพระบาง', en: 'Thanon Thong Chai and Luang Prabang ranges', isCorrect: false }
+        ],
+        expTh: 'เทือกเขาพนมดงรักกั้นพรมแดนไทย–กัมพูชาทางด้านภาคอีสานตอนล่าง และเทือกเขาบรรทัดกั้นพรมแดนไทย–กัมพูชาทางด้านภาคตะวันออก',
+        expEn: 'The Phnom Dong Rak and Banthat mountain ranges form the natural border between Thailand and Cambodia.',
+        trickTh: 'กัมพูชา = พนมดงรัก + บรรทัด | เมียนมา = แดนลาว + ถนนธงชัย + ตะนาวศรี | มาเลเซีย = สันกาลาคีรี',
+        trickEn: 'Cambodia = Phnom Dong Rak + Banthat; Malaysia = Sankalakhiri.'
+      },
+      {
+        id: 18,
+        subject: 'soc',
+        stemTh: 'ข้อใดเป็นสาเหตุรากฐานที่สำคัญที่สุดซึ่งทำให้ประเทศไทยประสบปัญหาความเสื่อมโทรมของทรัพยากรธรรมชาติและสิ่งแวดล้อม',
+        stemEn: 'What is the most fundamental cause behind the degradation of natural resources and the environment in Thailand?',
+        clueTh: 'พิจารณาปัจจัยด้านพฤติกรรมและความตระหนักรู้ของประชากรที่เป็นต้นเหตุของการทำลายทรัพยากร',
+        clueEn: 'Consider human behavior and environmental awareness as the root cause.',
+        options: [
+          { key: 'A', th: 'การพัฒนาทักษะอาชีพของคนในชุมชน', en: 'Developing vocational skills in local communities', isCorrect: false },
+          { key: 'B', th: 'การส่งเสริมการท่องเที่ยวเชิงอนุรักษ์', en: 'Promoting eco-tourism in national parks', isCorrect: false },
+          { key: 'C', th: 'การขาดจิตสำนึกในการอนุรักษ์สิ่งแวดล้อม', en: 'Lack of public awareness in environmental conservation', isCorrect: true },
+          { key: 'D', th: 'การเพิ่มพื้นที่ป่าชุมชนในเขตชนบท', en: 'Expanding community forests in rural areas', isCorrect: false }
+        ],
+        expTh: 'การขาดจิตสำนึกในการอนุรักษ์และเห็นแก่ประโยชน์ส่วนตนของมนุษย์เป็นรากฐานสำคัญที่สุดที่ก่อให้เกิดการบุกรุกป่า การทิ้งขยะ และการใช้ทรัพยากรอย่างฟุ่มเฟือย',
+        expEn: 'Lack of conservation awareness among people is the primary root cause of environmental degradation.',
+        trickTh: 'ปัญหาสิ่งแวดล้อมเกือบทุกชนิดมีต้นตอสำคัญที่สุดคือ "การขาดจิตสำนึกของมนุษย์"',
+        trickEn: 'Human lack of conservation awareness is the core root cause.'
+      },
+
+      // -------------------- SUBJECT 4: SCIENCE (6 ITEMS) --------------------
+      {
+        id: 19,
+        subject: 'sci',
+        stemTh: 'องค์ประกอบในระบบนิเวศข้อใดต่อไปนี้จัดเป็น "ปัจจัยทางกายภาพ (Physical Factor)" ทั้งหมด',
+        stemEn: 'Which group consists entirely of physical (abiotic) factors in an ecosystem?',
+        clueTh: 'ปัจจัยทางกายภาพ คือ องค์ประกอบที่ไม่มีชีวิตในสิ่งแวดล้อม',
+        clueEn: 'Physical (abiotic) factors are non-living environmental components.',
+        options: [
+          { key: 'A', th: 'สาหร่าย จอก และแหนในสระน้ำ', en: 'Algae, water lettuce, and duckweed', isCorrect: false },
+          { key: 'B', th: 'แร่ธาตุ ดิน และจุลินทรีย์ย่อยสลาย', en: 'Minerals, soil, and decomposing microbes', isCorrect: false },
+          { key: 'C', th: 'สารอาหาร ออกซิเจน และพืชน้ำ', en: 'Nutrients, oxygen, and aquatic plants', isCorrect: false },
+          { key: 'D', th: 'อุณหภูมิ แสงสว่าง และความกดดัน', en: 'Temperature, sunlight, and pressure', isCorrect: true }
+        ],
+        expTh: 'อุณหภูมิ แสงสว่าง และความกดดัน เป็นสิ่งไม่มีชีวิตจึงจัดเป็นปัจจัยทางกายภาพ ส่วนสาหร่าย จอก แหน จุลินทรีย์ และพืชน้ำ เป็นสิ่งมีชีวิต (ปัจจัยทางชีวภาพ)',
+        expEn: 'Temperature, sunlight, and pressure are non-living abiotic factors, whereas plants and microbes are biotic.',
+        trickTh: 'ตัดข้อที่มีสิ่งมีชีวิตออก: ข้อ A มีสาหร่าย, ข้อ B มีจุลินทรีย์, ข้อ C มีพืชน้ำ → เหลือข้อ D',
+        trickEn: 'Eliminate options with living things: A (algae), B (microbes), C (plants) → D remains.'
+      },
+      {
+        id: 20,
+        subject: 'sci',
+        stemTh: 'ความสัมพันธ์ของสิ่งมีชีวิตคู่ใดในระบบนิเวศที่จัดเป็น "ภาวะพึ่งพากัน" ซึ่งทั้งสองฝ่ายได้ประโยชน์และแยกจากกันไม่ได้',
+        stemEn: 'Which pair of organisms demonstrates mutualism where both benefit and cannot live apart?',
+        clueTh: 'เลือกคู่สิ่งมีชีวิตที่ต้องอาศัยอยู่ร่วมกันตลอดเวลา หากแยกจากกันจะไม่สามารถดำรงชีวิตอยู่ได้',
+        clueEn: 'Select the pair that depends permanently on each other for survival.',
+        options: [
+          { key: 'A', th: 'กระต่ายกับผักบุ้งในแปลงเกษตร', en: 'A rabbit and morning glory plants', isCorrect: false },
+          { key: 'B', th: 'ต้นกาฝากกับต้นไม้ใหญ่ในป่า', en: 'Mistletoe growing on a large tree', isCorrect: false },
+          { key: 'C', th: 'ปลวกกับโพรโทซัวในลำไส้ปลวก', en: 'Termites and protozoa in their gut', isCorrect: true },
+          { key: 'D', th: 'นกเอี้ยงเกาะบนหลังควายกลางทุ่ง', en: 'A myna bird perching on a buffalo', isCorrect: false }
+        ],
+        expTh: 'โพรโทซัวในลำไส้ปลวกช่วยย่อยเซลลูโลสจากเนื้อไม้ให้ปลวก และได้รับที่อยู่อาศัยกับอาหารจากปลวก ทั้งคู่แยกจากกันไม่ได้ (ภาวะพึ่งพากัน) ส่วนนกเอี้ยงกับควายเป็นภาวะได้ประโยชน์ร่วมกันที่แยกกันได้',
+        expEn: 'Gut protozoa digest cellulose for termites and receive shelter/food in return; neither survives without the other.',
+        trickTh: 'จำคู่คลาสสิกภาวะพึ่งพากัน (+/+ แยกไม่ได้): ปลวกกับโพรโทซัว, ไลเคน (รากับสาหร่าย), แบคทีเรียในปมรากถั่ว',
+        trickEn: 'Classic obligate mutualism pairs: Termite + protozoa, Lichen (fungi + algae).'
+      },
+      {
+        id: 21,
+        subject: 'sci',
+        stemTh: 'เด็กชายต้นน้ำนำขวดน้ำเย็นออกจากตู้เย็นแล้ววางไว้บนโต๊ะ สักครู่มีหยดน้ำเกาะอยู่รอบขวด หยดน้ำนี้เกิดขึ้นได้อย่างไร',
+        stemEn: 'Tonnam took a cold water bottle out of the refrigerator and placed it on a table. Soon, water droplets appeared outside the bottle. How did they form?',
+        clueTh: 'พิจารณาการเปลี่ยนสถานะของไอน้ำที่มีอยู่ในอากาศรอบๆ ขวดเมื่อสัมผัสความเย็น',
+        clueEn: 'Consider the phase change of water vapor present in the surrounding air when cooled.',
+        options: [
+          { key: 'A', th: 'อากาศแห้งเปลี่ยนเป็นน้ำเพราะได้รับความร้อน', en: 'Dry air turns into water when heated', isCorrect: false },
+          { key: 'B', th: 'น้ำในขวดซึมผ่านพลาสติกออกมาด้านนอก', en: 'Water inside seeps through the bottle wall', isCorrect: false },
+          { key: 'C', th: 'ไอน้ำในอากาศควบแน่นเป็นของเหลวเมื่อเย็นลง', en: 'Water vapor in air condenses into liquid when cooled', isCorrect: true },
+          { key: 'D', th: 'น้ำในขวดแข็งตัวแล้วดันไอน้ำออกมาเกาะผิวขวด', en: 'Freezing water pushes vapor onto the surface', isCorrect: false }
+        ],
+        expTh: 'ไอน้ำซึ่งเป็นแก๊สที่ลอยอยู่ในอากาศรอบขวดน้ำเย็น เมื่อสัมผัสกับผิวขวดที่มีอุณหภูมิต่ำกว่าจะสูญเสียความร้อนและควบแน่น (Condensation) เปลี่ยนสถานะเป็นหยดน้ำเกาะอยู่รอบขวด',
+        expEn: 'Water vapor (gas) in the ambient air loses heat upon touching the cold bottle surface and condenses into liquid droplets.',
+        trickTh: 'หยดน้ำข้างแก้วเย็น = ไอน้ำในอากาศคายความร้อน → ควบแน่นเป็นหยดน้ำ',
+        trickEn: 'Droplets on a cold glass = ambient water vapor cooling and condensing.'
+      },
+      {
+        id: 22,
+        subject: 'sci',
+        stemTh: 'การกระทำหรือปรากฏการณ์ในข้อใดต่อไปนี้ <strong>ไม่ใช่</strong> การเปลี่ยนแปลงทางเคมี',
+        stemEn: 'Which of the following processes is NOT a chemical change?',
+        clueTh: 'การเปลี่ยนแปลงทางเคมีจะต้องเกิดสารใหม่ขึ้น ส่วนการละลายหรือการต้มสกัดสีไม่มีสารใหม่เกิดขึ้น',
+        clueEn: 'A chemical change forms new substances, whereas dissolving or boiling to extract pigment does not.',
+        options: [
+          { key: 'A', th: 'การต้มน้ำเกลือผสมกับดอกอัญชัน', en: 'Boiling salt water with butterfly pea flowers', isCorrect: true },
+          { key: 'B', th: 'การหมักกล้วยสุกทิ้งไว้เป็นเวลา 3 สัปดาห์', en: 'Fermenting ripe bananas for 3 weeks', isCorrect: false },
+          { key: 'C', th: 'เนื้อแอปเปิลที่ปอกเปลือกเปลี่ยนเป็นสีน้ำตาล', en: 'Peeled apple flesh turning brown in air', isCorrect: false },
+          { key: 'D', th: 'การจุดเทียนไขจนไส้เทียนไหม้และเกิดควัน', en: 'Burning a candle wick producing smoke', isCorrect: false }
+        ],
+        expTh: 'การต้มน้ำเกลือและดอกอัญชันเป็นการละลายและสกัดสีด้วยน้ำร้อน สารเดิมยังคงอยู่ไม่เกิดสารใหม่ จึงเป็นการเปลี่ยนแปลงทางกายภาพ ส่วนการหมัก การเกิดสีน้ำตาลของผลไม้ และการเผาไหม้ ล้วนเกิดสารใหม่เป็นการเปลี่ยนแปลงทางเคมี',
+        expEn: 'Boiling salt water with butterfly pea flowers only dissolves salt and extracts natural pigment (physical change).',
+        trickTh: 'ละลาย / ต้ม / ระเหย / หลอมเหลว = ทางกายภาพ | เผา / หมัก / ขึ้นสนิม / สุกเน่า = ทางเคมี',
+        trickEn: 'Dissolving/boiling = physical; burning/fermenting/browning = chemical.'
+      },
+      {
+        id: 23,
+        subject: 'sci',
+        stemTh: 'ข้อใดกล่าวถึงประโยชน์ของแรงเสียดทานในชีวิตประจำวันได้ถูกต้อง',
+        stemEn: 'Which statement correctly describes a useful benefit of friction in daily life?',
+        clueTh: 'แรงเสียดทานช่วยต้านการลื่นไถลระหว่างพื้นผิวสัมผัสสองชนิด',
+        clueEn: 'Friction resists slipping between two surfaces in contact.',
+        options: [
+          { key: 'A', th: 'ทำให้เครื่องยนต์ของรถยนต์สิ้นเปลืองน้ำมันมากขึ้น', en: 'Causes car engines to consume more fuel', isCorrect: false },
+          { key: 'B', th: 'ทำให้ดอกยางรถยนต์สึกหรอเร็วกว่าปกติ', en: 'Causes car tire treads to wear out faster', isCorrect: false },
+          { key: 'C', th: 'ช่วยให้เท้าของเรายึดเกาะพื้นและเดินได้โดยไม่ลื่น', en: 'Helps our feet grip the ground so we walk without slipping', isCorrect: true },
+          { key: 'D', th: 'ทำให้ต้องออกแรงเข็นวัตถุหนักบนพื้นขรุขระมากขึ้น', en: 'Requires greater force to push heavy boxes on rough floors', isCorrect: false }
+        ],
+        expTh: 'แรงเสียดทานระหว่างพื้นรองเท้ากับพื้นถนนช่วยยึดเกาะไม่ให้เราลื่นล้มขณะเดินหรือวิ่ง ส่วนตัวเลือกอื่นเป็นผลเสียหรือข้อจำกัดของแรงเสียดทาน',
+        expEn: 'Friction between shoe soles and the ground provides traction so we can walk safely without slipping.',
+        trickTh: 'ประโยชน์ของแรงเสียดทาน: เดินไม่ลื่น, เบรกหยุดรถ, หยิบจับสิ่งของไม่หลุดมือ',
+        trickEn: 'Benefits of friction: walking without slipping, braking vehicles, gripping objects.'
+      },
+      {
+        id: 24,
+        subject: 'sci',
+        stemTh: 'ลิซ่าทดลองเคาะข้างขวดแก้วที่บรรจุน้ำไว้ระดับหนึ่งแล้วพบว่าเสียงที่เกิดขึ้นแหลมเกินไป หากต้องการให้เสียงทุ้มลง ลิซ่าควรทำอย่างไร',
+        stemEn: 'Lisa tapped the side of a glass bottle partially filled with water and found the pitch too high. How can she make the sound lower in pitch?',
+        clueTh: 'การเคาะข้างขวดทำให้ตัวขวดและน้ำสั่นสะเทือน ยิ่งมวลรวมมากขึ้น ความถี่การสั่นจะยิ่งลดลง',
+        clueEn: 'Tapping the bottle vibrates the glass and water; more mass lowers vibration frequency.',
+        options: [
+          { key: 'A', th: 'เติมน้ำเพิ่มลงในขวดแล้วเคาะด้วยแรงเท่าเดิม', en: 'Add more water and tap with the same force', isCorrect: true },
+          { key: 'B', th: 'เทน้ำออกจากขวดบางส่วนแล้วเคาะด้วยแรงเท่าเดิม', en: 'Pour out some water and tap with the same force', isCorrect: false },
+          { key: 'C', th: 'ใช้ระดับน้ำเท่าเดิมแต่เคาะด้วยแรงที่เบากว่าเดิม', en: 'Keep the same water level and tap more gently', isCorrect: false },
+          { key: 'D', th: 'ใช้ระดับน้ำเท่าเดิมแต่เคาะด้วยแรงที่แรงกว่าเดิม', en: 'Keep the same water level and tap harder', isCorrect: false }
+        ],
+        expTh: 'เมื่อเคาะข้างขวด น้ำในขวดจะร่วมสั่นสะเทือนด้วย การเติมน้ำเพิ่มทำให้มวลรวมมากขึ้น ขวดจึงสั่นช้าลง (ความถี่ต่ำลง) เกิดเป็นเสียงที่ทุ้มต่ำลง ส่วนการเคาะแรงหรือเบาเปลี่ยนเฉพาะความดังของเสียง',
+        expEn: 'Adding water increases vibrating mass, lowering frequency and producing a lower pitch. Tapping force only changes loudness.',
+        trickTh: 'เคาะขวด: น้ำมาก = ทุ้ม / น้ำน้อย = แหลม (ตรงข้ามกับการเป่าปากขวด!)',
+        trickEn: 'Tapping bottles: more water = lower pitch; less water = higher pitch.'
+      },
+
+      // -------------------- SUBJECT 5: THAI LANGUAGE (6 ITEMS) --------------------
+      {
+        id: 25,
+        subject: 'thai',
+        stemTh: 'ข้อใดอธิบายความหมายโดยนัยของสำนวนไทยว่า <strong>"ไม้ใกล้ฝั่ง"</strong> ได้ถูกต้องที่สุด',
+        stemEn: 'Which option best explains the figurative meaning of the Thai idiom "Mai Klai Fang" (ไม้ใกล้ฝั่ง)?',
+        clueTh: 'เปรียบเทียบต้นไม้ที่ขึ้นอยู่ริมตลิ่งซึ่งถูกน้ำเซาะรากจนใกล้จะโค่นล้ม กับช่วงวัยของมนุษย์',
+        clueEn: 'Compares a tree on an eroding riverbank about to fall with a stage of human life.',
+        options: [
+          { key: 'A', th: 'ต้นไม้ใหญ่ริมตลิ่งที่ถูกคลื่นกัดเซาะจนเกือบล้ม', en: 'A riverside tree eroded by waves about to fall', isCorrect: false },
+          { key: 'B', th: 'พนักงานอาวุโสที่กำลังจะเกษียณอายุราชการในปีหน้า', en: 'A senior employee retiring next year', isCorrect: false },
+          { key: 'C', th: 'เรือประมงที่ออกหาปลามานานจนใกล้กลับเข้าเทียบท่า', en: 'A fishing boat returning near the shore', isCorrect: false },
+          { key: 'D', th: 'คนชราที่มีอายุมากและใกล้จะเสียชีวิตหรือหมดอายุขัย', en: 'An elderly person of advanced age nearing the end of life', isCorrect: true }
+        ],
+        expTh: 'ความหมายโดยนัยของสำนวน "ไม้ใกล้ฝั่ง" หมายถึง คนชราที่มีอายุมากแล้ว เปรียบเสมือนต้นไม้ที่อยู่ริมฝั่งซึ่งใกล้จะโค่นล้มหรือใกล้จะหมดอายุขัย',
+        expEn: '"Mai Klai Fang" figuratively refers to a very elderly person nearing the end of their life.',
+        trickTh: 'ความหมายโดยนัย = ความหมายแฝงเชิงเปรียบเทียบ ไม่ใช่ความหมายตรงตามตัวอักษร',
+        trickEn: 'Figurative meaning conveys symbolic comparison rather than literal objects.'
+      },
+      {
+        id: 26,
+        subject: 'thai',
+        stemTh: 'คำในข้อใดต่อไปนี้สะกดถูกต้องตามหลักพจนานุกรมทุกคำ',
+        stemEn: 'In which option are all Thai words spelled correctly according to the official dictionary?',
+        clueTh: 'สังเกตคำที่มักเขียนผิดบ่อย เช่น กะเพรา จลาจล ผลัดวันประกันพรุ่ง สังเกต อนุญาต สัญลักษณ์',
+        clueEn: 'Check commonly misspelled words such as กะเพรา, จลาจล, อนุญาต, and สัญลักษณ์.',
+        options: [
+          { key: 'A', th: 'กะเพรา จลาจล ผลัดวันประกันพรุ่ง', en: 'กะเพรา, จลาจล, ผลัดวันประกันพรุ่ง', isCorrect: true },
+          { key: 'B', th: 'กรรมพันธ์ อุตสาหะ สังเกตุ', en: 'กรรมพันธ์, อุตสาหะ, สังเกตุ', isCorrect: false },
+          { key: 'C', th: 'พฤติการณ์ อนุญาติ สัญญาลักษณ์', en: 'พฤติการณ์, อนุญาติ, สัญญาลักษณ์', isCorrect: false },
+          { key: 'D', th: 'ปาฏิหาริย์ เอกฉันท์ พรรณาโวหาร', en: 'ปาฏิหาริย์, เอกฉันท์, พรรณาโวหาร', isCorrect: false }
+        ],
+        expTh: 'ข้อ A สะกดถูกต้องทุกคำ (กะเพรา ไม่มี ร, จลาจล, ผลัดวันประกันพรุ่ง) ส่วนข้อ B ผิดที่ กรรมพันธุ์ และ สังเกต (ไม่มีสระอุ), ข้อ C ผิดที่ อนุญาต (ไม่มีสระอิ) และ สัญลักษณ์, ข้อ D ผิดที่ พรรณนาโวหาร',
+        expEn: 'Option A is completely correct. B misspells กรรมพันธุ์/สังเกต, C misspells อนุญาต/สัญลักษณ์, and D misspells พรรณนาโวหาร.',
+        trickTh: 'จำคำปราบเซียน: กะเพรา (ไม่มี ร), อนุญาต (ไม่มี ิ), สังเกต (ไม่มี ุ)',
+        trickEn: 'Key spellings: กะเพรา (no ร), อนุญาต (no ิ), สังเกต (no ุ).'
+      },
+      {
+        id: 27,
+        subject: 'thai',
+        stemTh: 'ในการย่อความคำประพันธ์ประเภทโคลง ฉันท์ กาพย์ และกลอน ผู้ย่อความควรปฏิบัติสิ่งใดเป็นลำดับแรกสุด',
+        stemEn: 'When summarizing Thai poetry (such as Khlong or Klon), what should be done as the very first step?',
+        clueTh: 'บทร้อยกรองมีคำสัมผัส คำไวพจน์ และโวหารเปรียบเทียบ จึงต้องแปลความหมายให้อยู่ในรูปภาษาธรรมดาก่อน',
+        clueEn: 'Poetry uses rhyme and poetic diction, so it must first be translated into standard prose.',
+        options: [
+          { key: 'A', th: 'ตัดคำสร้อยและคำสัมผัสระหว่างบทออกไปก่อน', en: 'Remove poetic particles and inter-stanza rhymes first', isCorrect: false },
+          { key: 'B', th: 'เปลี่ยนคำสรรพนามบุรุษที่ 1 เป็นบุรุษที่ 3 ทั้งหมด', en: 'Change all first-person pronouns to third-person', isCorrect: false },
+          { key: 'C', th: 'ถอดคำประพันธ์บทร้อยกรองให้เป็นบทร้อยแก้วก่อน', en: 'Paraphrase the poetry into standard prose first', isCorrect: true },
+          { key: 'D', th: 'ตั้งชื่อเรื่องใหม่ให้สอดคล้องกับฉันทลักษณ์เดิม', en: 'Create a new title matching the original meter', isCorrect: false }
+        ],
+        expTh: 'การย่อความคำประพันธ์ร้อยกรอง ต้องเริ่มจากการถอดความหรือแปลความหมายของบทร้อยกรองให้เป็นบทร้อยแก้วที่เข้าใจง่ายเสียก่อน แล้วจึงคัดเลือกใจความสำคัญมาเรียบเรียง',
+        expEn: 'Summarizing poetry begins by paraphrasing the verse into clear prose before extracting key points.',
+        trickTh: 'หลักย่อความร้อยกรอง: "ถอดเป็นร้อยแก้วก่อน → จับใจความ → เรียบเรียงด้วยสำนวนตนเอง"',
+        trickEn: 'Poetry summary flow: Paraphrase to prose → Extract main ideas → Rewrite.'
+      },
+      {
+        id: 28,
+        subject: 'thai',
+        stemTh: 'ข้อความในข้อใดต่อไปนี้มีลักษณะเป็นเพียง <strong>กลุ่มคำ (วลี)</strong> และ <strong>ไม่ใช่</strong> ประโยคที่สมบูรณ์',
+        stemEn: 'Which of the following is merely a noun phrase (วลี) rather than a complete sentence?',
+        clueTh: 'ประโยคที่สมบูรณ์ต้องมีทั้งภาคประธานและภาคแสดง (คำกริยา)',
+        clueEn: 'A complete sentence requires both a subject and a predicate (main verb).',
+        options: [
+          { key: 'A', th: 'คณะกรรมการอาหารและยา', en: 'The Food and Drug Administration', isCorrect: true },
+          { key: 'B', th: 'เธอหยุดพูดเดี๋ยวนี้นะ', en: 'Stop talking right now', isCorrect: false },
+          { key: 'C', th: 'แม่กำลังทำกับข้าวในครัว', en: 'Mother is cooking in the kitchen', isCorrect: false },
+          { key: 'D', th: 'ลมพายุพัดแรงมากเมื่อคืนนี้', en: 'The storm blew very strongly last night', isCorrect: false }
+        ],
+        expTh: '"คณะกรรมการอาหารและยา" เป็นเพียงกลุ่มคำนามที่ขยายต่อกัน ยังไม่มีคำกริยาแสดงอาการจึงไม่เป็นประโยค ส่วนข้อ B เป็นประโยคคำสั่ง, ข้อ C และ D มีภาคประธานและภาคแสดงครบถ้วน',
+        expEn: '"The Food and Drug Administration" is a noun phrase lacking a predicate verb, whereas B, C, and D are complete sentences.',
+        trickTh: 'หา "คำกริยาหลัก" ให้เจอ: ข้อ A มีแต่คำนามล้วน ไม่มีกริยา จึงเป็นกลุ่มคำ',
+        trickEn: 'Look for a main verb: Option A contains only nouns, making it a phrase.'
+      },
+      {
+        id: 29,
+        subject: 'thai',
+        stemTh: 'การใช้คำราชาศัพท์คำว่า <strong>"ทรง"</strong> ในข้อใดต่อไปนี้กล่าว <strong>ไม่ถูกต้อง</strong> ตามหลักภาษาไทย',
+        stemEn: 'Which usage of the royal prefix "Song" (ทรง) is INCORRECT in Thai royal vocabulary?',
+        clueTh: 'ห้ามนำคำว่า "ทรง" ไปวางหน้าคำกริยาที่เป็นคำราชาศัพท์สมบูรณ์อยู่แล้ว',
+        clueEn: 'Never place "ทรง" before verbs that are already complete royal verbs.',
+        options: [
+          { key: 'A', th: 'ทรงฟัง และ ทรงถาม', en: 'ทรงฟัง and ทรงถาม', isCorrect: false },
+          { key: 'B', th: 'ทรงเสวย และ ทรงประทับ', en: 'ทรงเสวย and ทรงประทับ', isCorrect: true },
+          { key: 'C', th: 'ทรงช้าง และ ทรงดนตรี', en: 'ทรงช้าง and ทรงดนตรี', isCorrect: false },
+          { key: 'D', th: 'ทรงพระอักษร และ ทรงกีฬา', en: 'ทรงพระอักษร and ทรงกีฬา', isCorrect: false }
+        ],
+        expTh: 'คำว่า "เสวย" และ "ประทับ" เป็นคำกริยาราชาศัพท์ที่สมบูรณ์อยู่แล้ว จึงห้ามเติม "ทรง" ข้างหน้า (ต้องใช้ว่า เสวย และ ประทับ เฉยๆ) ส่วน ทรงฟัง ทรงถาม ทรงช้าง ทรงดนตรี ใช้ถูกต้องแล้ว',
+        expEn: '"เสวย" and "ประทับ" are already complete royal verbs and must not take the prefix "ทรง".',
+        trickTh: 'จำขึ้นใจ: ทรง + กริยาสามัญ (ทรงฟัง) = ถูก | ทรง + ราชาศัพท์ (ทรงเสวย, ทรงประทับ) = ผิด!',
+        trickEn: 'Rule: ทรง + common verb = OK; ทรง + royal verb (เสวย, ประทับ) = Wrong!'
+      },
+      {
+        id: 30,
+        subject: 'thai',
+        stemTh: 'คำว่า <strong>"ผู้ใหญ่"</strong> ในประโยค "เขาได้รับคำแนะนำที่ดีจากผู้ใหญ่" จัดเป็นการสร้างคำชนิดใดในภาษาไทย',
+        stemEn: 'How is the word "ผู้ใหญ่" (adult/elder) classified in terms of Thai word formation?',
+        clueTh: 'เกิดจากการนำคำนาม ("ผู้") มารวมกับคำวิเศษณ์ ("ใหญ่") แล้วเกิดความหมายใหม่เฉพาะเจาะจง',
+        clueEn: 'Formed by combining a noun ("ผู้") and a modifier ("ใหญ่") to create a new unified meaning.',
+        options: [
+          { key: 'A', th: 'คำซ้อนเพื่อความหมาย', en: 'Semantic compound (คำซ้อน)', isCorrect: false },
+          { key: 'B', th: 'คำซ้ำที่มีการเปลี่ยนเสียง', en: 'Reduplicated word with tone shift (คำซ้ำ)', isCorrect: false },
+          { key: 'C', th: 'คำประสมโดยมีคำนามนำหน้าคำวิเศษณ์', en: 'Compound word: noun + adjective (คำประสม)', isCorrect: true },
+          { key: 'D', th: 'คำมูลหลายพยางค์ที่แยกความหมายไม่ได้', en: 'Polysyllabic root word (คำมูล)', isCorrect: false }
+        ],
+        expTh: '"ผู้ใหญ่" เป็นคำประสมที่เกิดจากคำมูล 2 คำ คือ คำนาม ("ผู้") รวมกับคำวิเศษณ์ ("ใหญ่") เมื่อรวมกันแล้วเกิดความหมายใหม่หมายถึง บุคคลที่มีอายุมากหรือมีตำแหน่งหน้าที่สูงกว่า',
+        expEn: '"ผู้ใหญ่" is a compound word combining the noun "ผู้" and the modifier "ใหญ่" to form a distinct new meaning.',
+        trickTh: 'คำขึ้นต้นด้วย "ผู้ / นัก / ช่าง / หมอ / ของ" + คำอื่นแล้วเกิดความหมายใหม่ = คำประสม',
+        trickEn: 'Prefixes like ผู้, นัก, ช่าง combined with other roots to create new meanings form คำประสม.'
+      }
+    ];
+
+    /* ==========================================================================
+       2. APPLICATION STATE & LOCAL STORAGE MANAGEMENT
+       ========================================================================== */
+    const STORAGE_KEY = 'pjk_tutor_primary_5sub_v1';
+
+    let appState = {
+      lang: 'th',
+      currentFilter: 'all',
+      shuffledQuestions: [],
+      userAnswers: {}, // { [questionId]: selectedOptionIndexInShuffledArray }
+      revealedClues: {} // { [questionId]: boolean }
+    };
+
+    const SUBJECT_META = {
+      math: { th: 'คณิตศาสตร์', en: 'Mathematics', color: '#1d4ed8' },
+      eng:  { th: 'ภาษาอังกฤษ', en: 'English', color: '#0284c7' },
+      soc:  { th: 'สังคมศึกษา', en: 'Social Studies', color: '#b45309' },
+      sci:  { th: 'วิทยาศาสตร์', en: 'Science', color: '#0f766e' },
+      thai: { th: 'ภาษาไทย', en: 'Thai Language', color: '#7e22ce' }
+    };
+
+    /**
+     * Fisher-Yates (Knuth) Unbiased In-Place Shuffle Algorithm
+     */
+    function fisherYatesShuffle(array) {
+      const arr = array.slice();
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        const temp = arr[i];
+        arr[i] = arr[j];
+        arr[j] = temp;
+      }
+      return arr;
+    }
+
+    /**
+     * Builds a fresh shuffled question list where every question's 4 options
+     * are randomly permuted via Fisher-Yates.
+     */
+    function buildShuffledQuestions() {
+      return RAW_QUESTIONS.map((q) => ({
+        ...q,
+        options: fisherYatesShuffle(q.options)
+      }));
+    }
+
+    /**
+     * Loads persisted state from localStorage or initializes fresh shuffled set.
+     */
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (parsed && Array.isArray(parsed.shuffledQuestions) && parsed.shuffledQuestions.length === RAW_QUESTIONS.length) {
+            appState = {
+              lang: parsed.lang || 'th',
+              currentFilter: parsed.currentFilter || 'all',
+              shuffledQuestions: parsed.shuffledQuestions,
+              userAnswers: parsed.userAnswers || {},
+              revealedClues: parsed.revealedClues || {}
+            };
+            return;
+          }
+        }
+      } catch (err) {
+        console.warn('Unable to read localStorage:', err);
+      }
+      appState.shuffledQuestions = buildShuffledQuestions();
+      saveState();
+    }
+
+    /**
+     * Saves current state into localStorage.
+     */
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (err) {
+        console.warn('Unable to save localStorage:', err);
+      }
+    }
+
+    /**
+     * Non-blocking toast notification (never uses alert/confirm).
+     */
+    function showToast(msg) {
+      const toast = document.getElementById('toastBanner');
+      if (!toast) return;
+      toast.textContent = msg;
+      toast.classList.add('show');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        toast.classList.remove('show');
+      }, 2600);
+    }
+
+    /* ==========================================================================
+       3. LANGUAGE SWITCHER (TH / EN) & RESET WITH FISHER-YATES SHUFFLE
+       ========================================================================== */
+    function toggleLanguage() {
+      appState.lang = appState.lang === 'th' ? 'en' : 'th';
+      saveState();
+      applyUILanguage();
+      renderNavigator();
+      renderQuestions();
+      if (document.getElementById('evaluationDashboard').classList.contains('visible')) {
+        updateEvaluationDashboard();
+      }
+      showToast(appState.lang === 'th' ? 'สลับภาษาเป็นภาษาไทยแล้ว (คำตอบและคะแนนยังคงอยู่)' : 'Switched to English (Answers & score preserved)');
+    }
+
+    function resetExamSystem() {
+      try {
+        localStorage.removeItem(STORAGE_KEY);
+      } catch (err) {
+        console.warn(err);
+      }
+      appState.userAnswers = {};
+      appState.revealedClues = {};
+      appState.currentFilter = 'all';
+      appState.shuffledQuestions = buildShuffledQuestions();
+      saveState();
+
+      document.getElementById('evaluationDashboard').classList.remove('visible');
+      setSubjectFilter('all');
+      updateHeaderScore();
+      showToast(
+        appState.lang === 'th'
+          ? 'ล้างข้อมูลเดิมและสลับตำแหน่งตัวเลือกใหม่ทั้งหมดเรียบร้อยแล้ว'
+          : 'Storage cleared and all answer choices re-shuffled!'
+      );
+    }
+
+    function applyUILanguage() {
+      const isTh = appState.lang === 'th';
+      document.documentElement.lang = isTh ? 'th' : 'en';
+
+      document.getElementById('uiBrandBadge').textContent = isTh
+        ? 'ระดับชั้นประถมศึกษาตอนปลาย (ป.4–ป.6) · ครบทั้ง 5 วิชา'
+        : 'Upper Primary Level (Grades 4–6) · All 5 Subjects';
+
+      document.getElementById('uiAppTitle').textContent = isTh
+        ? 'ห้องเรียนเสมือนจริงและคลังข้อสอบครบ 5 วิชา (ป.4–ป.6)'
+        : 'Virtual Classroom & 5-Subject Practice Exam (Grades 4–6)';
+
+      document.getElementById('uiAppAuthor').textContent = isTh
+        ? 'โดย พระจอมเกล้าติวเตอร์'
+        : 'By Phra Chom Klao Tutor (พระจอมเกล้าติวเตอร์)';
+
+      document.getElementById('uiScoreLabel').textContent = isTh ? 'คะแนนสะสม:' : 'Score:';
+      document.getElementById('uiResetText').textContent = isTh ? 'เริ่มใหม่และสลับตัวเลือก' : 'Reset & Reshuffle';
+
+      document.getElementById('simSectionHeading').textContent = isTh
+        ? 'สื่อการสอนจำลองเชิงโต้ตอบครบทั้ง 5 วิชา (ทดลองปรับค่าได้จริง)'
+        : 'Interactive Virtual Teaching Tools Across All 5 Subjects';
+
+      document.getElementById('lessonSectionHeading').textContent = isTh
+        ? 'สรุปเนื้อหาบทเรียนเจาะลึก เทคนิคการจำ และกระบวนการคิดทั้ง 5 วิชา'
+        : 'Comprehensive Lesson Summaries, Memory Tricks & Thought Processes';
+
+      document.getElementById('examWorkspaceHeading').textContent = isTh
+        ? 'สนามสอบจำลองครบทั้ง 5 วิชา (30 ข้อ) พร้อมกระดานทดเลข'
+        : '5-Subject Practice Exam (30 Questions) & Interactive Whiteboard';
+
+      document.getElementById('btnSubmitExam').textContent = isTh
+        ? '📊 ส่งข้อสอบและดูผลวิเคราะห์เชิงลึก'
+        : '📊 Submit Exam & View Deep Performance Analytics';
+
+      document.getElementById('uiWbTitle').textContent = isTh ? '✏️ กระดานทดเลข / วาดภาพ' : '✏️ Scratchpad Whiteboard';
+      document.getElementById('uiWbClear').textContent = isTh ? 'ล้างกระดาน' : 'Clear';
+      document.getElementById('uiWbHint').textContent = isTh
+        ? 'รองรับทั้งเมาส์และหน้าจอสัมผัส (Touch) สำหรับทดคำนวณ'
+        : 'Supports mouse & touch gestures for calculations';
+
+      document.getElementById('evalHeading').textContent = isTh
+        ? 'รายงานสรุปผลคะแนนและวิเคราะห์จุดเด่น–จุดที่ควรพัฒนา'
+        : 'Score Summary Report & Strengths / Improvement Analysis';
+
+      // Update filter button labels
+      const filterLabels = {
+        all: isTh ? 'ทั้งหมด (30 ข้อ)' : 'All (30)',
+        math: isTh ? 'คณิตศาสตร์ (6)' : 'Math (6)',
+        eng: isTh ? 'ภาษาอังกฤษ (6)' : 'English (6)',
+        soc: isTh ? 'สังคมศึกษา (6)' : 'Social (6)',
+        sci: isTh ? 'วิทยาศาสตร์ (6)' : 'Science (6)',
+        thai: isTh ? 'ภาษาไทย (6)' : 'Thai (6)'
+      };
+      document.querySelectorAll('#examFilterBar .filter-btn').forEach((btn) => {
+        const f = btn.getAttribute('data-filter');
+        if (filterLabels[f]) btn.textContent = filterLabels[f];
+      });
+    }
+
+    /* ==========================================================================
+       4. VIRTUAL TEACHING SIMULATORS (5 SUBJECTS)
+       ========================================================================== */
+    function switchSimTab(sub) {
+      document.querySelectorAll('#simTabs .tab-btn').forEach((b) => {
+        b.classList.toggle('active', b.getAttribute('data-sub') === sub);
+      });
+      document.querySelectorAll('.sim-panel').forEach((p) => {
+        p.classList.toggle('active', p.id === `sim-${sub}`);
+      });
+    }
+
+    function gcd(a, b) {
+      a = Math.abs(Math.floor(a)) || 1;
+      b = Math.abs(Math.floor(b)) || 1;
+      while (b !== 0) {
+        const t = b;
+        b = a % b;
+        a = t;
+      }
+      return a;
+    }
+
+    function lcm(a, b) {
+      return (a * b) / gcd(a, b);
+    }
+
+    function runMathGcdSim() {
+      const a = Math.max(1, parseInt(document.getElementById('mathA').value, 10) || 20);
+      const b = Math.max(1, parseInt(document.getElementById('mathB').value, 10) || 60);
+      const c = Math.max(1, parseInt(document.getElementById('mathC').value, 10) || 90);
+      const g = gcd(gcd(a, b), c);
+      const l = lcm(lcm(a, b), c);
+      const p1 = l / a;
+      const p2 = l / b;
+      const p3 = l / c;
+      document.getElementById('mathGcdOutput').innerHTML = `
+        ห.ร.ม. ของ (${a}, ${b}, ${c}) = <strong>${g}</strong> | ค.ร.น. = <strong>${l}</strong><br/>
+        หากต่อท่อให้ยาวเท่ากันที่ ${l} หน่วย ใช้ท่อทั้งหมด = ${p1} + ${p2} + ${p3} = <strong>${p1 + p2 + p3} ท่อน</strong>
+      `;
+    }
+
+    function updateTrapezoidSim() {
+      const a = Math.max(1, parseFloat(document.getElementById('trapA').value) || 5);
+      const b = Math.max(1, parseFloat(document.getElementById('trapB').value) || 10);
+      const h = Math.max(1, parseFloat(document.getElementById('trapH').value) || 8);
+      const area = 0.5 * h * (a + b);
+
+      document.getElementById('trapTxtTop').textContent = `a = ${a}`;
+      document.getElementById('trapTxtBot').textContent = `b = ${b}`;
+      document.getElementById('trapTxtH').textContent = `h = ${h}`;
+
+      const topW = Math.min(140, Math.max(40, a * 10));
+      const botW = Math.min(200, Math.max(60, b * 12));
+      const x1 = 130 - topW / 2;
+      const x2 = 130 + topW / 2;
+      const x3 = 130 + botW / 2;
+      const x4 = 130 - botW / 2;
+      document.getElementById('trapPoly').setAttribute('points', `${x1},20 ${x2},20 ${x3},90 ${x4},90`);
+      document.getElementById('trapHeightLine').setAttribute('x1', x1);
+      document.getElementById('trapHeightLine').setAttribute('x2', x1);
+      document.getElementById('trapTxtH').setAttribute('x', x1 + 6);
+
+      document.getElementById('trapAreaOutput').innerHTML = `
+        สูตร: <span class="frac"><span class="num">1</span><span class="den">2</span></span> × สูง × (ผลบวกด้านคู่ขนาน) = <span class="frac"><span class="num">1</span><span class="den">2</span></span> × ${h} × (${a} + ${b}) = <strong>${area} ตารางหน่วย</strong>
+      `;
+    }
+
+    function updateEngSim() {
+      const val = document.getElementById('engIfCondition').value;
+      const map = {
+        study: 'If you study hard, you <strong>will pass</strong> the examination.',
+        rain: 'If it rains tomorrow, we <strong>will stay</strong> at home.',
+        exercise: 'If she exercises every day, she <strong>will be</strong> healthy.'
+      };
+      document.getElementById('engIfOutput').innerHTML = `
+        <strong>โครงสร้าง:</strong> If + Present Simple (V.1), Subject + <strong>will + V.inf</strong><br/>
+        <strong>ประโยคสมบูรณ์:</strong> ${map[val]}
+      `;
+    }
+
+    function updateEngModalSim() {
+      const val = document.getElementById('engModalScenario').value;
+      const map = {
+        rule: '<strong>คำตอบที่เหมาะสม:</strong> <strong>must</strong> (You <u>must</u> wear a helmet when you ride a motorcycle.)<br/><strong>เหตุผล:</strong> ใช้ <em>must</em> เมื่อเป็นกฎระเบียบหรือข้อบังคับที่จำเป็นต้องปฏิบัติตาม',
+        distance: '<strong>คำถามที่เหมาะสม:</strong> <strong>How far is the hotel from here?</strong><br/><strong>เหตุผล:</strong> เมื่อคำตอบบอกระยะทาง (kilometer / meter) ต้องถามด้วย <em>How far</em>',
+        farewell: '<strong>สำนวนอวยพร:</strong> <strong>Bon voyage!</strong> (เดินทางโดยสวัสดิภาพ)<br/><strong>เหตุผล:</strong> ใช้กล่าวอวยพรผู้ที่กำลังจะเดินทางไกลไปต่างประเทศ'
+      };
+      document.getElementById('engModalOutput').innerHTML = map[val];
+    }
+
+    function updateSocFactSim() {
+      const val = document.getElementById('socFactSelect').value;
+      const map = {
+        f1: '<strong>ผลการวิเคราะห์: เป็นข้อเท็จจริง (Fact)</strong><br/><strong>เหตุผล:</strong> สามารถตรวจสอบที่ตั้งทางภูมิศาสตร์ได้แน่นอน ไม่ขึ้นอยู่กับความรู้สึกส่วนบุคคล',
+        f2: '<strong>ผลการวิเคราะห์: เป็นข้อเท็จจริง (Fact)</strong><br/><strong>เหตุผล:</strong> เป็นเหตุการณ์ทางประวัติศาสตร์ที่มีหลักฐานยืนยันปี พ.ศ. 2540 ชัดเจน',
+        o1: '<strong>ผลการวิเคราะห์: เป็นข้อคิดเห็น (Opinion)</strong><br/><strong>เหตุผล:</strong> มีคำประเมินคุณค่าเชิงความรู้สึก ("มากที่สุด") ซึ่งแต่ละคนอาจเห็นต่างกัน',
+        o2: '<strong>ผลการวิเคราะห์: เป็นข้อคิดเห็น (Opinion)</strong><br/><strong>เหตุผล:</strong> ความรู้สึกว่าสีใดทรงพลังที่สุดขึ้นอยู่กับมุมมองของแต่ละบุคคล'
+      };
+      document.getElementById('socFactOutput').innerHTML = map[val];
+    }
+
+    function updateSocGovSim() {
+      const val = document.getElementById('socGovSelect').value;
+      const map = {
+        central: '<strong>หน่วยงานรับผิดชอบ: รัฐบาลส่วนกลาง (Central Government)</strong><br/><strong>เหตุผล:</strong> เป็นนโยบายที่มีผลบังคับใช้ทั่วประเทศ ต้องอาศัยอำนาจบริหารระดับชาติ',
+        local1: '<strong>หน่วยงานรับผิดชอบ: องค์กรปกครองส่วนท้องถิ่น (เทศบาล / อบต.)</strong><br/><strong>เหตุผล:</strong> เป็นการดูแลความสะอาดและสิ่งแวดล้อมใกล้ตัวประชาชนในพื้นที่',
+        local2: '<strong>หน่วยงานรับผิดชอบ: องค์กรปกครองส่วนท้องถิ่น</strong><br/><strong>เหตุผล:</strong> ท้องถิ่นจัดสรรงบประมาณพัฒนาคุณภาพชีวิตและพื้นที่พักผ่อนของคนในชุมชน'
+      };
+      document.getElementById('socGovOutput').innerHTML = map[val];
+    }
+
+    function updateSciTempSim() {
+      const t = parseInt(document.getElementById('sciTempSlider').value, 10);
+      document.getElementById('sciTempVal').textContent = `${t} °C`;
+      const out = document.getElementById('sciTempOutput');
+      if (t <= 18) {
+        out.innerHTML = `
+          <strong>สถานะ (${t} °C): เกิดการควบแน่น (Condensation) — มีหยดน้ำเกาะรอบขวด!</strong><br/>
+          ไอน้ำในอากาศรอบขวด (แก๊ส) สูญเสียความร้อนเมื่อสัมผัสผิวขวดเย็น จึงเปลี่ยนสถานะเป็นหยดน้ำ (ของเหลว) เกาะรอบขวด
+        `;
+      } else {
+        out.innerHTML = `
+          <strong>สถานะ (${t} °C): ไม่เกิดหยดน้ำควบแน่นชัดเจน</strong><br/>
+          อุณหภูมิผิวขวดใกล้เคียงกับอากาศโดยรอบ ไอน้ำในอากาศจึงยังไม่คายความร้อนจนกลั่นตัวเป็นหยดน้ำ
+        `;
+      }
+    }
+
+    function updateSciLabSim() {
+      const val = document.getElementById('sciLabSelect').value;
+      const map = {
+        bat_ok: '<strong>ผลลัพธ์: หลอดไฟฟ้าสว่างมากขึ้น</strong><br/><strong>หลักการ:</strong> การต่อเซลล์ไฟฟ้าแบบอนุกรม (ขั้วต่างกันสัมผัสกัน) ช่วยเสริมแรงดันไฟฟ้าในวงจร',
+        bat_bad: '<strong>ผลลัพธ์: หลอดไฟฟ้าไม่สว่าง (แรงดันหักล้างกัน)</strong><br/><strong>หลักการ:</strong> การต่อขั้วเหมือนกันชนกันทำให้กระแสไฟฟ้าไม่สามารถไหลครบวงจรได้',
+        sound_high: '<strong>วิธีแก้ไข: เติมน้ำเพิ่มลงในขวดแล้วเคาะด้วยแรงเท่าเดิม</strong><br/><strong>หลักการ:</strong> มวลน้ำที่เพิ่มขึ้นทำให้ขวดสั่นช้าลง (ความถี่ลดลง) เสียงจึงทุ้มต่ำลง'
+      };
+      document.getElementById('sciLabOutput').innerHTML = map[val];
+    }
+
+    function updateThaiRoyalSim() {
+      const val = document.getElementById('thaiRoyalSelect').value;
+      const map = {
+        ok1: '<strong>ผลการตรวจสอบ: ถูกต้องตามหลักราชาศัพท์</strong><br/><strong>เหตุผล:</strong> คำว่า "ฟัง" และ "ถาม" เป็นคำกริยาสามัญ เมื่อใช้กับพระมหากษัตริย์จึงเติมคำว่า "ทรง" ข้างหน้าได้',
+        ok2: '<strong>ผลการตรวจสอบ: ถูกต้องตามหลักราชาศัพท์</strong><br/><strong>เหตุผล:</strong> "ช้าง" และ "ดนตรี" เป็นคำนามสามัญ สามารถเติม "ทรง" ข้างหน้าเพื่อทำให้เป็นกริยาราชาศัพท์ได้',
+        ok3: '<strong>ผลการตรวจสอบ: ถูกต้องตามหลักราชาศัพท์</strong><br/><strong>เหตุผล:</strong> เป็นคำกริยาราชาศัพท์ที่สมบูรณ์ในตัวเอง ไม่ต้องเติม "ทรง" นำหน้า',
+        bad1: '<strong>ผลการตรวจสอบ: ❌ ใช้ไม่ถูกต้อง!</strong><br/><strong>เหตุผล:</strong> "เสวย" "ประทับ" และ "เสด็จ" เป็นคำราชาศัพท์อยู่แล้ว ห้ามเติมคำว่า "ทรง" นำหน้าเด็ดขาด'
+      };
+      document.getElementById('thaiRoyalOutput').innerHTML = map[val];
+    }
+
+    function updateThaiPhraseSim() {
+      const val = document.getElementById('thaiPhraseSelect').value;
+      const map = {
+        phrase: '<strong>ประเภท: กลุ่มคำ (วลี) — ไม่ใช่ประโยค</strong><br/><strong>เหตุผล:</strong> มีเพียงภาคประธาน (คำนามขยายกัน) แต่ไม่มีภาคแสดง (กริยา) จึงยังไม่เป็นประโยคสมบูรณ์',
+        sent1: '<strong>ประเภท: ประโยคบอกเล่าสมบูรณ์</strong><br/><strong>โครงสร้าง:</strong> แม่ (ประธาน) + กำลังทำ (กริยา) + กับข้าว (กรรม)',
+        sent2: '<strong>ประเภท: ประโยคคำสั่งสมบูรณ์</strong><br/><strong>โครงสร้าง:</strong> เธอ (ประธาน) + หยุด (กริยา) + เดี๋ยวนี้นะ (ส่วนขยาย)',
+        sent3: '<strong>ประเภท: ประโยคบอกเล่าสมบูรณ์</strong><br/><strong>โครงสร้าง:</strong> ลมพายุ (ประธาน) + พัด (กริยา) + แรงมาก (ขยายกริยา)'
+      };
+      document.getElementById('thaiPhraseOutput').innerHTML = map[val];
+    }
+
+    /* ==========================================================================
+       5. LESSON SUMMARY TAB SWITCHER
+       ========================================================================== */
+    function switchLessonTab(sub) {
+      document.querySelectorAll('#lessonTabs .tab-btn').forEach((b) => {
+        b.classList.toggle('active', b.getAttribute('data-sub') === sub);
+      });
+      document.querySelectorAll('.lesson-pane').forEach((p) => {
+        p.classList.toggle('active', p.id === `lesson-${sub}`);
+      });
+    }
+
+    /* ==========================================================================
+       6. EXAM RENDERING, FILTERING, NAVIGATION & INTERACTIVE GRADING
+       ========================================================================== */
+    function setSubjectFilter(filter) {
+      appState.currentFilter = filter;
+      saveState();
+
+      document.querySelectorAll('#examFilterBar .filter-btn').forEach((btn) => {
+        btn.classList.toggle('active', btn.getAttribute('data-filter') === filter);
+      });
+
+      renderNavigator();
+      renderQuestions();
+    }
+
+    function renderNavigator() {
+      const nav = document.getElementById('questionNavigator');
+      if (!nav) return;
+
+      nav.innerHTML = appState.shuffledQuestions
+        .map((q, idx) => {
+          const chosenIdx = appState.userAnswers[q.id];
+          let statusClass = '';
+          if (chosenIdx !== undefined) {
+            const isRight = q.options[chosenIdx] && q.options[chosenIdx].isCorrect;
+            statusClass = isRight ? 'correct' : 'wrong';
+          }
+          const filteredOut = appState.currentFilter !== 'all' && q.subject !== appState.currentFilter ? 'filtered-out' : '';
+          return `
+            <button
+              type="button"
+              class="nav-item ${statusClass} ${filteredOut}"
+              onclick="jumpToQuestion(${q.id})"
+              title="ข้อที่ ${idx + 1}"
+            >${idx + 1}</button>
+          `;
+        })
+        .join('');
+    }
+
+    function jumpToQuestion(qId) {
+      const targetQ = appState.shuffledQuestions.find((item) => item.id === qId);
+      if (targetQ && appState.currentFilter !== 'all' && targetQ.subject !== appState.currentFilter) {
+        setSubjectFilter('all');
+      }
+      const el = document.getElementById(`q-card-${qId}`);
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    }
+
+    function renderQuestions() {
+      const list = document.getElementById('questionsList');
+      if (!list) return;
+
+      const isTh = appState.lang === 'th';
+      const labels = ['1', '2', '3', '4'];
+
+      const visibleQuestions = appState.shuffledQuestions.filter(
+        (q) => appState.currentFilter === 'all' || q.subject === appState.currentFilter
+      );
+
+      list.innerHTML = visibleQuestions
+        .map((q) => {
+          const chosenIdx = appState.userAnswers[q.id];
+          const isAnswered = chosenIdx !== undefined;
+          const isCorrect = isAnswered && q.options[chosenIdx] && q.options[chosenIdx].isCorrect;
+          const cardStateClass = isAnswered ? (isCorrect ? 'answered-correct' : 'answered-wrong') : '';
+          const clueVisible = !!appState.revealedClues[q.id];
+          const subTitle = SUBJECT_META[q.subject][isTh ? 'th' : 'en'];
+
+          const optionsHtml = q.options
+            .map((opt, optIdx) => {
+              let optClass = '';
+              if (isAnswered) {
+                if (optIdx === chosenIdx && opt.isCorrect) {
+                  optClass = 'chosen-correct';
+                } else if (optIdx === chosenIdx && !opt.isCorrect) {
+                  optClass = 'chosen-wrong';
+                } else if (opt.isCorrect) {
+                  optClass = 'reveal-correct';
+                }
+              }
+              return `
+                <button
+                  type="button"
+                  class="opt-btn ${optClass}"
+                  onclick="selectOption(${q.id}, ${optIdx})"
+                >
+                  <span class="opt-label">${labels[optIdx]}</span>
+                  <span>${isTh ? opt.th : opt.en}</span>
+                </button>
+              `;
+            })
+            .join('');
+
+          const statusHeadline = isAnswered
+            ? isCorrect
+              ? isTh
+                ? '✅ ถูกต้อง! ยอดเยี่ยมมาก'
+                : '✅ Correct! Well done.'
+              : isTh
+              ? '❌ ยังไม่ถูกต้อง — ดูคำอธิบายด้านล่าง'
+              : '❌ Incorrect — Review the explanation below.'
+            : '';
+
+          return `
+            <article class="q-card ${cardStateClass}" id="q-card-${q.id}">
+              <div class="q-top">
+                <div class="q-badges">
+                  <span class="q-num-badge">${isTh ? `ข้อที่ ${q.id}` : `Q.${q.id}`}</span>
+                  <span class="q-sub-badge" data-sub="${q.subject}">${subTitle}</span>
+                </div>
+                <button type="button" class="btn-clue" onclick="toggleClue(${q.id})">
+                  💡 ${clueVisible ? (isTh ? 'ซ่อนคำใบ้' : 'Hide Clue') : (isTh ? 'คำใบ้ (Clue)' : 'Show Clue')}
+                </button>
+              </div>
+
+              <div class="q-stem">${isTh ? q.stemTh : q.stemEn}</div>
+
+              <div class="clue-box ${clueVisible ? 'visible' : ''}">
+                <strong>💡 ${isTh ? 'คำใบ้:' : 'Clue:'}</strong> ${isTh ? q.clueTh : q.clueEn}
+              </div>
+
+              <div class="options-grid">
+                ${optionsHtml}
+              </div>
+
+              <div class="explanation-box ${isAnswered ? 'visible' : ''}">
+                <div class="exp-status ${isCorrect ? 'ok' : 'no'}">${statusHeadline}</div>
+                <div class="exp-detail">
+                  <strong>${isTh ? 'คำอธิบายละเอียด:' : 'Explanation:'}</strong> ${isTh ? q.expTh : q.expEn}
+                </div>
+                <div class="fast-trick">
+                  <strong>⚡ ${isTh ? 'วิธีคิดลัด / เทคนิคคิดเร็ว:' : 'Fast Trick:'}</strong> ${isTh ? q.trickTh : q.trickEn}
+                </div>
+              </div>
+            </article>
+          `;
+        })
+        .join('');
+    }
+
+    function selectOption(qId, optIdx) {
+      appState.userAnswers[qId] = optIdx;
+      saveState();
+      updateHeaderScore();
+      renderNavigator();
+      renderQuestions();
+      if (document.getElementById('evaluationDashboard').classList.contains('visible')) {
+        updateEvaluationDashboard();
+      }
+    }
+
+    function toggleClue(qId) {
+      appState.revealedClues[qId] = !appState.revealedClues[qId];
+      saveState();
+      renderQuestions();
+    }
+
+    function updateHeaderScore() {
+      let score = 0;
+      appState.shuffledQuestions.forEach((q) => {
+        const chosenIdx = appState.userAnswers[q.id];
+        if (chosenIdx !== undefined && q.options[chosenIdx] && q.options[chosenIdx].isCorrect) {
+          score += 1;
+        }
+      });
+      document.getElementById('headerScoreVal').textContent = `${score} / ${RAW_QUESTIONS.length}`;
+    }
+
+    /* ==========================================================================
+       7. EVALUATION & ANALYSIS DASHBOARD
+       ========================================================================== */
+    function showEvaluationDashboard() {
+      const dash = document.getElementById('evaluationDashboard');
+      dash.classList.add('visible');
+      updateEvaluationDashboard();
+      dash.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function updateEvaluationDashboard() {
+      const isTh = appState.lang === 'th';
+      let totalCorrect = 0;
+      let totalAnswered = 0;
+
+      const subStats = {
+        math: { correct: 0, total: 6 },
+        eng:  { correct: 0, total: 6 },
+        soc:  { correct: 0, total: 6 },
+        sci:  { correct: 0, total: 6 },
+        thai: { correct: 0, total: 6 }
+      };
+
+      appState.shuffledQuestions.forEach((q) => {
+        const chosenIdx = appState.userAnswers[q.id];
+        if (chosenIdx !== undefined) {
+          totalAnswered += 1;
+          if (q.options[chosenIdx] && q.options[chosenIdx].isCorrect) {
+            totalCorrect += 1;
+            subStats[q.subject].correct += 1;
+          }
+        }
+      });
+
+      const pct = Math.round((totalCorrect / RAW_QUESTIONS.length) * 100);
+      document.getElementById('kpiTotalScore').textContent = `${totalCorrect} / 30`;
+      document.getElementById('kpiPercentVal').textContent = `${pct}%`;
+      document.getElementById('kpiAnsweredVal').textContent = isTh ? `${totalAnswered} / 30 ข้อ` : `${totalAnswered} / 30`;
+
+      let levelText = '';
+      if (pct >= 80) levelText = isTh ? 'ดีเยี่ยม (Excellent)' : 'Excellent';
+      else if (pct >= 60) levelText = isTh ? 'ดี (Good)' : 'Good';
+      else if (pct >= 40) levelText = isTh ? 'ปานกลาง (Fair)' : 'Fair';
+      else levelText = isTh ? 'ควรทบทวนเพิ่ม' : 'Needs Review';
+      document.getElementById('kpiLevelVal').textContent = levelText;
+
+      // Render Bar Chart
+      const chartContainer = document.getElementById('subjectChartRows');
+      chartContainer.innerHTML = Object.keys(subStats)
+        .map((subKey) => {
+          const st = subStats[subKey];
+          const subPct = Math.round((st.correct / st.total) * 100);
+          const meta = SUBJECT_META[subKey];
+          return `
+            <div class="chart-row">
+              <span>${isTh ? meta.th : meta.en}</span>
+              <div class="bar-track">
+                <div class="bar-fill" style="width:${subPct}%;background:${meta.color};"></div>
+              </div>
+              <span style="text-align:right;">${st.correct}/${st.total} (${subPct}%)</span>
+            </div>
+          `;
+        })
+        .join('');
+
+      // Strengths & Improvements
+      const strengths = [];
+      const improvements = [];
+      const reviewGuides = {
+        math: isTh ? 'ทบทวนเรื่อง ห.ร.ม./ค.ร.น., อัตราส่วนต่อเนื่อง, ร้อยละซ้อน และสูตรพื้นที่รูปเรขาคณิต' : 'Review LCM/GCD, compound ratios, successive percentages, and area formulas.',
+        eng: isTh ? 'ทบทวนโครงสร้าง If-Clause แบบที่ 1, Modal Verbs (must) และ Wh-Questions ในบทสนทนา' : 'Review First Conditionals, modal verbs, and conversational Wh-questions.',
+        soc: isTh ? 'ทบทวนพุทธประวัติ, โอวาท 3, หลักประชาธิปไตยในสหกรณ์ และพรมแดนธรรมชาติของไทย' : 'Review Buddhist history, Ovada 3, cooperative democracy, and Thai mountain borders.',
+        sci: isTh ? 'ทบทวนปัจจัยทางกายภาพ, การควบแน่นของไอน้ำ, การเปลี่ยนแปลงทางเคมี และความถี่เสียง' : 'Review abiotic factors, condensation, chemical changes, and pitch vs. mass.',
+        thai: isTh ? 'ทบทวนการใช้คำราชาศัพท์ "ทรง", การแยกกลุ่มคำกับประโยค, คำประสม และการย่อความร้อยกรอง' : 'Review royal prefix "ทรง", phrase vs. sentence, compound words, and poetry summary.'
+      };
+
+      Object.keys(subStats).forEach((subKey) => {
+        const st = subStats[subKey];
+        const name = isTh ? SUBJECT_META[subKey].th : SUBJECT_META[subKey].en;
+        if (st.correct >= 4) {
+          strengths.push(
+            isTh
+              ? `<strong>${name} (${st.correct}/${st.total} คะแนน):</strong> ทำได้โดดเด่น มีความเข้าใจหลักการและวิเคราะห์โจทย์ได้แม่นยำ`
+              : `<strong>${name} (${st.correct}/${st.total}):</strong> Strong grasp of core concepts and accurate reasoning.`
+          );
+        } else {
+          improvements.push(
+            isTh
+              ? `<strong>${name} (${st.correct}/${st.total} คะแนน):</strong> ${reviewGuides[subKey]}`
+              : `<strong>${name} (${st.correct}/${st.total}):</strong> ${reviewGuides[subKey]}`
+          );
+        }
+      });
+
+      if (strengths.length === 0) {
+        strengths.push(
+          isTh
+            ? 'ผู้เรียนกำลังเริ่มต้นฝึกฝน แนะนำให้ทดลองทำข้อสอบให้ครบทั้ง 30 ข้อและอ่านคำอธิบายละเอียดทุกข้อเพื่อสร้างพื้นฐานที่มั่นคง'
+            : 'Great start! Complete all 30 questions and review the step-by-step explanations to build mastery.'
+        );
+      }
+      if (improvements.length === 0) {
+        improvements.push(
+          isTh
+            ? 'ยอดเยี่ยมมาก! ผู้เรียนทำคะแนนได้สูงกว่าเกณฑ์ทุกวิชา สามารถกดปุ่ม "เริ่มใหม่และสลับตัวเลือก" เพื่อท้าทายความแม่นยำซ้ำอีกครั้ง'
+            : 'Outstanding! You scored well across every subject. Click Reset & Reshuffle to practice again.'
+        );
+      }
+
+      document.getElementById('strengthList').innerHTML = strengths.map((s) => `<li>${s}</li>`).join('');
+      document.getElementById('improveList').innerHTML = improvements.map((i) => `<li>${i}</li>`).join('');
+    }
+
+    /* ==========================================================================
+       8. MOBILE TWO-FRAME SWITCHER & HTML5 CANVAS WHITEBOARD
+       ========================================================================== */
+    function switchMobilePane(pane) {
+      const examPane = document.getElementById('paneExam');
+      const boardPane = document.getElementById('paneBoard');
+      const btnExam = document.getElementById('mobBtnExam');
+      const btnBoard = document.getElementById('mobBtnBoard');
+
+      if (pane === 'exam') {
+        examPane.classList.remove('mobile-hidden');
+        boardPane.classList.add('mobile-hidden');
+        btnExam.classList.add('active');
+        btnBoard.classList.remove('active');
+      } else {
+        examPane.classList.add('mobile-hidden');
+        boardPane.classList.remove('mobile-hidden');
+        btnExam.classList.remove('active');
+        btnBoard.classList.add('active');
+        resizeWhiteboardCanvas();
+      }
+    }
+
+    let wbCanvas, wbCtx;
+    let isDrawing = false;
+    let penColor = '#0f172a';
+    let penSize = 4;
+    let penMode = 'pen'; // 'pen' | 'eraser'
+
+    function initWhiteboard() {
+      wbCanvas = document.getElementById('whiteboardCanvas');
+      if (!wbCanvas) return;
+      wbCtx = wbCanvas.getContext('2d');
+      resizeWhiteboardCanvas();
+
+      window.addEventListener('resize', resizeWhiteboardCanvas);
+
+      // Mouse Events
+      wbCanvas.addEventListener('mousedown', startDraw);
+      wbCanvas.addEventListener('mousemove', drawMove);
+      window.addEventListener('mouseup', stopDraw);
+
+      // Touch Events
+      wbCanvas.addEventListener('touchstart', handleTouchStart, { passive: false });
+      wbCanvas.addEventListener('touchmove', handleTouchMove, { passive: false });
+      wbCanvas.addEventListener('touchend', stopDraw);
+    }
+
+    function resizeWhiteboardCanvas() {
+      const container = document.getElementById('wbCanvasContainer');
+      if (!wbCanvas || !container) return;
+      const rect = container.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return;
+
+      // Preserve existing drawing on resize
+      const tempCanvas = document.createElement('canvas');
+      tempCanvas.width = wbCanvas.width;
+      tempCanvas.height = wbCanvas.height;
+      if (wbCanvas.width > 0 && wbCanvas.height > 0) {
+        tempCanvas.getContext('2d').drawImage(wbCanvas, 0, 0);
+      }
+
+      wbCanvas.width = rect.width;
+      wbCanvas.height = rect.height;
+      wbCtx.lineCap = 'round';
+      wbCtx.lineJoin = 'round';
+
+      if (tempCanvas.width > 0 && tempCanvas.height > 0) {
+        wbCtx.drawImage(tempCanvas, 0, 0);
+      }
+    }
+
+    function getCanvasPos(clientX, clientY) {
+      const rect = wbCanvas.getBoundingClientRect();
+      return {
+        x: clientX - rect.left,
+        y: clientY - rect.top
+      };
+    }
+
+    function startDraw(e) {
+      isDrawing = true;
+      const pos = getCanvasPos(e.clientX, e.clientY);
+      wbCtx.beginPath();
+      wbCtx.moveTo(pos.x, pos.y);
+    }
+
+    function drawMove(e) {
+      if (!isDrawing) return;
+      const pos = getCanvasPos(e.clientX, e.clientY);
+      applyBrushStyle();
+      wbCtx.lineTo(pos.x, pos.y);
+      wbCtx.stroke();
+    }
+
+    function handleTouchStart(e) {
+      e.preventDefault();
+      if (e.touches.length > 0) {
+        const touch = e.touches[0];
+        isDrawing = true;
+        const pos = getCanvasPos(touch.clientX, touch.clientY);
+        wbCtx.beginPath();
+        wbCtx.moveTo(pos.x, pos.y);
+      }
+    }
+
+    function handleTouchMove(e) {
+      e.preventDefault();
+      if (!isDrawing || e.touches.length === 0) return;
+      const touch = e.touches[0];
+      const pos = getCanvasPos(touch.clientX, touch.clientY);
+      applyBrushStyle();
+      wbCtx.lineTo(pos.x, pos.y);
+      wbCtx.stroke();
+    }
+
+    function stopDraw() {
+      if (!isDrawing) return;
+      isDrawing = false;
+      wbCtx.closePath();
+    }
+
+    function applyBrushStyle() {
+      if (penMode === 'eraser') {
+        wbCtx.globalCompositeOperation = 'destination-out';
+        wbCtx.lineWidth = Math.max(14, penSize * 3);
+      } else {
+        wbCtx.globalCompositeOperation = 'source-over';
+        wbCtx.strokeStyle = penColor;
+        wbCtx.lineWidth = penSize;
+      }
+    }
+
+    function setPenColor(color, btnEl) {
+      penColor = color;
+      setPenMode('pen');
+      document.querySelectorAll('.color-swatch').forEach((s) => s.classList.remove('active'));
+      if (btnEl) btnEl.classList.add('active');
+    }
+
+    function setPenMode(mode) {
+      penMode = mode;
+      document.getElementById('toolPenBtn').classList.toggle('active', mode === 'pen');
+      document.getElementById('toolEraserBtn').classList.toggle('active', mode === 'eraser');
+    }
+
+    function setPenSize(size) {
+      penSize = parseInt(size, 10) || 4;
+    }
+
+    function clearWhiteboard() {
+      if (!wbCtx || !wbCanvas) return;
+      wbCtx.clearRect(0, 0, wbCanvas.width, wbCanvas.height);
+    }
+
+    /* ==========================================================================
+       9. BOOTSTRAP ON WINDOW LOAD
+       ========================================================================== */
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      applyUILanguage();
+      setSubjectFilter(appState.currentFilter);
+      updateHeaderScore();
+      initWhiteboard();
+    });
+  </script>
+</body>
+</html>```
