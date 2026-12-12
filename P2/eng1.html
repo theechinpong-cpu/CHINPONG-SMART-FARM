@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>เกมจับคู่คำศัพท์ภาษาอังกฤษกับความหมาย | พระจอมเกล้าติวเตอร์</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Noto+Sans+Thai:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    /* ตั้งค่าฟอนต์หลักให้รองรับทั้งตัวอักษรภาษาอังกฤษสไตล์เกมและภาษาไทย */
+    body {
+      font-family: 'Fredoka', 'Noto Sans Thai', system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top left, #e0f2fe 0%, #f8fafc 45%, #fef3c7 100%);
+      min-height: 100vh;
+    }
+
+    /* เอฟเฟกต์ปุ่มเกมแบบ 3D Bubble Shadow */
+    .game-btn-3d {
+      transition: transform 0.14s ease, box-shadow 0.14s ease, background-color 0.2s ease;
+      box-shadow: 0 4px 0 rgba(15, 23, 42, 0.18);
+    }
+    .game-btn-3d:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 0 rgba(15, 23, 42, 0.2);
+    }
+    .game-btn-3d:active:not(:disabled) {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 rgba(15, 23, 42, 0.16);
+    }
+
+    /* แอนิเมชันสั่นเบาๆ เมื่อจับคู่ผิด */
+    @keyframes shakeWrong {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-7px); }
+      40% { transform: translateX(7px); }
+      60% { transform: translateX(-5px); }
+      80% { transform: translateX(5px); }
+    }
+    .animate-wrong {
+      animation: shakeWrong 0.38s ease;
+    }
+
+    /* แอนิเมชันเด้งรับเมื่อจับคู่ถูก */
+    @keyframes popMatch {
+      0% { transform: scale(0.95); }
+      55% { transform: scale(1.04); }
+      100% { transform: scale(1); }
+    }
+    .animate-match {
+      animation: popMatch 0.32s ease;
+    }
+
+    /* การ์ดคำศัพท์และคำแปล */
+    .match-card {
+      touch-action: manipulation;
+      user-select: none;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
+      box-shadow: 0 3px 0 #cbd5e1;
+    }
+    .match-card:hover:not(.matched):not(:disabled) {
+      transform: translateY(-2px);
+      border-color: #3b82f6;
+      box-shadow: 0 5px 0 #93c5fd;
+    }
+    .match-card.selected {
+      background-color: #eff6ff;
+      border-color: #2563eb;
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.3), 0 4px 0 #2563eb;
+      transform: translateY(-2px);
+    }
+    .match-card.matched {
+      background-color: #dcfce7;
+      border-color: #16a34a;
+      color: #14532d;
+      box-shadow: 0 3px 0 #86efac;
+      opacity: 0.92;
+      cursor: default;
+    }
+    .match-card.wrong {
+      background-color: #fee2e2;
+      border-color: #dc2626;
+      color: #7f1d1d;
+      box-shadow: 0 3px 0 #fca5a5;
+    }
+  </style>
+</head>
+<body class="text-slate-800 flex flex-col">
+
+  <!-- ส่วนหัวของเกม -->
+  <header class="w-full bg-gradient-to-r from-indigo-600 via-blue-600 to-teal-500 text-white shadow-lg">
+    <div class="max-w-5xl mx-auto px-4 py-5 flex flex-col md:flex-row items-center justify-between gap-3">
+      <div class="text-center md:text-left">
+        <span class="inline-block bg-white/20 border border-white/30 text-xs sm:text-sm font-bold px-3 py-1 rounded-full mb-1.5">
+          Vocabulary Matching Game • 10 Words
+        </span>
+        <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">
+          เกมจับคู่คำศัพท์ภาษาอังกฤษกับความหมาย
+        </h1>
+        <p class="text-blue-100 text-sm sm:text-base mt-0.5">
+          เลือกคำศัพท์ภาษาอังกฤษด้านซ้าย แล้วจับคู่กับความหมายภาษาไทยด้านขวาให้ถูกต้องครบทั้ง 10 คู่
+        </p>
+      </div>
+      <div class="flex items-center gap-2">
+        <button
+          type="button"
+          id="btnSoundToggle"
+          onclick="toggleSound()"
+          class="game-btn-3d bg-white/20 hover:bg-white/30 text-white border border-white/40 font-bold px-4 py-2.5 rounded-2xl text-sm cursor-pointer"
+        >
+          🔊 เสียง: เปิด
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- พื้นที่หลักตรงกลางหน้าจอ -->
+  <main class="flex-1 w-full max-w-5xl mx-auto px-3 sm:px-6 py-6">
+
+    <!-- แถบสถานะคะแนน เวลา และจำนวนคู่ที่จับได้ -->
+    <div class="bg-white/95 border-2 border-slate-200 rounded-3xl p-4 shadow-md mb-5 grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
+      <div class="bg-blue-50 border border-blue-200 rounded-2xl p-2.5">
+        <div class="text-xs font-bold text-blue-700">จับคู่สำเร็จ</div>
+        <div id="statMatched" class="text-xl sm:text-2xl font-extrabold text-blue-900">0 / 10</div>
+      </div>
+      <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-2.5">
+        <div class="text-xs font-bold text-emerald-700">คะแนน</div>
+        <div id="statScore" class="text-xl sm:text-2xl font-extrabold text-emerald-900">0</div>
+      </div>
+      <div class="bg-amber-50 border border-amber-200 rounded-2xl p-2.5">
+        <div class="text-xs font-bold text-amber-700">ครั้งที่ลองผิด</div>
+        <div id="statMistakes" class="text-xl sm:text-2xl font-extrabold text-amber-900">0</div>
+      </div>
+      <div class="bg-purple-50 border border-purple-200 rounded-2xl p-2.5">
+        <div class="text-xs font-bold text-purple-700">เวลา</div>
+        <div id="statTimer" class="text-xl sm:text-2xl font-extrabold text-purple-900">00:00</div>
+      </div>
+    </div>
+
+    <!-- กล่องข้อความแจ้งเตือนสถานะ (แทน alert) -->
+    <div
+      id="messageBanner"
+      role="status"
+      class="mb-5 px-4 py-3 rounded-2xl border-2 border-indigo-200 bg-indigo-50 text-indigo-900 font-semibold text-sm sm:text-base flex items-center justify-between gap-2 shadow-sm"
+    >
+      <span id="messageText">เริ่มต้นเล่นได้เลย! แตะเลือกคำศัพท์ภาษาอังกฤษ 1 คำ แล้วแตะความหมายที่ตรงกัน</span>
+      <span id="comboBadge" class="hidden bg-amber-400 text-slate-900 text-xs font-extrabold px-2.5 py-1 rounded-full whitespace-nowrap">
+        🔥 คอมโบ x2
+      </span>
+    </div>
+
+    <!-- กระดานจับคู่ 2 ฝั่ง: ซ้าย = คำศัพท์ภาษาอังกฤษ, ขวา = ความหมายภาษาไทย -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
+      <!-- ฝั่งซ้าย: คำศัพท์ภาษาอังกฤษ -->
+      <div class="bg-white/95 border-2 border-slate-200 rounded-3xl p-4 sm:p-5 shadow-md">
+        <div class="flex items-center justify-between mb-3 pb-2 border-b border-slate-100">
+          <h2 class="text-lg font-extrabold text-indigo-700 flex items-center gap-2">
+            <span class="inline-flex items-center justify-center w-7 h-7 rounded-xl bg-indigo-100 text-indigo-700 text-sm">EN</span>
+            คำศัพท์ภาษาอังกฤษ
+          </h2>
+          <span class="text-xs font-bold text-slate-400">10 คำ</span>
+        </div>
+        <div id="leftWordList" class="flex flex-col gap-2.5"></div>
+      </div>
+
+      <!-- ฝั่งขวา: ความหมายภาษาไทย -->
+      <div class="bg-white/95 border-2 border-slate-200 rounded-3xl p-4 sm:p-5 shadow-md">
+        <div class="flex items-center justify-between mb-3 pb-2 border-b border-slate-100">
+          <h2 class="text-lg font-extrabold text-teal-700 flex items-center gap-2">
+            <span class="inline-flex items-center justify-center w-7 h-7 rounded-xl bg-teal-100 text-teal-700 text-sm">TH</span>
+            ความหมายภาษาไทย
+          </h2>
+          <span class="text-xs font-bold text-slate-400">10 ความหมาย</span>
+        </div>
+        <div id="rightMeaningList" class="flex flex-col gap-2.5"></div>
+      </div>
+    </div>
+
+    <!-- ปุ่มควบคุมเกมด้านล่าง -->
+    <div class="mt-6 flex flex-wrap items-center justify-center gap-3 sm:gap-4">
+      <button
+        type="button"
+        onclick="startNewGame(true)"
+        class="game-btn-3d bg-gradient-to-b from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white font-extrabold px-6 py-3 rounded-2xl text-sm sm:text-base cursor-pointer"
+      >
+        🔀 สลับตำแหน่งและเริ่มใหม่
+      </button>
+      <button
+        type="button"
+        onclick="useHint()"
+        id="btnHint"
+        class="game-btn-3d bg-gradient-to-b from-amber-400 to-amber-500 hover:from-amber-500 hover:to-amber-600 text-slate-900 font-extrabold px-6 py-3 rounded-2xl text-sm sm:text-base cursor-pointer"
+      >
+        💡 ขอคำใบ้ (จับคู่ให้ 1 คู่)
+      </button>
+      <button
+        type="button"
+        onclick="toggleVocabCheatSheet()"
+        class="game-btn-3d bg-gradient-to-b from-slate-100 to-slate-200 hover:from-slate-200 hover:to-slate-300 text-slate-800 border border-slate-300 font-bold px-5 py-3 rounded-2xl text-sm sm:text-base cursor-pointer"
+      >
+        📖 ตารางทบทวนคำศัพท์
+      </button>
+    </div>
+
+    <!-- กล่องสรุปผลเมื่อจับคู่ครบทั้ง 10 คำ -->
+    <div
+      id="victoryPanel"
+      class="hidden mt-6 bg-gradient-to-br from-emerald-50 via-teal-50 to-sky-50 border-2 border-emerald-400 rounded-3xl p-6 text-center shadow-lg"
+    >
+      <div class="text-4xl mb-2">🏆🎉🌟</div>
+      <h2 class="text-2xl sm:text-3xl font-extrabold text-emerald-800">ยอดเยี่ยมมาก! จับคู่ครบทั้ง 10 คำแล้ว</h2>
+      <p id="victorySummaryText" class="text-slate-700 font-semibold mt-2 text-base sm:text-lg"></p>
+      <div class="mt-5 flex justify-center">
+        <button
+          type="button"
+          onclick="startNewGame(true)"
+          class="game-btn-3d bg-gradient-to-b from-emerald-500 to-emerald-600 hover:from-emerald-600 hover:to-emerald-700 text-white font-extrabold px-7 py-3 rounded-2xl text-base cursor-pointer"
+        >
+          🔁 เล่นอีกครั้ง
+        </button>
+      </div>
+    </div>
+
+    <!-- ตารางทบทวนคำศัพท์ทั้ง 10 คำ (ซ่อน/แสดงได้) -->
+    <section
+      id="vocabSheetSection"
+      class="hidden mt-6 bg-white border-2 border-slate-200 rounded-3xl p-5 shadow-md"
+    >
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-lg font-extrabold text-slate-800">📖 ตารางทบทวนคำศัพท์ทั้ง 10 คำ</h3>
+        <button
+          type="button"
+          onclick="toggleVocabCheatSheet()"
+          class="text-sm font-bold text-slate-500 hover:text-slate-800 cursor-pointer"
+        >
+          ปิด ✕
+        </button>
+      </div>
+      <div id="vocabSheetGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5"></div>
+    </section>
+
+  </main>
+
+  <!-- ส่วนท้าย -->
+  <footer class="bg-slate-900 text-slate-300 text-center py-4 px-4 text-sm">
+    <div>เกมจับคู่คำศัพท์ภาษาอังกฤษกับความหมาย (bird, bear, bin, balloon, bone, boat, broom, bottle, bowl, bus)</div>
+    <div class="font-bold text-sky-400 mt-0.5">เขียนโดย พระจอมเกล้าติวเตอร์</div>
+  </footer>
+
+  <script>
+    /* ========================================================================
+       1. ข้อมูลคำศัพท์ทั้ง 10 คำ (ตรงตามคำขอของผู้ใช้)
+       ======================================================================== */
+    const VOCAB_PAIRS = [
+      { id: 'bird',    word: 'bird',    meaning: 'นก',         emoji: '🐦' },
+      { id: 'bear',    word: 'bear',    meaning: 'หมี',        emoji: '🐻' },
+      { id: 'bin',     word: 'bin',     meaning: 'ถังขยะ',     emoji: '🗑️' },
+      { id: 'balloon', word: 'balloon', meaning: 'ลูกโป่ง',    emoji: '🎈' },
+      { id: 'bone',    word: 'bone',    meaning: 'กระดูก',     emoji: '🦴' },
+      { id: 'boat',    word: 'boat',    meaning: 'เรือ',        emoji: '⛵' },
+      { id: 'broom',   word: 'broom',   meaning: 'ไม้กวาด',    emoji: '🧹' },
+      { id: 'bottle',  word: 'bottle',  meaning: 'ขวด',         emoji: '🍾' },
+      { id: 'bowl',    word: 'bowl',    meaning: 'ชาม / ถ้วย',  emoji: '🥣' },
+      { id: 'bus',     word: 'bus',     meaning: 'รถประจำทาง / รถบัส', emoji: '🚌' }
+    ];
+
+    /* ========================================================================
+       2. ตัวแปรสถานะของเกม
+       ======================================================================== */
+    let leftCardsOrder = [];
+    let rightCardsOrder = [];
+    let selectedWordId = null;
+    let selectedMeaningId = null;
+    let matchedIds = new Set();
+    let score = 0;
+    let combo = 0;
+    let mistakes = 0;
+    let elapsedSeconds = 0;
+    let timerInterval = null;
+    let soundEnabled = true;
+    let isCheckingPair = false;
+    let audioCtx = null;
+
+    /* ========================================================================
+       3. เสียงประกอบสังเคราะห์ด้วย Web Audio API (ไม่ต้องพึ่งไฟล์เสียงภายนอก)
+       ======================================================================== */
+    function playTone(type) {
+      if (!soundEnabled) return;
+      try {
+        if (!audioCtx) {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          if (!AudioContextClass) return;
+          audioCtx = new AudioContextClass();
+        }
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        if (type === 'select') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(520, now);
+          gain.gain.setValueAtTime(0.08, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+          osc.start(now);
+          osc.stop(now + 0.09);
+        } else if (type === 'match') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(587.33, now);       // D5
+          osc.frequency.setValueAtTime(880.0, now + 0.09);  // A5
+          gain.gain.setValueAtTime(0.14, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.26);
+          osc.start(now);
+          osc.stop(now + 0.27);
+        } else if (type === 'wrong') {
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(220, now);
+          osc.frequency.linearRampToValueAtTime(155, now + 0.22);
+          gain.gain.setValueAtTime(0.11, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+          osc.start(now);
+          osc.stop(now + 0.25);
+        } else if (type === 'win') {
+          const notes = [523.25, 659.25, 783.99, 1046.5];
+          notes.forEach((freq, idx) => {
+            const o = audioCtx.createOscillator();
+            const g = audioCtx.createGain();
+            o.connect(g);
+            g.connect(audioCtx.destination);
+            o.type = 'triangle';
+            o.frequency.setValueAtTime(freq, now + idx * 0.11);
+            g.gain.setValueAtTime(0.13, now + idx * 0.11);
+            g.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.11 + 0.25);
+            o.start(now + idx * 0.11);
+            o.stop(now + idx * 0.11 + 0.26);
+          });
+        }
+      } catch (err) {
+        // ข้ามหากเบราว์เซอร์บล็อกเสียง
+      }
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      const btn = document.getElementById('btnSoundToggle');
+      btn.textContent = soundEnabled ? '🔊 เสียง: เปิด' : '🔇 เสียง: ปิด';
+      if (soundEnabled) playTone('select');
+    }
+
+    /* ========================================================================
+       4. ฟังก์ชันสับเปลี่ยนลำดับ (Fisher-Yates Shuffle)
+       ======================================================================== */
+    function shuffleArray(arr) {
+      const copy = arr.slice();
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    /* ========================================================================
+       5. เริ่มเกมใหม่และจัดการตัวจับเวลา
+       ======================================================================== */
+    function startNewGame(showToastMsg = false) {
+      clearInterval(timerInterval);
+      selectedWordId = null;
+      selectedMeaningId = null;
+      matchedIds = new Set();
+      score = 0;
+      combo = 0;
+      mistakes = 0;
+      elapsedSeconds = 0;
+      isCheckingPair = false;
+
+      leftCardsOrder = shuffleArray(VOCAB_PAIRS);
+      rightCardsOrder = shuffleArray(VOCAB_PAIRS);
+
+      document.getElementById('victoryPanel').classList.add('hidden');
+      document.getElementById('btnHint').disabled = false;
+
+      renderBoards();
+      updateStatsUI();
+      setBannerMessage('สลับคำศัพท์ใหม่แล้ว! แตะเลือกคำศัพท์ภาษาอังกฤษด้านซ้าย แล้วจับคู่กับความหมายด้านขวา', 'info');
+
+      timerInterval = setInterval(() => {
+        elapsedSeconds++;
+        updateTimerUI();
+      }, 1000);
+
+      if (showToastMsg) {
+        playTone('select');
+      }
+    }
+
+    function updateTimerUI() {
+      const mins = String(Math.floor(elapsedSeconds / 60)).padStart(2, '0');
+      const secs = String(elapsedSeconds % 60).padStart(2, '0');
+      document.getElementById('statTimer').textContent = `${mins}:${secs}`;
+    }
+
+    function updateStatsUI() {
+      document.getElementById('statMatched').textContent = `${matchedIds.size} / ${VOCAB_PAIRS.length}`;
+      document.getElementById('statScore').textContent = String(score);
+      document.getElementById('statMistakes').textContent = String(mistakes);
+      updateTimerUI();
+
+      const comboBadge = document.getElementById('comboBadge');
+      if (combo >= 2) {
+        comboBadge.textContent = `🔥 คอมโบ x${combo}`;
+        comboBadge.classList.remove('hidden');
+      } else {
+        comboBadge.classList.add('hidden');
+      }
+    }
+
+    function setBannerMessage(text, tone = 'info') {
+      const banner = document.getElementById('messageBanner');
+      const msgEl = document.getElementById('messageText');
+      msgEl.textContent = text;
+
+      banner.className = 'mb-5 px-4 py-3 rounded-2xl border-2 font-semibold text-sm sm:text-base flex items-center justify-between gap-2 shadow-sm transition-colors';
+      if (tone === 'success') {
+        banner.classList.add('border-emerald-300', 'bg-emerald-50', 'text-emerald-900');
+      } else if (tone === 'error') {
+        banner.classList.add('border-rose-300', 'bg-rose-50', 'text-rose-900');
+      } else {
+        banner.classList.add('border-indigo-200', 'bg-indigo-50', 'text-indigo-900');
+      }
+    }
+
+    /* ========================================================================
+       6. วาดการ์ดคำศัพท์และคำแปลบนหน้าจอ
+       ======================================================================== */
+    function renderBoards() {
+      const leftContainer = document.getElementById('leftWordList');
+      const rightContainer = document.getElementById('rightMeaningList');
+
+      leftContainer.innerHTML = leftCardsOrder.map((item, idx) => {
+        const isMatched = matchedIds.has(item.id);
+        const isSelected = selectedWordId === item.id;
+        const classes = [
+          'match-card',
+          'w-full',
+          'p-3.5',
+          'rounded-2xl',
+          'border-2',
+          'border-slate-200',
+          'bg-white',
+          'flex',
+          'items-center',
+          'justify-between',
+          'gap-3',
+          'text-left',
+          'cursor-pointer',
+          isSelected ? 'selected' : '',
+          isMatched ? 'matched' : ''
+        ].filter(Boolean).join(' ');
+
+        return `
+          <button
+            type="button"
+            id="word-card-${item.id}"
+            class="${classes}"
+            ${isMatched ? 'disabled' : ''}
+            onclick="selectWord('${item.id}')"
+          >
+            <div class="flex items-center gap-3">
+              <span class="w-7 h-7 rounded-full bg-slate-100 text-slate-600 text-xs font-extrabold flex items-center justify-center shrink-0">
+                ${idx + 1}
+              </span>
+              <span class="text-lg sm:text-xl font-bold tracking-wide">${item.word}</span>
+            </div>
+            <span class="text-sm font-bold ${isMatched ? 'text-emerald-700' : 'text-indigo-500'}">
+              ${isMatched ? `✓ ${item.meaning}` : 'เลือก'}
+            </span>
+          </button>
+        `;
+      }).join('');
+
+      rightContainer.innerHTML = rightCardsOrder.map((item, idx) => {
+        const isMatched = matchedIds.has(item.id);
+        const isSelected = selectedMeaningId === item.id;
+        const classes = [
+          'match-card',
+          'w-full',
+          'p-3.5',
+          'rounded-2xl',
+          'border-2',
+          'border-slate-200',
+          'bg-white',
+          'flex',
+          'items-center',
+          'justify-between',
+          'gap-3',
+          'text-left',
+          'cursor-pointer',
+          isSelected ? 'selected' : '',
+          isMatched ? 'matched' : ''
+        ].filter(Boolean).join(' ');
+
+        return `
+          <button
+            type="button"
+            id="meaning-card-${item.id}"
+            class="${classes}"
+            ${isMatched ? 'disabled' : ''}
+            onclick="selectMeaning('${item.id}')"
+          >
+            <div class="flex items-center gap-3">
+              <span class="text-2xl leading-none shrink-0" aria-hidden="true">${item.emoji}</span>
+              <span class="text-base sm:text-lg font-bold">${item.meaning}</span>
+            </div>
+            <span class="text-xs sm:text-sm font-extrabold ${isMatched ? 'text-emerald-700' : 'text-teal-600'}">
+              ${isMatched ? item.word : `ข้อ ${idx + 1}`}
+            </span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    /* ========================================================================
+       7. ตรรกะการเลือกและการจับคู่คำศัพท์กับความหมาย
+       ======================================================================== */
+    function selectWord(wordId) {
+      if (isCheckingPair || matchedIds.has(wordId)) return;
+      playTone('select');
+
+      if (selectedWordId === wordId) {
+        selectedWordId = null;
+        renderBoards();
+        return;
+      }
+
+      selectedWordId = wordId;
+      renderBoards();
+
+      if (selectedMeaningId) {
+        evaluateSelection();
+      } else {
+        const wordObj = VOCAB_PAIRS.find(w => w.id === wordId);
+        setBannerMessage(`เลือกคำว่า "${wordObj.word}" แล้ว — ตอนนี้แตะเลือกความหมายภาษาไทยทางขวา`, 'info');
+      }
+    }
+
+    function selectMeaning(meaningId) {
+      if (isCheckingPair || matchedIds.has(meaningId)) return;
+      playTone('select');
+
+      if (selectedMeaningId === meaningId) {
+        selectedMeaningId = null;
+        renderBoards();
+        return;
+      }
+
+      selectedMeaningId = meaningId;
+      renderBoards();
+
+      if (selectedWordId) {
+        evaluateSelection();
+      } else {
+        const meaningObj = VOCAB_PAIRS.find(w => w.id === meaningId);
+        setBannerMessage(`เลือกความหมาย "${meaningObj.meaning}" แล้ว — ตอนนี้แตะเลือกคำศัพท์ภาษาอังกฤษทางซ้าย`, 'info');
+      }
+    }
+
+    function evaluateSelection() {
+      const wId = selectedWordId;
+      const mId = selectedMeaningId;
+      if (!wId || !mId) return;
+
+      isCheckingPair = true;
+
+      if (wId === mId) {
+        // จับคู่ถูกต้อง
+        matchedIds.add(wId);
+        combo++;
+        const earned = 10 + Math.max(0, (combo - 1) * 5);
+        score += earned;
+
+        selectedWordId = null;
+        selectedMeaningId = null;
+        isCheckingPair = false;
+
+        playTone('match');
+        renderBoards();
+        updateStatsUI();
+
+        const wordCard = document.getElementById(`word-card-${wId}`);
+        const meaningCard = document.getElementById(`meaning-card-${mId}`);
+        if (wordCard) wordCard.classList.add('animate-match');
+        if (meaningCard) meaningCard.classList.add('animate-match');
+
+        const pairObj = VOCAB_PAIRS.find(p => p.id === wId);
+        setBannerMessage(
+          `ถูกต้อง! "${pairObj.word}" แปลว่า "${pairObj.meaning}" (+${earned} คะแนน)`,
+          'success'
+        );
+
+        checkVictory();
+      } else {
+        // จับคู่ผิด
+        mistakes++;
+        combo = 0;
+        score = Math.max(0, score - 2);
+        playTone('wrong');
+        updateStatsUI();
+
+        const wordCard = document.getElementById(`word-card-${wId}`);
+        const meaningCard = document.getElementById(`meaning-card-${mId}`);
+        if (wordCard) wordCard.classList.add('wrong', 'animate-wrong');
+        if (meaningCard) meaningCard.classList.add('wrong', 'animate-wrong');
+
+        setBannerMessage('ยังไม่ตรงกัน ลองดูใหม่อีกครั้งนะ (-2 คะแนน)', 'error');
+
+        setTimeout(() => {
+          selectedWordId = null;
+          selectedMeaningId = null;
+          isCheckingPair = false;
+          renderBoards();
+        }, 480);
+      }
+    }
+
+    function useHint() {
+      if (isCheckingPair || matchedIds.size >= VOCAB_PAIRS.length) return;
+      const remaining = VOCAB_PAIRS.filter(p => !matchedIds.has(p.id));
+      if (!remaining.length) return;
+
+      const target = remaining[0];
+      matchedIds.add(target.id);
+      combo = 0;
+      score = Math.max(0, score - 5);
+      selectedWordId = null;
+      selectedMeaningId = null;
+
+      playTone('match');
+      renderBoards();
+      updateStatsUI();
+      setBannerMessage(`คำใบ้จับคู่ให้: "${target.word}" = "${target.meaning}" (-5 คะแนน)`, 'info');
+      checkVictory();
+    }
+
+    function checkVictory() {
+      if (matchedIds.size === VOCAB_PAIRS.length) {
+        clearInterval(timerInterval);
+        document.getElementById('btnHint').disabled = true;
+        playTone('win');
+
+        const mins = String(Math.floor(elapsedSeconds / 60)).padStart(2, '0');
+        const secs = String(elapsedSeconds % 60).padStart(2, '0');
+        document.getElementById('victorySummaryText').textContent =
+          `คะแนนรวม: ${score} คะแนน | ใช้เวลา: ${mins}:${secs} | ผิดทั้งหมด: ${mistakes} ครั้ง`;
+        document.getElementById('victoryPanel').classList.remove('hidden');
+      }
+    }
+
+    /* ========================================================================
+       8. ตารางทบทวนคำศัพท์ทั้ง 10 คำ
+       ======================================================================== */
+    function renderVocabCheatSheet() {
+      const grid = document.getElementById('vocabSheetGrid');
+      grid.innerHTML = VOCAB_PAIRS.map(item => `
+        <div class="border border-slate-200 bg-slate-50 rounded-2xl p-3 flex items-center gap-3">
+          <span class="text-2xl">${item.emoji}</span>
+          <div>
+            <div class="font-extrabold text-indigo-700 text-base">${item.word}</div>
+            <div class="text-sm text-slate-700 font-semibold">${item.meaning}</div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function toggleVocabCheatSheet() {
+      const sec = document.getElementById('vocabSheetSection');
+      sec.classList.toggle('hidden');
+    }
+
+    /* ========================================================================
+       9. เริ่มต้นทำงานเมื่อโหลดหน้าเว็บ
+       ======================================================================== */
+    window.addEventListener('DOMContentLoaded', () => {
+      renderVocabCheatSheet();
+      startNewGame(false);
+    });
+  </script>
+</body>
+</html>
