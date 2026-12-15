@@ -1,0 +1,2738 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>พระจอมเกล้าติวเตอร์ (King Mongkut Tutor) — วิทยาศาสตร์ ม.1 กลางภาค 2 (50 ข้อเต็ม)</title>
+  <style>
+    /* ==========================================================================
+       1. DESIGN TOKENS & BASE STYLES (ZERO EXTERNAL DEPENDENCIES)
+       ========================================================================== */
+    :root {
+      --bg-page: #f3f6fb;
+      --bg-card: #ffffff;
+      --bg-subtle: #f8fafc;
+      --bg-accent-soft: #eef4ff;
+      --bg-amber-soft: #fffbeb;
+      --bg-emerald-soft: #ecfdf5;
+      --bg-rose-soft: #fff1f2;
+      --text-main: #0f172a;
+      --text-secondary: #334155;
+      --text-muted: #64748b;
+      --primary: #1d4ed8;
+      --primary-dark: #1e3a8a;
+      --primary-light: #3b82f6;
+      --accent-orange: #ea580c;
+      --success: #059669;
+      --danger: #e11d48;
+      --warning: #d97706;
+      --border: #cbd5e1;
+      --border-light: #e2e8f0;
+      --shadow-sm: 0 2px 6px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.09);
+      --shadow-lg: 0 14px 34px rgba(15, 23, 42, 0.14);
+      --radius-sm: 8px;
+      --radius-md: 14px;
+      --radius-lg: 20px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans Thai", "Sarabun", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      font-family: var(--font-sans);
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.65;
+      /* ห้ามใส่ overflow: hidden หรือ transform บน html/body เพื่อรักษา position: fixed */
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+    }
+
+    /* ==========================================================================
+       2. LAYOUT & ALWAYS-VISIBLE PINNED COMPETITION WHEEL PANEL
+       ========================================================================== */
+    .main-wrapper {
+      width: 100%;
+      max-width: 1480px;
+      margin: 0 auto;
+      padding: 20px 24px 80px 24px;
+    }
+
+    /* Desktop (>= 900px): ปักหมุดแผงวงล้อด้านขวาตลอดเวลา และเว้นระยะขอบขวาเนื้อหา */
+    @media (min-width: 900px) {
+      .main-wrapper {
+        padding-right: 352px;
+      }
+
+      .mobile-hud {
+        display: none !important;
+      }
+
+      .wheel-panel {
+        position: fixed;
+        right: 16px;
+        top: 16px;
+        width: 320px;
+        max-height: calc(100vh - 32px);
+        overflow-y: auto;
+        z-index: 9999;
+        background: var(--bg-card);
+        border: 2px solid var(--primary);
+        border-radius: var(--radius-lg);
+        box-shadow: var(--shadow-lg);
+        padding: 14px;
+      }
+    }
+
+    /* Mobile / Tablet (<= 899px): แถบ HUD ด้านบน + การ์ดวงล้อลอยตัวเปิด/ปิดได้ */
+    @media (max-width: 899px) {
+      .main-wrapper {
+        padding: 72px 12px 72px 12px;
+      }
+
+      .mobile-hud {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 52px;
+        z-index: 9999;
+        background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+        color: #ffffff;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 12px;
+        box-shadow: 0 3px 12px rgba(0, 0, 0, 0.2);
+        gap: 8px;
+      }
+
+      .mobile-hud-info {
+        font-size: 0.85rem;
+        font-weight: 600;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .mobile-hud-actions {
+        display: flex;
+        gap: 6px;
+        flex-shrink: 0;
+      }
+
+      .wheel-panel {
+        position: fixed;
+        top: 56px;
+        right: 10px;
+        left: 10px;
+        max-width: 400px;
+        margin: 0 auto;
+        max-height: calc(100vh - 68px);
+        overflow-y: auto;
+        z-index: 9998;
+        background: var(--bg-card);
+        border: 2px solid var(--primary);
+        border-radius: var(--radius-lg);
+        box-shadow: var(--shadow-lg);
+        padding: 14px;
+        display: none;
+      }
+
+      .wheel-panel.mobile-open {
+        display: block;
+      }
+    }
+
+    /* ==========================================================================
+       3. FRACTION RENDERING & SCIENTIFIC TYPOGRAPHY
+       ========================================================================== */
+    .frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      margin: 0 4px;
+      font-weight: 700;
+      line-height: 1.15;
+    }
+
+    .frac .num {
+      padding: 0 5px 2px 5px;
+      border-bottom: 2px solid currentColor;
+      text-align: center;
+    }
+
+    .frac .den {
+      padding: 2px 5px 0 5px;
+      text-align: center;
+    }
+
+    .formula-inline {
+      display: inline-flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 4px;
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 2px 8px;
+      font-family: "Cambria Math", "Times New Roman", Georgia, serif;
+      font-weight: 700;
+      color: #0f172a;
+    }
+
+    /* ==========================================================================
+       4. HEADER & COMPREHENSIVE STUDY GUIDE (400+ WORDS)
+       ========================================================================== */
+    .brand-hero {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 55%, #1d4ed8 100%);
+      color: #ffffff;
+      border-radius: var(--radius-lg);
+      padding: 26px 28px;
+      box-shadow: var(--shadow-md);
+      margin-bottom: 22px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .brand-badge {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.32);
+      color: #fde047;
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+      letter-spacing: 0.3px;
+    }
+
+    .brand-hero h1 {
+      margin: 0 0 8px 0;
+      font-size: clamp(1.45rem, 2.5vw, 2.05rem);
+      line-height: 1.3;
+      font-weight: 800;
+    }
+
+    .brand-hero p {
+      margin: 0;
+      color: #e2e8f0;
+      font-size: 0.98rem;
+      max-width: 820px;
+    }
+
+    .hero-stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .hero-pill {
+      background: rgba(15, 23, 42, 0.45);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      padding: 6px 12px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #f8fafc;
+    }
+
+    /* Study Guide Card */
+    .guide-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      padding: 24px 26px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 24px;
+    }
+
+    .guide-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      border-bottom: 2px solid var(--border-light);
+      padding-bottom: 14px;
+      margin-bottom: 18px;
+    }
+
+    .guide-header h2 {
+      margin: 0;
+      font-size: 1.32rem;
+      color: var(--primary-dark);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .guide-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    .guide-topic-box {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-light);
+      border-left: 4px solid var(--primary);
+      border-radius: var(--radius-md);
+      padding: 15px 16px;
+    }
+
+    .guide-topic-box h3 {
+      margin: 0 0 8px 0;
+      font-size: 1.04rem;
+      color: var(--primary-dark);
+    }
+
+    .guide-topic-box p, .guide-topic-box ul {
+      margin: 0 0 8px 0;
+      font-size: 0.92rem;
+      color: var(--text-secondary);
+    }
+
+    .guide-topic-box ul {
+      padding-left: 18px;
+    }
+
+    .guide-topic-box li {
+      margin-bottom: 4px;
+    }
+
+    .formula-table-wrap {
+      overflow-x: auto;
+      margin: 16px 0;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+    }
+
+    .formula-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+      background: #ffffff;
+    }
+
+    .formula-table th {
+      background: #1e3a8a;
+      color: #ffffff;
+      text-align: left;
+      padding: 10px 14px;
+      font-weight: 700;
+    }
+
+    .formula-table td {
+      padding: 10px 14px;
+      border-top: 1px solid var(--border-light);
+      vertical-align: middle;
+    }
+
+    .formula-table tr:nth-child(even) td {
+      background: #f8fafc;
+    }
+
+    .strategy-box {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+      margin-top: 16px;
+    }
+
+    .memory-trick {
+      background: var(--bg-amber-soft);
+      border: 1px solid #fcd34d;
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      font-size: 0.92rem;
+    }
+
+    .memory-trick strong {
+      color: #92400e;
+      display: block;
+      margin-bottom: 6px;
+      font-size: 0.98rem;
+    }
+
+    .four-step-method {
+      background: var(--bg-emerald-soft);
+      border: 1px solid #6ee7b7;
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      font-size: 0.92rem;
+    }
+
+    .four-step-method strong {
+      color: #065f46;
+      display: block;
+      margin-bottom: 6px;
+      font-size: 0.98rem;
+    }
+
+    /* ==========================================================================
+       5. WHEEL PANEL COMPONENTS (5 PLAYERS: ที, TOP, ตาล, เกด, น้ำฟ้า)
+       ========================================================================== */
+    .wheel-title {
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--primary-dark);
+      text-align: center;
+      margin: 0 0 8px 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .wheel-stage {
+      position: relative;
+      width: 220px;
+      height: 220px;
+      margin: 8px auto 12px auto;
+    }
+
+    .wheel-pointer {
+      position: absolute;
+      top: -10px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 0;
+      height: 0;
+      border-left: 13px solid transparent;
+      border-right: 13px solid transparent;
+      border-top: 24px solid #e11d48;
+      z-index: 10;
+      filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.35));
+    }
+
+    .wheel-svg {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.22);
+      transition: transform 3.4s cubic-bezier(0.15, 0.85, 0.2, 1);
+      display: block;
+    }
+
+    .wheel-center-cap {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: #0f172a;
+      color: #fde047;
+      border: 3px solid #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.72rem;
+      font-weight: 800;
+      z-index: 5;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+      pointer-events: none;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 8px 14px;
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color 0.15s ease, transform 0.1s ease, opacity 0.15s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-dark);
+    }
+
+    .btn-spin {
+      width: 100%;
+      background: linear-gradient(135deg, #ea580c 0%, #dc2626 100%);
+      color: #ffffff;
+      padding: 10px 14px;
+      font-size: 0.95rem;
+      border-radius: 10px;
+      box-shadow: 0 4px 10px rgba(234, 88, 12, 0.3);
+    }
+
+    .btn-spin:hover:not(:disabled) {
+      filter: brightness(1.06);
+    }
+
+    .btn-success {
+      background: var(--success);
+      color: #ffffff;
+    }
+
+    .btn-success:hover:not(:disabled) {
+      background: #047857;
+    }
+
+    .btn-outline {
+      background: #ffffff;
+      color: var(--text-secondary);
+      border: 1px solid var(--border);
+    }
+
+    .btn-outline:hover:not(:disabled) {
+      background: #f1f5f9;
+    }
+
+    .btn-sm {
+      padding: 5px 10px;
+      font-size: 0.8rem;
+    }
+
+    .active-turn-banner {
+      background: var(--bg-accent-soft);
+      border: 1px solid #bfdbfe;
+      border-radius: 10px;
+      padding: 8px 10px;
+      margin: 10px 0;
+      text-align: center;
+      font-size: 0.86rem;
+    }
+
+    .active-turn-banner .player-highlight {
+      font-size: 1.02rem;
+      font-weight: 800;
+      color: var(--primary-dark);
+    }
+
+    .scoreboard-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+      margin-top: 8px;
+    }
+
+    .scoreboard-table th {
+      background: #f1f5f9;
+      color: var(--text-secondary);
+      padding: 6px 8px;
+      text-align: left;
+      font-weight: 700;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .scoreboard-table td {
+      padding: 6px 8px;
+      border-bottom: 1px solid var(--border-light);
+    }
+
+    .scoreboard-table tr.is-active {
+      background: #fef9c3;
+      font-weight: 700;
+    }
+
+    .score-pos {
+      color: var(--success);
+      font-weight: 800;
+    }
+
+    .score-neg {
+      color: var(--danger);
+      font-weight: 800;
+    }
+
+    .score-zero {
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+
+    .player-dot {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      margin-right: 6px;
+    }
+
+    /* ==========================================================================
+       6. FILTER BAR & QUESTION CARDS (ALL 50 QUESTIONS RENDERED AT ONCE)
+       ========================================================================== */
+    .toolbar-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 14px 18px;
+      margin-bottom: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .filter-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .filter-chip {
+      background: #f1f5f9;
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .filter-chip.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .question-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      padding: 20px 22px;
+      margin-bottom: 20px;
+      box-shadow: var(--shadow-sm);
+      transition: border-color 0.2s ease;
+    }
+
+    .question-card.status-correct {
+      border: 2px solid var(--success);
+    }
+
+    .question-card.status-wrong {
+      border: 2px solid var(--danger);
+    }
+
+    .q-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border-light);
+      margin-bottom: 14px;
+    }
+
+    .q-meta {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .q-number {
+      background: var(--primary-dark);
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 0.88rem;
+      padding: 4px 12px;
+      border-radius: 999px;
+    }
+
+    .topic-badge {
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .topic-1 { background: #dbeafe; color: #1e40af; }
+    .topic-2 { background: #ffedd5; color: #9a3412; }
+    .topic-3 { background: #fce7f3; color: #9d174d; }
+    .topic-4 { background: #e0e7ff; color: #3730a3; }
+    .topic-5 { background: #d1fae5; color: #065f46; }
+
+    /* Per-Question Player / Pass / Co-op Controls */
+    .q-player-bar {
+      background: #f8fafc;
+      border: 1px dashed #94a3b8;
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      margin-bottom: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.85rem;
+    }
+
+    .q-player-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .q-select {
+      padding: 4px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      font-family: inherit;
+      font-size: 0.83rem;
+      font-weight: 600;
+      background: #ffffff;
+    }
+
+    .coop-pills {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .coop-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 2px 8px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .coop-label input {
+      margin: 0;
+      cursor: pointer;
+    }
+
+    .lock-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: #fef3c7;
+      color: #92400e;
+      border: 1px solid #f59e0b;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .q-prompt {
+      font-size: 1.03rem;
+      font-weight: 600;
+      color: var(--text-main);
+      margin-bottom: 14px;
+      line-height: 1.7;
+    }
+
+    .q-reference {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+      font-weight: 500;
+    }
+
+    .q-scaffolding {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .scaffold-box {
+      border-radius: var(--radius-sm);
+      padding: 11px 14px;
+      font-size: 0.9rem;
+    }
+
+    .scaffold-formula {
+      background: var(--bg-accent-soft);
+      border: 1px solid #bfdbfe;
+    }
+
+    .scaffold-formula .scaffold-title {
+      font-weight: 800;
+      color: var(--primary-dark);
+      margin-bottom: 4px;
+      font-size: 0.84rem;
+    }
+
+    .scaffold-analysis {
+      background: var(--bg-amber-soft);
+      border: 1px solid #fde68a;
+    }
+
+    .scaffold-analysis .scaffold-title {
+      font-weight: 800;
+      color: #92400e;
+      margin-bottom: 4px;
+      font-size: 0.84rem;
+    }
+
+    /* Step-by-step inputs */
+    .steps-container {
+      background: #f8fafc;
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      margin-bottom: 14px;
+    }
+
+    .step-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 0;
+      border-bottom: 1px dashed #e2e8f0;
+      font-size: 0.94rem;
+    }
+
+    .step-row:last-child {
+      border-bottom: none;
+    }
+
+    .step-badge {
+      background: #e2e8f0;
+      color: #1e293b;
+      font-weight: 800;
+      font-size: 0.78rem;
+      padding: 2px 8px;
+      border-radius: 6px;
+      flex-shrink: 0;
+    }
+
+    .step-badge.final-step {
+      background: #dbeafe;
+      color: #1e3a8a;
+    }
+
+    .inline-input {
+      padding: 6px 10px;
+      border: 2px solid #94a3b8;
+      border-radius: 7px;
+      font-family: inherit;
+      font-size: 0.94rem;
+      font-weight: 700;
+      color: #0f172a;
+      background: #ffffff;
+      min-width: 120px;
+      max-width: 240px;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .inline-input:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.15);
+    }
+
+    .inline-input.input-ok {
+      border-color: var(--success);
+      background: #ecfdf5;
+      color: #065f46;
+    }
+
+    .inline-input.input-bad {
+      border-color: var(--danger);
+      background: #fff1f2;
+      color: #9f1239;
+    }
+
+    .q-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .q-feedback {
+      margin-top: 14px;
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      font-size: 0.92rem;
+      display: none;
+    }
+
+    .q-feedback.show {
+      display: block;
+    }
+
+    .q-feedback.fb-correct {
+      background: var(--bg-emerald-soft);
+      border: 1px solid #6ee7b7;
+      color: #064e3b;
+    }
+
+    .q-feedback.fb-wrong {
+      background: var(--bg-rose-soft);
+      border: 1px solid #fda4af;
+      color: #881337;
+    }
+
+    .solution-steps-list {
+      margin: 8px 0 0 0;
+      padding-left: 20px;
+    }
+
+    .solution-steps-list li {
+      margin-bottom: 4px;
+    }
+
+    /* ==========================================================================
+       7. END-OF-EXAM SUMMARY & WEAKNESS DIAGNOSTICS
+       ========================================================================== */
+    .summary-section {
+      background: var(--bg-card);
+      border: 2px solid var(--primary);
+      border-radius: var(--radius-lg);
+      padding: 24px 26px;
+      margin-top: 28px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .summary-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .summary-header h2 {
+      margin: 0;
+      font-size: 1.35rem;
+      color: var(--primary-dark);
+    }
+
+    .score-cards-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .stat-box {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      text-align: center;
+    }
+
+    .stat-box .stat-val {
+      font-size: 1.65rem;
+      font-weight: 800;
+      color: var(--primary-dark);
+    }
+
+    .stat-box .stat-lbl {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .topic-bar-row {
+      margin-bottom: 14px;
+    }
+
+    .topic-bar-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.9rem;
+      font-weight: 700;
+      margin-bottom: 5px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 12px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.4s ease;
+    }
+
+    .weakness-alert {
+      background: #fffbeb;
+      border: 1px solid #f59e0b;
+      border-radius: var(--radius-md);
+      padding: 16px;
+      margin-top: 18px;
+    }
+
+    .weakness-alert h3 {
+      margin: 0 0 8px 0;
+      color: #92400e;
+      font-size: 1.05rem;
+    }
+
+    .jump-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .jump-btn {
+      display: inline-block;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      color: #1e3a8a;
+      text-decoration: none;
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 6px;
+    }
+
+    .jump-btn:hover {
+      background: #dbeafe;
+    }
+
+    /* Toast message box (no alert() allowed) */
+    .toast-box {
+      position: fixed;
+      bottom: 20px;
+      left: 20px;
+      z-index: 10000;
+      background: #0f172a;
+      color: #ffffff;
+      padding: 12px 18px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+      opacity: 0;
+      transform: translateY(14px);
+      pointer-events: none;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+      max-width: 360px;
+    }
+
+    .toast-box.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Mobile / Tablet Pinned HUD (<= 899px) -->
+  <div class="mobile-hud" id="mobileHud">
+    <div class="mobile-hud-info" id="mobileHudInfo">🎯 สิทธิ์ปัจจุบัน: ที (0.00 คะแนน)</div>
+    <div class="mobile-hud-actions">
+      <button type="button" class="btn btn-sm" style="background:#ea580c;color:#fff;" id="mobileQuickSpinBtn">🎡 หมุนวงล้อ</button>
+      <button type="button" class="btn btn-sm" style="background:#ffffff;color:#0f172a;" id="mobileTogglePanelBtn">📊 คะแนน/วงล้อ</button>
+    </div>
+  </div>
+
+  <!-- Always-Visible Pinned Competition Wheel Panel (Desktop Fixed Right / Mobile Drawer) -->
+  <aside class="wheel-panel" id="wheelPanel" aria-label="แผงวงล้อแข่งขัน 5 ผู้เล่น">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+      <span style="font-size:0.75rem;font-weight:800;color:#64748b;">KING MONGKUT ARENA</span>
+      <button type="button" class="btn btn-outline btn-sm" id="resetScoresBtn" title="รีเซ็ตคะแนนผู้เล่นทั้งหมด">รีเซ็ตคะแนน</button>
+    </div>
+    <h2 class="wheel-title">🎡 วงล้อสุ่มผู้ตอบ (5 ผู้เล่น)</h2>
+
+    <div class="wheel-stage">
+      <div class="wheel-pointer" aria-hidden="true"></div>
+      <svg class="wheel-svg" id="wheelSvg" viewBox="0 0 240 240" aria-label="วงล้อ 5 ช่อง">
+        <!-- 5 ช่องเท่ากันช่องละ 72 องศา เริ่มจาก 0 องศา (12 นาฬิกา) ตามเข็มนาฬิกา -->
+        <!-- ช่อง 0: ที (0° - 72°) -->
+        <path d="M120,120 L120,4 A116,116 0 0,1 230.32,84.15 Z" fill="#2563eb" stroke="#ffffff" stroke-width="2" />
+        <!-- ช่อง 1: TOP (72° - 144°) -->
+        <path d="M120,120 L230.32,84.15 A116,116 0 0,1 188.18,213.85 Z" fill="#ea580c" stroke="#ffffff" stroke-width="2" />
+        <!-- ช่อง 2: ตาล (144° - 216°) -->
+        <path d="M120,120 L188.18,213.85 A116,116 0 0,1 51.82,213.85 Z" fill="#059669" stroke="#ffffff" stroke-width="2" />
+        <!-- ช่อง 3: เกด (216° - 288°) -->
+        <path d="M120,120 L51.82,213.85 A116,116 0 0,1 9.68,84.15 Z" fill="#9333ea" stroke="#ffffff" stroke-width="2" />
+        <!-- ช่อง 4: น้ำฟ้า (288° - 360°) -->
+        <path d="M120,120 L9.68,84.15 A116,116 0 0,1 120,4 Z" fill="#e11d48" stroke="#ffffff" stroke-width="2" />
+
+        <!-- ป้ายชื่อผู้เล่นกึ่งกลางแต่ละเซกเตอร์ (36°, 108°, 180°, 252°, 324°) -->
+        <g fill="#ffffff" font-weight="800" font-size="15" text-anchor="middle" dominant-baseline="middle">
+          <text x="163" y="61" transform="rotate(36 163 61)">ที</text>
+          <text x="189" y="142" transform="rotate(108 189 142)">TOP</text>
+          <text x="120" y="193" transform="rotate(180 120 193)">ตาล</text>
+          <text x="51" y="142" transform="rotate(252 51 142)">เกด</text>
+          <text x="77" y="61" transform="rotate(324 77 61)">น้ำฟ้า</text>
+        </g>
+      </svg>
+      <div class="wheel-center-cap">KMT</div>
+    </div>
+
+    <button type="button" class="btn btn-spin" id="spinWheelBtn">🎲 หมุนวงล้อสุ่มผู้เล่น</button>
+
+    <div class="active-turn-banner" id="activeTurnBanner">
+      <div>ผู้เล่นหลักรอบปัจจุบัน:</div>
+      <div class="player-highlight" id="currentWheelPlayerName">ที</div>
+      <div style="font-size:0.76rem;color:#475569;margin-top:2px;">
+        กติกา: ตอบถูก +1 / ตอบผิด −1 (หารเท่ากันหากดึงเพื่อนร่วมทีม)
+      </div>
+    </div>
+
+    <table class="scoreboard-table" aria-label="ตารางคะแนนผู้เล่น">
+      <thead>
+        <tr>
+          <th>ผู้เล่น</th>
+          <th style="text-align:right;">คะแนนสะสม</th>
+        </tr>
+      </thead>
+      <tbody id="scoreboardBody">
+        <!-- Render via JS -->
+      </tbody>
+    </table>
+  </aside>
+
+  <!-- Main Content Area -->
+  <main class="main-wrapper" id="appRoot">
+    <!-- Hero Header -->
+    <header class="brand-hero">
+      <div class="brand-badge">🏫 พระจอมเกล้าติวเตอร์ (KING MONGKUT TUTOR) • หลักสูตรเข้มข้น</div>
+      <h1>คลังข้อสอบอัตนัยแสดงวิธีทำ วิชาวิทยาศาสตร์ ม.1 ภาคเรียนที่ 2 (กลางภาค) — ครบ 50 ข้อเต็ม</h1>
+      <p>
+        รวบรวมและเรียบเรียงตามแนวข้อสอบมาตรฐานกลางภาคเรียนที่ 2 (พลังงานความร้อน การเปลี่ยนสถานะ สมดุลความร้อน ชั้นบรรยากาศ และลมฟ้าอากาศ)
+        ฝึกเขียนแสดงวิธีทำทีละขั้นตอน พร้อมระบบวงล้อแข่งขัน 5 ผู้เล่น โยนคำถาม ดึงเพื่อนร่วมทีม และวิเคราะห์จุดอ่อนรายบทเรียน
+      </p>
+      <div class="hero-stats">
+        <span class="hero-pill">📚 ครบ 5 หมวดเนื้อหาหลัก</span>
+        <span class="hero-pill">✍️ อัตนัยแสดงวิธีทำ 50 ข้อเต็ม</span>
+        <span class="hero-pill">🎡 วงล้อแข่งขัน 5 ผู้เล่น (ที • TOP • ตาล • เกด • น้ำฟ้า)</span>
+        <span class="hero-pill">📊 วิเคราะห์จุดอ่อนรายหัวข้อทันที</span>
+      </div>
+    </header>
+
+    <!-- Comprehensive Study Guide (400+ Words in Thai) -->
+    <section class="guide-card" aria-label="คู่มือสรุปเนื้อหาเข้มข้น">
+      <div class="guide-header">
+        <h2>📖 คู่มือสรุปเนื้อหาเข้มข้น วิชาวิทยาศาสตร์ ม.1 กลางภาคเรียนที่ 2</h2>
+        <span style="font-size:0.84rem;font-weight:700;color:#1d4ed8;background:#eff6ff;padding:4px 12px;border-radius:999px;">
+          สรุปครบสูตร + เทคนิคจำ + วิธีคิด 4 ขั้นตอน
+        </span>
+      </div>
+
+      <p style="font-size:0.95rem;color:#334155;margin-top:0;">
+        เนื้อหาสอบกลางภาคเรียนที่ 2 ของนักเรียนชั้นมัธยมศึกษาปีที่ 1 แบ่งออกเป็น 2 หน่วยการเรียนรู้ใหญ่ ได้แก่
+        <strong>หน่วยที่ 1 พลังงานความร้อน</strong> และ <strong>หน่วยที่ 2 บรรยากาศและลมฟ้าอากาศ</strong>
+        ซึ่งข้อสอบมาตรฐานมักออกทั้งส่วนการคำนวณเชิงปริมาณและการวิเคราะห์ปรากฏการณ์ในชีวิตประจำวัน นักเรียนควรทำความเข้าใจหลักการสำคัญทั้ง 5 หัวข้อดังต่อไปนี้:
+      </p>
+
+      <div class="guide-grid">
+        <div class="guide-topic-box">
+          <h3>1. อุณหภูมิและการวัด (Temperature &amp; Thermometers)</h3>
+          <p>
+            <strong>อุณหภูมิ (Temperature)</strong> คือระดับความร้อนของสาร วัดได้ด้วย <em>เทอร์มอมิเตอร์</em> ซึ่งอาศัยหลักการขยายตัวของของเหลว (ปรอทหรือแอลกอฮอล์ผสมสี) เมื่อได้รับความร้อน
+            การอ่านค่าที่ถูกต้องต้องวางระดับสายตาให้อยู่ในแนวราบเดียวกับส่วนโค้งเว้าหรือโค้งนูนของผิวของเหลวในหลอดแก้ว
+          </p>
+          <ul>
+            <li><strong>จุดเยือกแข็งของน้ำบริสุทธิ์:</strong> 0 °C = 32 °F = 273 K = 0 °R</li>
+            <li><strong>จุดเดือดของน้ำบริสุทธิ์ (ที่ความดัน 1 atm):</strong> 100 °C = 212 °F = 373 K = 80 °R</li>
+            <li><strong>ข้อควรจำ:</strong> อุณหภูมิ 0 °C ไม่ได้แปลว่าไม่มีพลังงานความร้อน เพราะอนุภาคของสารยังคงสั่นสะเทือนอยู่ (จุดศูนย์สัมบูรณ์คือ 0 K หรือ −273 °C)</li>
+          </ul>
+        </div>
+
+        <div class="guide-topic-box">
+          <h3>2. ผลของความร้อนต่อการขยายตัวและการเปลี่ยนสถานะ</h3>
+          <p>
+            เมื่อสารได้รับความร้อน อนุภาคจะเคลื่อนที่เร็วขึ้นและอยู่ห่างกันมากขึ้น ทำให้สารขยายตัว (แก๊สขยายตัวมากที่สุด รองลงมาคือของเหลว และของแข็งน้อยที่สุด)
+            ตัวอย่างการประยุกต์ใช้ เช่น <strong>แผ่นโลหะคู่ (Bimetallic Strip)</strong> ในเตารีดไฟฟ้าซึ่งประกอบด้วยโลหะ 2 ชนิดที่มีอัตราการขยายตัวไม่เท่ากัน ทำให้แผ่นโลหะโค้งงอเพื่อตัดวงจรไฟฟ้าอัตโนมัติ และการเว้นช่องว่างรอยต่อรางรถไฟหรือสะพานคอนกรีต
+          </p>
+          <ul>
+            <li><strong>การเปลี่ยนอุณหภูมิ (สถานะคงที่):</strong> ใช้สูตร <strong>Q = mcΔt</strong></li>
+            <li><strong>การเปลี่ยนสถานะ (อุณหภูมิคงที่!):</strong> ใช้สูตร <strong>Q = mL</strong></li>
+            <li><strong>ดูดความร้อน:</strong> หลอมเหลว, กลายเป็นไอ (ระเหย/เดือด), ระเหิด</li>
+            <li><strong>คายความร้อน:</strong> แข็งตัว, ควบแน่น, ระเหิดกลับ</li>
+          </ul>
+        </div>
+
+        <div class="guide-topic-box">
+          <h3>3. สมดุลความร้อนและการถ่ายโอนความร้อน</h3>
+          <p>
+            ความร้อนถ่ายโอนจากบริเวณที่มีอุณหภูมิสูงไปยังบริเวณที่มีอุณหภูมิต่ำกว่าเสมอ จนกระทั่งทั้งสองบริเวณมีอุณหภูมิเท่ากัน เรียกว่า <strong>สมดุลความร้อน (Thermal Equilibrium)</strong>
+            ตามกฎอนุรักษ์พลังงาน: <strong>Q<sub>ลด</sub> = Q<sub>เพิ่ม</sub></strong>
+          </p>
+          <ul>
+            <li><strong>การนำความร้อน (Conduction):</strong> อาศัยตัวกลางที่เป็นของแข็ง อนุภาคสั่นส่งต่อพลังงานโดยอนุภาคไม่เคลื่อนที่ตาม (เช่น ด้ามทัพพีโลหะร้อน)</li>
+            <li><strong>การพาความร้อน (Convection):</strong> อาศัยตัวกลางที่เป็นของไหล (ของเหลวและแก๊ส) โดยอนุภาคของตัวกลางเคลื่อนที่พาความร้อนไปด้วย (เช่น อากาศร้อนลอยตัวสูงขึ้นในบ้านหลังคาสูง, การเกิดลมบก-ลมทะเล)</li>
+            <li><strong>การแผ่รังสีความร้อน (Radiation):</strong> ไม่อาศัยตัวกลาง ส่งผ่านคลื่นแม่เหล็กไฟฟ้า (เช่น ความร้อนจากดวงอาทิตย์ส่องถึงโลก)</li>
+          </ul>
+        </div>
+
+        <div class="guide-topic-box">
+          <h3>4. ชั้นบรรยากาศและองค์ประกอบของอากาศ</h3>
+          <p>
+            อากาศแห้งประกอบด้วยแก๊สไนโตรเจน (N<sub>2</sub>) ประมาณ 78%, แก๊สออกซิเจน (O<sub>2</sub>) ประมาณ 21%, แก๊สอาร์กอนและแก๊สอื่น ๆ ประมาณ 1% (รวมแก๊สคาร์บอนไดออกไซด์ 0.03–0.04%)
+            ส่วนประกอบที่มีปริมาณน้อยและผันแปรตามพื้นที่อย่าง <strong>ไอน้ำ</strong> และ <strong>ฝุ่นละออง</strong> มีอิทธิพลอย่างยิ่งต่อการเกิดเมฆ ฝน และความแปรปรวนของลมฟ้าอากาศ
+          </p>
+          <ul>
+            <li><strong>โทรโพสเฟียร์ (0–10 km):</strong> ชั้นล่างสุดที่สิ่งมีชีวิตอาศัยอยู่ มีไอน้ำและเมฆฝน อุณหภูมิลดลงตามความสูง (ประมาณ 6.5 °C ต่อ 1 km)</li>
+            <li><strong>สตราโตสเฟียร์ (10–50 km):</strong> อากาศนิ่ง เหมาะแก่การบิน มีชั้นแก๊สโอโซน (O<sub>3</sub>) ช่วยดูดกลืนรังสีอัลตราไวโอเลต (UV)</li>
+            <li><strong>มีโซสเฟียร์ (50–80 km):</strong> อุณหภูมิต่ำสุด ช่วยเผาไหม้วัตถุนอกโลก (อุกกาบาต/ดาวตก)</li>
+            <li><strong>เทอร์โมสเฟียร์ (80–500 km):</strong> อุณหภูมิสูงมาก มีอนุภาคมีประจุไฟฟ้า (ไอโอโนสเฟียร์) สะท้อนคลื่นวิทยุและเกิดแสงเหนือ-แสงใต้</li>
+            <li><strong>เอกโซสเฟียร์ (&gt;500 km):</strong> ชั้นนอกสุด บรรยากาศเจือจางมาก เป็นวงโคจรของดาวเทียมสื่อสาร</li>
+          </ul>
+        </div>
+
+        <div class="guide-topic-box" style="grid-column: 1 / -1;">
+          <h3>5. ลม ฟ้า อากาศ ความชื้น และปรากฏการณ์ทางธรรมชาติ</h3>
+          <p>
+            <strong>ความกดอากาศ</strong> คือแรงดันอากาศต่อหนึ่งหน่วยพื้นที่ วัดด้วย <em>บารอมิเตอร์</em> (และบันทึกต่อเนื่องด้วย <em>บารอกราฟ</em>) ยิ่งสูงจากระดับน้ำทะเล ความกดอากาศยิ่งลดลง (ลดลงประมาณ 1 mmHg ทุกความสูง 11 เมตร)
+            <strong>ความชื้นอากาศ</strong> วัดด้วย <em>ไฮกรอมิเตอร์</em> โดยเมื่ออากาศมีไอน้ำอยู่เต็มที่จนไม่สามารถรับเพิ่มได้อีก เรียกว่า <strong>อากาศอิ่มตัว</strong> (ความชื้นสัมพัทธ์ = 100%)
+          </p>
+          <ul>
+            <li><strong>ลมบกและลมทะเล:</strong> กลางวันพื้นดินร้อนเร็วกว่าน้ำทะเล อากาศเหนือพื้นดินลอยตัว อากาศเย็นจากทะเลพัดเข้าฝั่งเกิด <em>ลมทะเล</em>; ส่วนกลางคืนพื้นดินคายความร้อนเร็วกว่าน้ำทะเล อากาศเหนือน้ำทะเลอุ่นกว่าจึงลอยตัว อากาศจากฝั่งพัดออกสู่ทะเลเกิด <em>ลมบก</em></li>
+            <li><strong>เอลนีโญ (El Niño) และ ลานีญา (La Niña):</strong> เอลนีโญเกิดจากกระแสลมค้าอ่อนกำลัง ทำให้น้ำอุ่นไหลไปทางแปซิฟิกตะวันออก ส่งผลให้ประเทศไทยแห้งแล้งกว่าปกติ ส่วนลานีญาเกิดจากลมค้ามีกำลังแรงขึ้น ทำให้น้ำอุ่นสะสมทางแปซิฟิกตะวันตก ส่งผลให้ประเทศไทยมีฝนตกชุกกว่าปกติ</li>
+            <li><strong>เกณฑ์พยากรณ์อากาศ:</strong> ฝนบางแห่ง (&lt;20% ของพื้นที่), ฝนเป็นแห่ง ๆ (20%–39%), ฝนกระจาย (40%–59%), ฝนเกือบทั่วไป (60%–79%), ฝนทั่วไป (≥80%)</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Summary Formula Table with Vertical Fractions -->
+      <div class="formula-table-wrap">
+        <table class="formula-table" aria-label="ตารางสูตรสำคัญวิทยาศาสตร์ ม.1 เทอม 2">
+          <thead>
+            <tr>
+              <th style="width:24%;">หัวข้อ / ปริมาณ</th>
+              <th style="width:36%;">สมการ / สูตรมาตรฐาน</th>
+              <th style="width:40%;">ความหมายตัวแปรและหน่วยสำคัญ</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>1. การแปลงหน่วยอุณหภูมิ</strong></td>
+              <td>
+                <span class="formula-inline">
+                  <span class="frac"><span class="num">C</span><span class="den">5</span></span> =
+                  <span class="frac"><span class="num">F − 32</span><span class="den">9</span></span> =
+                  <span class="frac"><span class="num">K − 273</span><span class="den">5</span></span> =
+                  <span class="frac"><span class="num">R</span><span class="den">4</span></span>
+                </span>
+              </td>
+              <td>C = องศาเซลเซียส (°C), F = องศาฟาเรนไฮต์ (°F), K = เคลวิน (K), R = องศาโรเมอร์ (°R)</td>
+            </tr>
+            <tr>
+              <td><strong>2. ความร้อนเปลี่ยนอุณหภูมิ</strong></td>
+              <td><span class="formula-inline">Q = mcΔt</span></td>
+              <td>Q = ความร้อน (cal หรือ J), m = มวล (g หรือ kg), c = ความจุความร้อนจำเพาะ (cal/g·°C), Δt = อุณหภูมิที่เปลี่ยนไป (°C)</td>
+            </tr>
+            <tr>
+              <td><strong>3. ความร้อนเปลี่ยนสถานะ</strong></td>
+              <td><span class="formula-inline">Q = mL</span></td>
+              <td>L<sub>หลอมเหลวน้ำแข็ง</sub> = 80 cal/g, L<sub>กลายเป็นไอน้ำ</sub> = 540 cal/g (ขณะเปลี่ยนสถานะอุณหภูมิคงที่)</td>
+            </tr>
+            <tr>
+              <td><strong>4. สมดุลความร้อน</strong></td>
+              <td><span class="formula-inline">Q<sub>ลด</sub> = Q<sub>เพิ่ม</sub></span></td>
+              <td>m<sub>1</sub>c<sub>1</sub>(t<sub>สูง</sub> − t<sub>ผสม</sub>) = m<sub>2</sub>c<sub>2</sub>(t<sub>ผสม</sub> − t<sub>ต่ำ</sub>)</td>
+            </tr>
+            <tr>
+              <td><strong>5. ความชื้นสัมบูรณ์</strong></td>
+              <td>
+                <span class="formula-inline">
+                  ความชื้นสัมบูรณ์ = <span class="frac"><span class="num">มวลไอน้ำ (g)</span><span class="den">ปริมาตรอากาศ (m³)</span></span>
+                </span>
+              </td>
+              <td>บอกปริมาณไอน้ำที่มีอยู่จริงในอากาศ 1 ลูกบาศก์เมตร มีหน่วยเป็น g/m³</td>
+            </tr>
+            <tr>
+              <td><strong>6. ความชื้นสัมพัทธ์</strong></td>
+              <td>
+                <span class="formula-inline">
+                  RH = <span class="frac"><span class="num">ความชื้นสัมบูรณ์</span><span class="den">ความชื้นอิ่มตัว</span></span> × 100
+                </span>
+              </td>
+              <td>บอกร้อยละของปริมาณไอน้ำที่มีอยู่จริงเทียบกับปริมาณไอน้ำสูงสุดที่อากาศรับได้ ณ อุณหภูมินั้น (%)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Memory Tricks & 4-Step Method -->
+      <div class="strategy-box">
+        <div class="memory-trick">
+          <strong>💡 เทคนิคการจำฉบับพระจอมเกล้าติวเตอร์ (Memory Tricks)</strong>
+          <ul style="margin:0;padding-left:18px;">
+            <li><strong>ลำดับชั้นบรรยากาศจากล่างขึ้นบน:</strong> ท่องว่า <em>"<u>โ</u>ทร <u>ส</u>ตรา <u>มี</u> <u>เ</u>ทอร์ <u>เ</u>อก"</em> (โทรโพสเฟียร์ → สตราโตสเฟียร์ → มีโซสเฟียร์ → เทอร์โมสเฟียร์ → เอกโซสเฟียร์)</li>
+            <li><strong>ค่า L ของน้ำจำขึ้นใจ:</strong> น้ำแข็งละลายใช้ <strong>80</strong> (cal/g) น้ำเดือดกลายเป็นไอใช้ <strong>540</strong> (cal/g) ส่วน c ของน้ำคือ <strong>1</strong> cal/g·°C</li>
+            <li><strong>ลมบก-ลมทะเล:</strong> ชื่อลมเรียกตาม <em>ทิศที่ลมพัดมา</em> — กลางวันพัดมาจากทะเล = <strong>ลมทะเล</strong>, กลางคืนพัดมาจากบก = <strong>ลมบก</strong></li>
+          </ul>
+        </div>
+        <div class="four-step-method">
+          <strong>🧭 กระบวนการวิเคราะห์โจทย์ 4 ขั้นตอน (4-Step Problem Solving)</strong>
+          <ol style="margin:0;padding-left:18px;">
+            <li><strong>ระบุสิ่งที่โจทย์กำหนดและสิ่งที่ถาม:</strong> แยกตัวแปรให้ชัดพร้อมตรวจสอบหน่วย (g กับ kg, °C กับ K)</li>
+            <li><strong>วาดแผนภาพหรือเส้นอุณหภูมิ:</strong> หากมีการเปลี่ยนสถานะหลายช่วง ให้ขีดเส้นขั้นบันไดเพื่อไม่ให้ลืมช่วงเปลี่ยนสถานะ</li>
+            <li><strong>เลือกสมการและแทนค่าทีละขั้น:</strong> คำนวณทีละช่วงอย่างเป็นระบบแล้วจึงนำผลรวมมาสรุป</li>
+            <li><strong>ตรวจสอบความสมเหตุสมผล:</strong> เช่น อุณหภูมิผสมต้องอยู่ระหว่างอุณหภูมิร้อนกับเย็นเสมอ และความชื้นสัมพัทธ์ต้องไม่เกิน 100%</li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- Filter & Global Action Toolbar -->
+    <section class="toolbar-card" aria-label="แถบตัวกรองหมวดหมู่และปุ่มตรวจข้อสอบ">
+      <div class="filter-group" id="topicFilterGroup">
+        <button type="button" class="filter-chip active" data-filter="all">ทั้งหมด (50 ข้อ)</button>
+        <button type="button" class="filter-chip" data-filter="1">1. อุณหภูมิและการวัด (10 ข้อ)</button>
+        <button type="button" class="filter-chip" data-filter="2">2. การขยายตัวและเปลี่ยนสถานะ (12 ข้อ)</button>
+        <button type="button" class="filter-chip" data-filter="3">3. สมดุลและการถ่ายโอนความร้อน (10 ข้อ)</button>
+        <button type="button" class="filter-chip" data-filter="4">4. ชั้นบรรยากาศและอากาศ (8 ข้อ)</button>
+        <button type="button" class="filter-chip" data-filter="5">5. ลม ฟ้า อากาศ และความชื้น (10 ข้อ)</button>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button type="button" class="btn btn-success" id="gradeAllBtn">✅ ตรวจข้อสอบทั้งหมด (50 ข้อ)</button>
+        <button type="button" class="btn btn-primary" id="jumpSummaryBtn">📊 สรุปผลและวิเคราะห์จุดอ่อน</button>
+      </div>
+    </section>
+
+    <!-- Container for All 50 Step-by-Step Questions -->
+    <section id="questionsContainer" aria-label="รายการข้อสอบอัตนัย 50 ข้อ">
+      <!-- Rendered once on page load via JavaScript -->
+    </section>
+
+    <!-- End-of-Exam Summary & Weakness Diagnostics -->
+    <section class="summary-section" id="summarySection" aria-label="สรุปผลคะแนนและวิเคราะห์จุดอ่อนรายหัวข้อ">
+      <div class="summary-header">
+        <h2>📊 สรุปผลคะแนนการทำข้อสอบและวิเคราะห์จุดอ่อนรายหัวข้อ</h2>
+        <button type="button" class="btn btn-success" id="recalculateSummaryBtn">🔄 อัปเดตผลวิเคราะห์ล่าสุด</button>
+      </div>
+
+      <div class="score-cards-row">
+        <div class="stat-box">
+          <div class="stat-val" id="sumTotalCorrect">0 / 50</div>
+          <div class="stat-lbl">จำนวนข้อที่ทำถูกต้อง</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val" id="sumPercent">0.0%</div>
+          <div class="stat-lbl">คะแนนคิดเป็นร้อยละ</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val" id="sumAttempted">0 / 50</div>
+          <div class="stat-lbl">จำนวนข้อที่ตรวจแล้ว</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val" id="sumLeader">ที (0.00)</div>
+          <div class="stat-lbl">ผู้นำคะแนนวงล้อแข่งขัน</div>
+        </div>
+      </div>
+
+      <h3 style="font-size:1.05rem;color:#1e3a8a;margin:0 0 12px 0;">ความแม่นยำแยกตาม 5 หมวดเนื้อหาหลัก</h3>
+      <div id="topicBreakdownContainer">
+        <!-- Render bars via JS -->
+      </div>
+
+      <div class="weakness-alert" id="weaknessReportBox">
+        <h3>🔍 รายงานวิเคราะห์จุดอ่อนและคำแนะนำในการทบทวน</h3>
+        <div id="weaknessText">
+          กดปุ่ม <strong>"ตรวจข้อสอบทั้งหมด (50 ข้อ)"</strong> หรือตรวจคำตอบรายข้อ เพื่อดูการวิเคราะห์จุดอ่อนแยกตามบทเรียนและรายชื่อข้อที่ควรกลับไปทบทวน
+        </div>
+        <div class="jump-links" id="reviewJumpLinks"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Non-blocking Toast Message Box -->
+  <div class="toast-box" id="toastBox" role="status" aria-live="polite"></div>
+
+  <script>
+    /* ==========================================================================
+       1. APPLICATION STATE & 5-PLAYER WHEEL ENGINE
+       ========================================================================== */
+    const PLAYERS = [
+      { id: "ที", name: "ที", color: "#2563eb" },
+      { id: "TOP", name: "TOP", color: "#ea580c" },
+      { id: "ตาล", name: "ตาล", color: "#059669" },
+      { id: "เกด", name: "เกด", color: "#9333ea" },
+      { id: "น้ำฟ้า", name: "น้ำฟ้า", color: "#e11d48" }
+    ];
+
+    const TOPIC_META = {
+      1: { title: "1. อุณหภูมิและการวัด", badgeClass: "topic-1", color: "#2563eb" },
+      2: { title: "2. การขยายตัวและเปลี่ยนสถานะ", badgeClass: "topic-2", color: "#ea580c" },
+      3: { title: "3. สมดุลและการถ่ายโอนความร้อน", badgeClass: "topic-3", color: "#db2777" },
+      4: { title: "4. ชั้นบรรยากาศและอากาศ", badgeClass: "topic-4", color: "#4f46e5" },
+      5: { title: "5. ลม ฟ้า อากาศ และความชื้น", badgeClass: "topic-5", color: "#059669" }
+    };
+
+    const appState = {
+      scores: { "ที": 0, "TOP": 0, "ตาล": 0, "เกด": 0, "น้ำฟ้า": 0 },
+      currentWheelPlayer: "ที",
+      currentRotation: 0,
+      isSpinning: false,
+      activeFilter: "all",
+      // Per-question state lock (0..49)
+      questionStates: {}
+    };
+
+    /* ==========================================================================
+       2. COMPLETE 50 STEP-BY-STEP QUESTIONS DATABASE (GRADE 7 SCIENCE TERM 2 MIDTERM)
+       ========================================================================== */
+    const QUESTIONS = [
+      // ==================== หมวด 1: อุณหภูมิและการวัด (ข้อ 1 - 10) ====================
+      {
+        id: 1,
+        topic: 1,
+        reference: "อ้างอิงแนวข้อสอบกลางภาค ม.1 เทอม 2 ชุดที่ 1 (Scribd/AnyFlip)",
+        prompt: "พยากรณ์อากาศกรุงลอนดอน ประเทศอังกฤษ รายงานอุณหภูมิอากาศเท่ากับ <strong>50 °F</strong> จงแปลงอุณหภูมินี้เป็นหน่วยองศาเซลเซียส (°C)",
+        formulaHtml: `<span class="frac"><span class="num">F − 32</span><span class="den">9</span></span> = <span class="frac"><span class="num">C</span><span class="den">5</span></span>`,
+        analysis: "โจทย์กำหนดค่า F = 50 °F ต้องการหาค่า C โดยลบ 32 ออกจาก 50 ก่อน แล้วหารด้วย 9 จากนั้นคูณด้วย 5",
+        steps: [
+          { label: "ขั้นที่ 1: คำนวณค่าในวงเล็บ (F − 32)", text: "50 − 32 =", answer: "18", type: "number", unit: "" },
+          { label: "ขั้นที่ 2: หารด้วย 9 ได้อัตราส่วน", text: "18 ÷ 9 =", answer: "2", type: "number", unit: "" },
+          { label: "ขั้นที่ 3: คูณ 5 เพื่อหาอุณหภูมิเซลเซียส (คำตอบสุดท้าย)", text: "C = 2 × 5 =", answer: "10", type: "number", unit: "°C", isFinal: true }
+        ],
+        explanation: "จาก (50 − 32)/9 = 18/9 = 2 จะได้ C/5 = 2 ดังนั้น C = 2 × 5 = 10 °C ซึ่งเป็นอากาศค่อนข้างหนาวเย็น"
+      },
+      {
+        id: 2,
+        topic: 1,
+        reference: "อ้างอิงแนวข้อสอบกลางภาค ม.1 เทอม 2 รหัส ว21103",
+        prompt: "ร่างกายมนุษย์มีอุณหภูมิปกติประมาณ <strong>37 °C</strong> จงแปลงอุณหภูมินี้ให้เป็นหน่วยองศาฟาเรนไฮต์ (°F)",
+        formulaHtml: `<span class="frac"><span class="num">C</span><span class="den">5</span></span> = <span class="frac"><span class="num">F − 32</span><span class="den">9</span></span>`,
+        analysis: "แทนค่า C = 37 ลงในสมการ หาค่า 37 ÷ 5 แล้วคูณด้วย 9 จากนั้นจึงบวก 32 เพื่อหาค่า F",
+        steps: [
+          { label: "ขั้นที่ 1: หาค่า C ÷ 5", text: "37 ÷ 5 =", answer: "7.4", type: "number", unit: "" },
+          { label: "ขั้นที่ 2: คูณด้วย 9 เพื่อหา (F − 32)", text: "7.4 × 9 =", answer: "66.6", type: "number", unit: "" },
+          { label: "ขั้นที่ 3: บวก 32 เพื่อหาค่า F (คำตอบสุดท้าย)", text: "F = 66.6 + 32 =", answer: "98.6", type: "number", unit: "°F", isFinal: true }
+        ],
+        explanation: "37/5 = 7.4 → 7.4 × 9 = 66.6 → F = 66.6 + 32 = 98.6 °F ซึ่งเป็นค่าอุณหภูมิร่างกายปกติในระบบฟาเรนไฮต์"
+      },
+      {
+        id: 3,
+        topic: 1,
+        reference: "อ้างอิงแนวข้อสอบกลางภาค ม.1 เทอม 2",
+        prompt: "ในการทดลองวิทยาศาสตร์ วัดอุณหภูมิของสารละลายได้ <strong>27 °C</strong> จงเปลี่ยนอุณหภูมินี้ให้อยู่ในหน่วยเคลวิน (K) ซึ่งเป็นหน่วยฐานระบบ SI",
+        formulaHtml: `K = C + 273`,
+        analysis: "สเกลเคลวินมีขนาด 1 ช่องเท่ากับ 1 องศาเซลเซียสพอดี แต่จุดเยือกแข็งของน้ำเริ่มที่ 273 K จึงนำค่าเซลเซียสบวก 273 ได้ทันที",
+        steps: [
+          { label: "ขั้นที่ 1: ระบุค่าคงที่จุดเยือกแข็งในหน่วยเคลวิน", text: "0 °C มีค่าเท่ากับ", answer: "273", type: "number", unit: "K" },
+          { label: "ขั้นที่ 2: คำนวณอุณหภูมิในหน่วยเคลวิน (คำตอบสุดท้าย)", text: "K = 27 + 273 =", answer: "300", type: "number", unit: "K", isFinal: true }
+        ],
+        explanation: "K = C + 273 = 27 + 273 = 300 K"
+      },
+      {
+        id: 4,
+        topic: 1,
+        reference: "อ้างอิงแนวข้อสอบกลางภาค ม.1 เทอม 2",
+        prompt: "ไนโตรเจนเหลวมีจุดเดือดที่อุณหภูมิ <strong>77 K</strong> จงหาว่าไนโตรเจนเหลวมีจุดเดือดกี่องศาเซลเซียส (°C)",
+        formulaHtml: `C = K − 273`,
+        analysis: "นำอุณหภูมิในหน่วยเคลวินลบด้วย 273 จะได้อุณหภูมิติดลบในหน่วยองศาเซลเซียส",
+        steps: [
+          { label: "ขั้นที่ 1: ตั้งสมการแปลงหน่วย", text: "C = 77 −", answer: "273", type: "number", unit: "" },
+          { label: "ขั้นที่ 2: หาผลลัพธ์อุณหภูมิ (คำตอบสุดท้าย)", text: "C =", answer: "-196", type: "number", unit: "°C", isFinal: true }
+        ],
+        explanation: "C = 77 − 273 = −196 °C"
+      },
+      {
+        id: 5,
+        topic: 1,
+        reference: "อ้างอิงแนวข้อสอบกลางภาค ม.1 เทอม 2",
+        prompt: "เตาอบขนมตั้งอุณหภูมิไว้ที่ <strong>160 °R</strong> (องศาโรเมอร์) จงแปลงอุณหภูมินี้เป็นหน่วยองศาเซลเซียส (°C)",
+        formulaHtml: `<span class="frac"><span class="num">C</span><span class="den">5</span></span> = <span class="frac"><span class="num">R</span><span class="den">4</span></span>`,
+        analysis: "แทนค่า R = 160 ลงในสมการ หารด้วย 4 แล้วคูณด้วย 5",
+        steps: [
+          { label: "ขั้นที่ 1: หาอัตราส่วน R ÷ 4", text: "160 ÷ 4 =", answer: "40", type: "number", unit: "" },
+          { label: "ขั้นที่ 2: คูณ 5 เพื่อหาองศาเซลเซียส (คำตอบสุดท้าย)", text: "C = 40 × 5 =", answer: "200", type: "number", unit: "°C", isFinal: true }
+        ],
+        explanation: "C/5 = 160/4 = 40 → C = 40 × 5 = 200 °C"
+      },
+      {
+        id: 6,
+        topic: 1,
+        reference: "อ้างอิงแนวข้อสอบกลางภาค ม.1 เทอม 2",
+        prompt: "จงหาอุณหภูมิที่ทำให้ค่าตัวเลขบนเทอร์มอมิเตอร์แบบ <strong>องศาเซลเซียส (°C)</strong> และ <strong>องศาฟาเรนไฮต์ (°F)</strong> อ่านได้ค่าเท่ากันพอดี",
+        formulaHtml: `<span class="frac"><span class="num">x</span><span class="den">5</span></span> = <span class="frac"><span class="num">x − 32</span><span class="den">9</span></span>`,
+        analysis: "กำหนดให้ C = F = x แล้วคูณไขว้สมการ 9x = 5(x − 32) เพื่อแก้สมการหาค่า x",
+        steps: [
+          { label: "ขั้นที่ 1: คูณไขว้ได้ 9x = 5x − 160 ย้ายข้างได้ 4x =", text: "4x =", answer: "-160", type: "number", unit: "" },
+          { label: "ขั้นที่ 2: หารด้วย 4 เพื่อหาค่า x (คำตอบสุดท้าย)", text: "x =", answer: "-40", type: "number", unit: "°C (°F)", isFinal: true }
+        ],
+        explanation: "9x = 5x − 160 → 4x = −160 → x = −40 ดังนั้น −40 °C เท่ากับ −40 °F"
+      },
+      {
+        id: 7,
+        topic: 1,
+        reference: "อ้างอิงแนวข้อสอบกลางภาค ม.1 เทอม 2 ชุดที่ 1",
+        prompt: "นักเรียนสร้างเทอร์มอมิเตอร์ขึ้นเอง 1 อัน พบว่าเมื่อจุ่มในน้ำแข็งกำลังหลอมเหลวอ่านค่าได้ <strong>10 °X</strong> และเมื่อจุ่มในน้ำเดือดอ่านค่าได้ <strong>130 °X</strong> หากนำไปวัดน้ำอุ่นที่อุณหภูมิ <strong>25 °C</strong> เทอร์มอมิเตอร์นี้จะอ่านค่าได้กี่ °X",
+        formulaHtml: `<span class="frac"><span class="num">C − 0</span><span class="den">100 − 0</span></span> = <span class="frac"><span class="num">X − จุดเยือกแข็ง<sub>X</sub></span><span class="den">จุดเดือด<sub>X</sub> − จุดเยือกแข็ง<sub>X</sub></span></span>`,
+        analysis: "เทียบสัดส่วนช่วงอุณหภูมิของเซลเซียส (25/100) กับช่วงสเกลทั้งหมดของ X (130 − 10 = 120 ช่อง)",
+        steps: [
+          { label: "ขั้นที่ 1: หาจำนวนช่องสเกลทั้งหมดของเทอร์มอมิเตอร์ X", text: "130 − 10 =", answer: "120", type: "number", unit: "ช่อง" },
+          { label: "ขั้นที่ 2: หาค่า X − 10 จากสัดส่วน (25 ÷ 100) × 120", text: "X − 10 =", answer: "30", type: "number", unit: "" },
+          { label: "ขั้นที่ 3: บวกจุดเยือกแข็ง 10 เพื่อหาค่า X (คำตอบสุดท้าย)", text: "X = 30 + 10 =", answer: "40", type: "number", unit: "°X", isFinal: true }
+        ],
+        explanation: "25/100 = (X − 10)/(130 − 10) → 1/4 = (X − 10)/120 → X − 10 = 30 → X = 40 °X"
+      },
+      {
+        id: 8,
+        topic: 1,
+        reference: "อ้างอิงแนวข้อสอบกลางภาค ม.1 เทอม 2",
+        prompt: "อากาศในห้องเรียนตอนเช้ามีอุณหภูมิ <strong>68 °F</strong> ต่อมาตอนบ่ายอุณหภูมิสูงขึ้นเป็น <strong>86 °F</strong> อุณหภูมิในห้องเรียนเพิ่มขึ้นกี่ <strong>องศาเซลเซียส (°C)</strong>",
+        formulaHtml: `<span class="frac"><span class="num">ΔC</span><span class="den">5</span></span> = <span class="frac"><span class="num">ΔF</span><span class="den">9</span></span>`,
+        analysis: "หาผลต่างของอุณหภูมิฟาเรนไฮต์ (ΔF = 86 − 68) ก่อน แล้วจึงแปลงผลต่าง ΔF เป็น ΔC ด้วยสัดส่วน 5/9 (ไม่ต้องลบ 32)",
+        steps: [
+          { label: "ขั้นที่ 1: หาผลต่างอุณหภูมิในหน่วยฟาเรนไฮต์ (ΔF)", text: "ΔF = 86 − 68 =", answer: "18", type: "number", unit: "°F" },
+          { label: "ขั้นที่ 2: แปลงผลต่างเป็นองศาเซลเซียส ΔC = (18 × 5) ÷ 9 (คำตอบสุดท้าย)", text: "ΔC =", answer: "10", type: "number", unit: "°C", isFinal: true }
+        ],
+        explanation: "ΔF = 86 − 68 = 18 °F และเนื่องจากช่วง 100 °C เท่ากับ 180 °F ดังนั้น ΔC = (5/9) × 18 = 10 °C"
+      },
+      {
+        id: 9,
+        topic: 1,
+        reference: "อ้างอิงแนวข้อสอบกลางภาค ม.1 เทอม 2 ชุดที่ 1",
+        prompt: "ในการอ่านค่าอุณหภูมิของน้ำร้อนจากเทอร์มอมิเตอร์แบบกระเปาะแก้ว หากนักเรียนก้มมองจากมุมสูงกว่าระดับของเหลว (มองกดลง) ค่าที่อ่านได้จะคลาดเคลื่อนอย่างไร (ตอบคำว่า <strong>สูงกว่า</strong> หรือ <strong>ต่ำกว่า</strong> ค่าจริง)",
+        formulaHtml: `หลักการอ่านเทอร์มอมิเตอร์: ระดับสายตาต้องอยู่ในแนวระดับ (0°) เดียวกับผิวของเหลว`,
+        analysis: "เมื่อมองจากมุมสูงกดลงไปที่สเกลด้านหลังหลอดแก้ว เส้นสายตาจะพาดผ่านขีดสเกลที่อยู่สูงกว่าระดับผิวของเหลวจริง",
+        steps: [
+          { label: "ขั้นที่ 1: ระบุมุมมองที่ถูกต้องในการอ่านค่าเทอร์มอมิเตอร์", text: "ต้องให้ระดับสายตาอยู่ในแนว", answer: "ระดับ", type: "text", unit: "เดียวกับผิวของเหลว" },
+          { label: "ขั้นที่ 2: ค่าที่อ่านได้เมื่อมองจากมุมสูงจะคลาดเคลื่อนอย่างไร (คำตอบสุดท้าย)", text: "อ่านค่าได้", answer: "สูงกว่า", type: "text", unit: "ค่าจริง", isFinal: true }
+        ],
+        explanation: "การมองจากมุมสูงจะทำให้แนวสายตาตัดกับตัวเลขสเกลด้านบน ทำให้ค่าที่อ่านได้สูงกว่าความเป็นจริง"
+      },
+      {
+        id: 10,
+        topic: 1,
+        reference: "อ้างอิงแนวข้อสอบกลางภาค ม.1 เทอม 2",
+        prompt: "เหตุใดเทอร์มอมิเตอร์วัดไข้ (Clinical Thermometer) จึงมี <strong>ส่วนคอดกิ่ว (Constriction)</strong> อยู่เหนือกระเปาะปรอทเล็กน้อย และสามารถวัดอุณหภูมิได้ในช่วงประมาณกี่องศาเซลเซียส (ตอบค่าสูงสุดของสเกลมาตรฐาน)",
+        formulaHtml: `ช่วงการวัดของเทอร์มอมิเตอร์วัดไข้มาตรฐาน: 35 °C ถึง 42 °C`,
+        analysis: "ส่วนคอดกิ่วช่วยป้องกันไม่ให้เส้นปรอทไหลกลับลงกระเปาะทันทีเมื่อนำออกจากปากหรือรักแร้ ทำให้อ่านค่าได้แม่นยำ",
+        steps: [
+          { label: "ขั้นที่ 1: ส่วนคอดกิ่วช่วยป้องกันไม่ให้สารใดไหลกลับลงกระเปาะ", text: "ป้องกันไม่ให้", answer: "ปรอท", type: "text", unit: "ไหลกลับเร็วเกินไป" },
+          { label: "ขั้นที่ 2: ค่าสูงสุดบนสเกลเทอร์มอมิเตอร์วัดไข้มาตรฐาน (คำตอบสุดท้าย)", text: "ช่วง 35 °C ถึง", answer: "42", type: "number", unit: "°C", isFinal: true }
+        ],
+        explanation: "เทอร์มอมิเตอร์วัดไข้มีช่วงวัด 35 °C – 42 °C และมีส่วนคอดกิ่วกั้นไม่ให้ปรอทหดตัวกลับลงกระเปาะก่อนอ่านค่า"
+      },
+
+      // ==================== หมวด 2: การขยายตัวและเปลี่ยนสถานะ (ข้อ 11 - 22) ====================
+      {
+        id: 11,
+        topic: 2,
+        reference: "อ้างอิงแนวข้อสอบกลางภาค ม.1 เทอม 2 รหัส ว21103",
+        prompt: "ต้องการต้มน้ำมวล <strong>200 กรัม</strong> ที่มีอุณหภูมิเริ่มต้น <strong>25 °C</strong> ให้ร้อนขึ้นจนมีอุณหภูมิ <strong>85 °C</strong> ต้องใช้พลังงานความร้อนกี่แคลอรี (กำหนดความจุความร้อนจำเพาะของน้ำ c = 1 cal/g·°C)",
+        formulaHtml: `Q = mcΔt`,
+        analysis: "น้ำเปลี่ยนอุณหภูมิจาก 25 °C เป็น 85 °C โดยไม่เปลี่ยนสถานะ หา Δt = 85 − 25 แล้วแทนค่าในสูตร Q = mcΔt",
+        steps: [
+          { label: "ขั้นที่ 1: หาอุณหภูมิที่เพิ่มขึ้น (Δt)", text: "Δt = 85 − 25 =", answer: "60", type: "number", unit: "°C" },
+          { label: "ขั้นที่ 2: คำนวณปริมาณความร้อน Q = 200 × 1 × 60 (คำตอบสุดท้าย)", text: "Q =", answer: "12000", type: "number", unit: "cal", isFinal: true }
+        ],
+        explanation: "Δt = 85 − 25 = 60 °C → Q = mcΔt = 200 × 1 × 60 = 12,000 แคลอรี"
+      },
+      {
+        id: 12,
+        topic: 2,
+        reference: "อ้างอิงแนวข้อสอบกลางภาค ม.1 เทอม 2 ชุดที่ 1",
+        prompt: "น้ำแข็งมวล <strong>50 กรัม</strong> ที่อุณหภูมิ <strong>0 °C</strong> หลอมเหลวกลายเป็นน้ำที่อุณหภูมิ <strong>0 °C</strong> ทั้งหมด จะต้องใช้พลังงานความร้อนกี่แคลอรี (กำหนดความร้อนแฝงจำเพาะของการหลอมเหลวของน้ำแข็ง L = 80 cal/g)",
+        formulaHtml: `Q = mL`,
+        analysis: "สารเปลี่ยนสถานะจากของแข็งเป็นของเหลวที่อุณหภูมิคงที่ 0 °C จึงใช้สูตร Q = mL",
+        steps: [
+          { label: "ขั้นที่ 1: ระบุค่าความร้อนแฝงจำเพาะของการหลอมเหลว (L)", text: "L =", answer: "80", type: "number", unit: "cal/g" },
+          { label: "ขั้นที่ 2: คำนวณปริมาณความร้อน Q = 50 × 80 (คำตอบสุดท้าย)", text: "Q =", answer: "4000", type: "number", unit: "cal", isFinal: true }
+        ],
+        explanation: "Q = mL = 50 × 80 = 4,000 แคลอรี"
+      },
+      {
+        id: 13,
+        topic: 2,
+        reference: "อ้างอิงแนวข้อสอบกลางภาค ม.1 เทอม 2",
+        prompt: "น้ำเดือดมวล <strong>40 กรัม</strong> ที่อุณหภูมิ <strong>100 °C</strong> กลายเป็นไอน้ำทั้งหมดที่อุณหภูมิ <strong>100 °C</strong> ต้องใช้พลังงานความร้อนกี่แคลอรี (กำหนด L<sub>กลายเป็นไอ</sub> = 540 cal/g)",
+        formulaHtml: `Q = mL`,
+        analysis: "น้ำเปลี่ยนสถานะจากของเหลวเป็นแก๊สที่อุณหภูมิคงที่ 100 °C ใช้สูตร Q = mL โดยแทนค่า L = 540 cal/g",
+        steps: [
+          { label: "ขั้นที่ 1: ระบุค่าความร้อนแฝงจำเพาะของการกลายเป็นไอ (L)", text: "L =", answer: "540", type: "number", unit: "cal/g" },
+          { label: "ขั้นที่ 2: คำนวณปริมาณความร้อน Q = 40 × 540 (คำตอบสุดท้าย)", text: "Q =", answer: "21600", type: "number", unit: "cal", isFinal: true }
+        ],
+        explanation: "Q = mL = 40 × 540 = 21,600 แคลอรี"
+      },
+      {
+        id: 14,
+        topic: 2,
+        reference: "อ้างอิงแนวข้อสอบกลางภาค ม.1 เทอม 2 รหัส ว21103",
+        prompt: "นำน้ำแข็งมวล <strong>100 กรัม</strong> ที่อุณหภูมิ <strong>0 °C</strong> มาให้ความร้อนจนกลายเป็นน้ำที่อุณหภูมิ <strong>30 °C</strong> ทั้งหมด จะต้องใช้พลังงานความร้อนรวมทั้งสิ้นกี่แคลอรี (L<sub>หลอมเหลว</sub> = 80 cal/g, c<sub>น้ำ</sub> = 1 cal/g·°C)",
+        formulaHtml: `Q<sub>รวม</sub> = Q<sub>1</sub> (เปลี่ยนสถานะ: mL) + Q<sub>2</sub> (เปลี่ยนอุณหภูมิ: mcΔt)`,
+        analysis: "แบ่งการคิดเป็น 2 ช่วง: ช่วงที่ 1 น้ำแข็ง 0 °C หลอมเหลวเป็นน้ำ 0 °C และช่วงที่ 2 น้ำ 0 °C ร้อนขึ้นเป็นน้ำ 30 °C",
+        steps: [
+          { label: "ขั้นที่ 1: ความร้อนช่วงหลอมเหลว Q₁ = 100 × 80", text: "Q₁ =", answer: "8000", type: "number", unit: "cal" },
+          { label: "ขั้นที่ 2: ความร้อนช่วงเพิ่มอุณหภูมิ Q₂ = 100 × 1 × (30 − 0)", text: "Q₂ =", answer: "3000", type: "number", unit: "cal" },
+          { label: "ขั้นที่ 3: ปริมาณความร้อนรวม Q₁ + Q₂ (คำตอบสุดท้าย)", text: "Q รวม =", answer: "11000", type: "number", unit: "cal", isFinal: true }
+        ],
+        explanation: "Q₁ = 100 × 80 = 8,000 cal และ Q₂ = 100 × 1 × 30 = 3,000 cal รวมทั้งสิ้น 8,000 + 3,000 = 11,000 แคลอรี"
+      },
+      {
+        id: 15,
+        topic: 2,
+        reference: "อ้างอิงแนวข้อสอบกลางภาค ม.1 เทอม 2",
+        prompt: "ต้องการทำให้น้ำแข็งมวล <strong>20 กรัม</strong> อุณหภูมิ <strong>−10 °C</strong> เปลี่ยนเป็นน้ำที่อุณหภูมิ <strong>20 °C</strong> ต้องใช้พลังงานความร้อนรวมกี่แคลอรี (กำหนด c<sub>น้ำแข็ง</sub> = 0.5 cal/g·°C, L<sub>หลอมเหลว</sub> = 80 cal/g, c<sub>น้ำ</sub> = 1 cal/g·°C)",
+        formulaHtml: `Q<sub>รวม</sub> = (mcΔt)<sub>น้ำแข็ง</sub> + (mL)<sub>หลอมเหลว</sub> + (mcΔt)<sub>น้ำ</sub>`,
+        analysis: "ต้องคิด 3 ขั้นบันได: (1) น้ำแข็ง −10 °C → น้ำแข็ง 0 °C, (2) น้ำแข็ง 0 °C → น้ำ 0 °C, (3) น้ำ 0 °C → น้ำ 20 °C",
+        steps: [
+          { label: "ขั้นที่ 1: น้ำแข็ง −10 °C เป็น 0 °C → Q₁ = 20 × 0.5 × 10", text: "Q₁ =", answer: "100", type: "number", unit: "cal" },
+          { label: "ขั้นที่ 2: น้ำแข็ง 0 °C หลอมเหลว → Q₂ = 20 × 80", text: "Q₂ =", answer: "1600", type: "number", unit: "cal" },
+          { label: "ขั้นที่ 3: น้ำ 0 °C เป็น 20 °C → Q₃ = 20 × 1 × 20", text: "Q₃ =", answer: "400", type: "number", unit: "cal" },
+          { label: "ขั้นที่ 4: ความร้อนรวม Q₁ + Q₂ + Q₃ (คำตอบสุดท้าย)", text: "Q รวม =", answer: "2100", type: "number", unit: "cal", isFinal: true }
+        ],
+        explanation: "Q₁ = 100 cal, Q₂ = 1,600 cal, Q₃ = 400 cal รวมเท่ากับ 100 + 1,600 + 400 = 2,100 แคลอรี"
+      },
+      {
+        id: 16,
+        topic: 2,
+        reference: "อ้างอิงแนวข้อสอบกลางภาค ม.1 เทอม 2",
+        prompt: "ให้ความร้อนปริมาณ <strong>4,500 แคลอรี</strong> แก่แท่งโลหะชนิดหนึ่งมวล <strong>150 กรัม</strong> ทำให้อุณหภูมิของโลหะเพิ่มขึ้นจาก <strong>20 °C</strong> เป็น <strong>50 °C</strong> จงหาค่าความจุความร้อนจำเพาะ (c) ของโลหะชนิดนี้",
+        formulaHtml: `c = <span class="frac"><span class="num">Q</span><span class="den">mΔt</span></span>`,
+        analysis: "หาอุณหภูมิที่เปลี่ยนไป Δt = 50 − 20 = 30 °C แล้วนำ Q หารด้วยผลคูณของ m และ Δt",
+        steps: [
+          { label: "ขั้นที่ 1: หาผลคูณ m × Δt = 150 × (50 − 20)", text: "m × Δt =", answer: "4500", type: "number", unit: "g·°C" },
+          { label: "ขั้นที่ 2: คำนวณ c = 4,500 ÷ 4,500 (คำตอบสุดท้าย)", text: "c =", answer: "1", type: "number", unit: "cal/g·°C", isFinal: true }
+        ],
+        explanation: "Δt = 50 − 20 = 30 °C → c = Q/(mΔt) = 4,500 / (150 × 30) = 4,500 / 4,500 = 1 cal/g·°C"
+      },
+      {
+        id: 17,
+        topic: 2,
+        reference: "อ้างอิงแนวข้อสอบกลางภาค ม.1 เทอม 2",
+        prompt: "สสาร X มวล <strong>60 กรัม</strong> ที่จุดหลอมเหลว ดูดพลังงานความร้อนเข้าไป <strong>3,600 แคลอรี</strong> จึงหลอมเหลวหมดพอดี จงหาความร้อนแฝงจำเพาะของการหลอมเหลว (L) ของสสาร X",
+        formulaHtml: `L = <span class="frac"><span class="num">Q</span><span class="den">m</span></span>`,
+        analysis: "ย้ายข้างสมการ Q = mL จะได้ L = Q ÷ m",
+        steps: [
+          { label: "ขั้นที่ 1: ระบุมวลของสสาร X", text: "m =", answer: "60", type: "number", unit: "g" },
+          { label: "ขั้นที่ 2: คำนวณ L = 3,600 ÷ 60 (คำตอบสุดท้าย)", text: "L =", answer: "60", type: "number", unit: "cal/g", isFinal: true }
+        ],
+        explanation: "L = Q / m = 3,600 / 60 = 60 cal/g"
+      },
+      {
+        id: 18,
+        topic: 2,
+        reference: "อ้างอิงแนวข้อสอบกลางภาค ม.1 เทอม 2",
+        prompt: "น้ำมวล <strong>500 กรัม</strong> อุณหภูมิ <strong>40 °C</strong> ได้รับพลังงานความร้อน <strong>15 กิโลแคลอรี (kcal)</strong> โดยไม่มีการเปลี่ยนสถานะ อุณหภูมิสุดท้ายของน้ำจะเป็นกี่องศาเซลเซียส",
+        formulaHtml: `1 kcal = 1,000 cal และ Δt = <span class="frac"><span class="num">Q</span><span class="den">mc</span></span>`,
+        analysis: "แปลงหน่วย 15 kcal เป็น 15,000 cal ก่อน แล้วหา Δt จากนั้นนำไปบวกกับอุณหภูมิเริ่มต้น 40 °C",
+        steps: [
+          { label: "ขั้นที่ 1: แปลงพลังงานความร้อนเป็นหน่วยแคลอรี", text: "Q = 15 × 1,000 =", answer: "15000", type: "number", unit: "cal" },
+          { label: "ขั้นที่ 2: หาอุณหภูมิที่เพิ่มขึ้น Δt = 15,000 ÷ (500 × 1)", text: "Δt =", answer: "30", type: "number", unit: "°C" },
+          { label: "ขั้นที่ 3: อุณหภูมิสุดท้าย t₂ = 40 + 30 (คำตอบสุดท้าย)", text: "t₂ =", answer: "70", type: "number", unit: "°C", isFinal: true }
+        ],
+        explanation: "Q = 15,000 cal → Δt = 15,000 / 500 = 30 °C → อุณหภูมิสุดท้าย = 40 + 30 = 70 °C"
+      },
+      {
+        id: 19,
+        topic: 2,
+        reference: "อ้างอิงแนวข้อสอบกลางภาค ม.1 เทอม 2 ชุดที่ 1",
+        prompt: "เมื่อต้มน้ำจนเดือดที่ความดันบรรยากาศปกติ 1 บรรยากาศ (100 °C) แล้วยังคงให้ความร้อนต่อไปเรื่อย ๆ ขณะที่น้ำกำลังเดือดกลายเป็นไอ อุณหภูมิของน้ำจะเปลี่ยนแปลงหรือไม่ (ตอบว่า <strong>คงที่</strong> หรือ <strong>เพิ่มขึ้น</strong>) และความร้อนที่ใส่เข้าไปถูกนำไปใช้ทำอะไร",
+        formulaHtml: `ขณะเปลี่ยนสถานะ: อุณหภูมิคงที่ (Δt = 0) เพราะความร้อนแฝงถูกใช้ทำลายแรงยึดเหนี่ยวระหว่างอนุภาค`,
+        analysis: "พลังงานความร้อนที่ให้ขณะเดือดไม่ได้ทำให้พลังงานจลน์เฉลี่ยของโมเลกุลเพิ่มขึ้น แต่ใช้แยกโมเลกุลออกจากกันเพื่อเปลี่ยนสถานะ",
+        steps: [
+          { label: "ขั้นที่ 1: ความร้อนที่ใส่เข้าไปขณะเปลี่ยนสถานะเรียกว่าความร้อนแฝง ใช้ทำลายสิ่งใด", text: "ทำลายแรง", answer: "ยึดเหนี่ยว", type: "text", unit: "ระหว่างอนุภาค" },
+          { label: "ขั้นที่ 2: ขณะน้ำกำลังเดือด อุณหภูมิของน้ำมีลักษณะอย่างไร (คำตอบสุดท้าย)", text: "อุณหภูมิของน้ำ", answer: "คงที่", type: "text", unit: "(100 °C)", isFinal: true }
+        ],
+        explanation: "ขณะสารเปลี่ยนสถานะ อุณหภูมิจะคงที่เสมอ เพราะพลังงานความร้อนถูกนำไปใช้ทำลายแรงยึดเหนี่ยวระหว่างอนุภาค"
+      },
+      {
+        id: 20,
+        topic: 2,
+        reference: "อ้างอิงแนวข้อสอบกลางภาค ม.1 เทอม 2 ชุดที่ 1",
+        prompt: "สวิตช์ตัดไฟอัตโนมัติในเตารีดไฟฟ้าใช้หลักการหดและขยายตัวของ <strong>แผ่นโลหะคู่ (Bimetallic Strip)</strong> เมื่อได้รับความร้อน แผ่นโลหะคู่นี้จะโค้งงอไปทางด้านของโลหะที่มีอัตราการขยายตัวเป็นอย่างไร (ตอบว่า <strong>มากกว่า</strong> หรือ <strong>น้อยกว่า</strong>)",
+        formulaHtml: `หลักการแผ่นโลหะคู่: โลหะที่ขยายตัวมากกว่าจะยืดยาวกว่า จึงดันให้แผ่นโลหะโค้งไปทางฝั่งที่ขยายตัวน้อยกว่า`,
+        analysis: "ลองนึกภาพลู่วิ่งโค้ง ด้านนอกโค้งต้องยาวกว่าด้านในโค้ง ดังนั้นโลหะที่ขยายตัวมากกว่าจะอยู่ด้านนอก และโค้งเข้าหาด้านที่ขยายตัวน้อยกว่า",
+        steps: [
+          { label: "ขั้นที่ 1: แผ่นโลหะคู่ต้องทำจากโลหะ 2 ชนิดที่มีอัตราการขยายตัวเป็นอย่างไร", text: "มีอัตราการขยายตัว", answer: "ไม่เท่ากัน", type: "text", unit: "" },
+          { label: "ขั้นที่ 2: เมื่อร้อนขึ้น แผ่นโลหะจะโค้งงอไปทางด้านของโลหะที่ขยายตัวอย่างไร (คำตอบสุดท้าย)", text: "โค้งงอไปทางด้านที่ขยายตัว", answer: "น้อยกว่า", type: "text", unit: "", isFinal: true }
+        ],
+        explanation: "โลหะที่ขยายตัวมากกว่าจะยืดยาวกว่า จึงโค้งอ้อมไปทางด้านของโลหะที่ขยายตัวน้อยกว่า ทำให้หน้าสัมผัสแยกออกและตัดวงจรไฟฟ้า"
+      },
+      {
+        id: 21,
+        topic: 2,
+        reference: "อ้างอิงแนวข้อสอบกลางภาค ม.1 เทอม 2 ชุดที่ 1",
+        prompt: "การเปลี่ยนสถานะของสารต่อไปนี้: <em>การหลอมเหลว, การระเหย, การควบแน่น, การระเหิด, การแข็งตัว</em> มีกี่กระบวนการที่เป็นการ <strong>ดูดพลังงานความร้อน</strong>",
+        formulaHtml: `ดูดความร้อน (เพิ่มพลังงาน): ของแข็ง → ของเหลว → แก๊ส (หลอมเหลว, ระเหย/เดือด, ระเหิด)`,
+        analysis: "แยกกลุ่มดูดความร้อน (จัดเรียงอนุภาคห่างขึ้น) ได้แก่ การหลอมเหลว การระเหย และการระเหิด ส่วนการควบแน่นและการแข็งตัวเป็นการคายความร้อน",
+        steps: [
+          { label: "ขั้นที่ 1: กระบวนการเปลี่ยนสถานะจากของแข็งเป็นแก๊สโดยไม่ผ่านของเหลวเรียกว่า", text: "การ", answer: "ระเหิด", type: "text", unit: "" },
+          { label: "ขั้นที่ 2: จากรายการข้างต้น มีกระบวนการดูดพลังงานความร้อนทั้งหมดกี่กระบวนการ (คำตอบสุดท้าย)", text: "จำนวน", answer: "3", type: "number", unit: "กระบวนการ", isFinal: true }
+        ],
+        explanation: "มี 3 กระบวนการที่เป็นการดูดความร้อน ได้แก่ (1) การหลอมเหลว (2) การระเหย และ (3) การระเหิด"
+      },
+      {
+        id: 22,
+        topic: 2,
+        reference: "อ้างอิงแนวข้อสอบกลางภาค ม.1 เทอม 2",
+        prompt: "สสารชนิดหนึ่งมีจุดหลอมเหลว <strong>−15 °C</strong> และมีจุดเดือด <strong>75 °C</strong> หากนำสสารนี้ไปวางไว้ในห้องที่มีอุณหภูมิ <strong>28 °C</strong> สสารนี้จะอยู่ในสถานะใด (ตอบว่า <strong>ของแข็ง</strong>, <strong>ของเหลว</strong> หรือ <strong>แก๊ส</strong>)",
+        formulaHtml: `อุณหภูมิ < จุดหลอมเหลว → ของแข็ง | จุดหลอมเหลว < อุณหภูมิ < จุดเดือด → ของเหลว | อุณหภูมิ > จุดเดือด → แก๊ส`,
+        analysis: "เปรียบเทียบ 28 °C กับช่วงจุดหลอมเหลว (−15 °C) และจุดเดือด (75 °C) พบว่า −15 °C < 28 °C < 75 °C",
+        steps: [
+          { label: "ขั้นที่ 1: อุณหภูมิ 28 °C สูงกว่าจุดหลอมเหลว (−15 °C) อยู่กี่องศาเซลเซียส", text: "28 − (−15) =", answer: "43", type: "number", unit: "°C" },
+          { label: "ขั้นที่ 2: สถานะของสสารที่อุณหภูมิ 28 °C คือสถานะใด (คำตอบสุดท้าย)", text: "สถานะ", answer: "ของเหลว", type: "text", unit: "", isFinal: true }
+        ],
+        explanation: "เนื่องจากอุณหภูมิห้อง (28 °C) สูงกว่าจุดหลอมเหลว (−15 °C) แต่ยังไม่ถึงจุดเดือด (75 °C) สสารจึงหลอมเหลวเป็นของเหลวแล้ว"
+      },
+
+      // ==================== หมวด 3: สมดุลและการถ่ายโอนความร้อน (ข้อ 23 - 32) ====================
+      {
+        id: 23,
+        topic: 3,
+        reference: "อ้างอิงแนวข้อสอบ ปรนัย ม.1 - พลังงานความร้อน ตอนที่ 2 (Scribd)",
+        prompt: "ผสมน้ำร้อนมวล <strong>100 กรัม</strong> อุณหภูมิ <strong>80 °C</strong> เข้ากับน้ำเย็นมวล <strong>100 กรัม</strong> อุณหภูมิ <strong>20 °C</strong> ในภาชนะหุ้มฉนวนกันความร้อน จงหาอุณหภูมิผสมสุดท้ายเมื่อเกิดสมดุลความร้อน",
+        formulaHtml: `Q<sub>ลด</sub> = Q<sub>เพิ่ม</sub> → m<sub>1</sub>c(t<sub>1</sub> − t) = m<sub>2</sub>c(t − t<sub>2</sub>)`,
+        analysis: "เนื่องจากมวลของน้ำร้อนและน้ำเย็นเท่ากัน (100 g) และเป็นน้ำเหมือนกัน (c เท่ากัน) อุณหภูมิผสมจึงอยู่กึ่งกลางระหว่าง 80 °C กับ 20 °C",
+        steps: [
+          { label: "ขั้นที่ 1: ตั้งสมการ 100(80 − t) = 100(t − 20) ย้ายข้างได้ 2t =", text: "80 + 20 =", answer: "100", type: "number", unit: "" },
+          { label: "ขั้นที่ 2: หาอุณหภูมิผสม t = 100 ÷ 2 (คำตอบสุดท้าย)", text: "t =", answer: "50", type: "number", unit: "°C", isFinal: true }
+        ],
+        explanation: "100 × 1 × (80 − t) = 100 × 1 × (t − 20) → 80 − t = t − 20 → 2t = 100 → t = 50 °C"
+      },
+      {
+        id: 24,
+        topic: 3,
+        reference: "อ้างอิงแนวข้อสอบ ปรนัย ม.1 - พลังงานความร้อน ตอนที่ 2",
+        prompt: "ผสมน้ำร้อนมวล <strong>200 กรัม</strong> อุณหภูมิ <strong>90 °C</strong> กับน้ำเย็นมวล <strong>300 กรัม</strong> อุณหภูมิ <strong>40 °C</strong> จงหาอุณหภูมิสุดท้ายเมื่อเข้าสู่สมดุลความร้อน",
+        formulaHtml: `m<sub>ร้อน</sub>c(t<sub>ร้อน</sub> − t) = m<sub>เย็น</sub>c(t − t<sub>เย็น</sub>)`,
+        analysis: "แทนค่า m₁ = 200, t₁ = 90 และ m₂ = 300, t₂ = 40 ตัดค่า c ทั้งสองข้าง แล้วแก้สมการหา t",
+        steps: [
+          { label: "ขั้นที่ 1: กระจายพจน์ 200(90 − t) = 300(t − 40) หาร 100 ทั้งสองข้างได้ 180 − 2t = 3t −", text: "3 × 40 =", answer: "120", type: "number", unit: "" },
+          { label: "ขั้นที่ 2: ย้ายข้างรวมพจน์ 5t = 180 + 120", text: "5t =", answer: "300", type: "number", unit: "" },
+          { label: "ขั้นที่ 3: หาอุณหภูมิผสม t = 300 ÷ 5 (คำตอบสุดท้าย)", text: "t =", answer: "60", type: "number", unit: "°C", isFinal: true }
+        ],
+        explanation: "2(90 − t) = 3(t − 40) → 180 − 2t = 3t − 120 → 5t = 300 → t = 60 °C"
+      },
+      {
+        id: 25,
+        topic: 3,
+        reference: "อ้างอิงแนวข้อสอบกลางภาค ม.1 เทอม 2",
+        prompt: "ใส่น้ำแข็งมวล <strong>50 กรัม</strong> อุณหภูมิ <strong>0 °C</strong> ลงในน้ำอุ่นมวล <strong>200 กรัม</strong> อุณหภูมิ <strong>60 °C</strong> จงหาอุณหภูมิผสมสุดท้ายเมื่อน้ำแข็งละลายหมด (L<sub>หลอมเหลว</sub> = 80 cal/g, c<sub>น้ำ</sub> = 1 cal/g·°C)",
+        formulaHtml: `Q<sub>น้ำอุ่นลด</sub> = Q<sub>น้ำแข็งหลอมเหลว</sub> + Q<sub>น้ำจากน้ำแข็งอุ่นขึ้น</sub>`,
+        analysis: "ฝั่งน้ำแข็งรับความร้อน 2 ช่วง คือ หลอมเหลว (50 × 80) และเพิ่มอุณหภูมิจาก 0 °C เป็น t (50 × 1 × t) เท่ากับฝั่งน้ำอุ่นที่ลดอุณหภูมิจาก 60 °C เป็น t",
+        steps: [
+          { label: "ขั้นที่ 1: ความร้อนที่น้ำแข็งใช้หลอมเหลว Q_หลอมเหลว = 50 × 80", text: "Q_หลอมเหลว =", answer: "4000", type: "number", unit: "cal" },
+          { label: "ขั้นที่ 2: ตั้งสมการ 200(60 − t) = 4,000 + 50t → 12,000 − 4,000 = 250t → 250t =", text: "250t =", answer: "8000", type: "number", unit: "" },
+          { label: "ขั้นที่ 3: หาอุณหภูมิผสม t = 8,000 ÷ 250 (คำตอบสุดท้าย)", text: "t =", answer: "32", type: "number", unit: "°C", isFinal: true }
+        ],
+        explanation: "200(60 − t) = 50(80) + 50(t − 0) → 12,000 − 200t = 4,000 + 50t → 250t = 8,000 → t = 32 °C"
+      },
+      {
+        id: 26,
+        topic: 3,
+        reference: "อ้างอิงแนวข้อสอบกลางภาค ม.1 เทอม 2",
+        prompt: "นำก้อนทองแดงมวล <strong>400 กรัม</strong> อุณหภูมิ <strong>100 °C</strong> หย่อนลงในน้ำมวล <strong>100 กรัม</strong> อุณหภูมิ <strong>20 °C</strong> พบว่าอุณหภูมิสมดุลเท่ากับ <strong>40 °C</strong> จงหาค่าความจุความร้อนจำเพาะ (c) ของทองแดง",
+        formulaHtml: `(mcΔt)<sub>ทองแดง</sub> = (mcΔt)<sub>น้ำ</sub>`,
+        analysis: "ทองแดงคายความร้อนจาก 100 °C ลงมาที่ 40 °C (Δt = 60 °C) ส่วนน้ำรับความร้อนจาก 20 °C ขึ้นไปที่ 40 °C (Δt = 20 °C)",
+        steps: [
+          { label: "ขั้นที่ 1: ปริมาณความร้อนที่น้ำได้รับ Q_น้ำ = 100 × 1 × (40 − 20)", text: "Q_น้ำ =", answer: "2000", type: "number", unit: "cal" },
+          { label: "ขั้นที่ 2: หาค่า c ของทองแดงจาก 400 × c × (100 − 40) = 2,000 (ตอบทศนิยม 2 ตำแหน่งหรือเศษส่วน)", text: "c =", answer: "1/12", type: "number", unit: "cal/g·°C", isFinal: true }
+        ],
+        explanation: "400 × c × 60 = 100 × 1 × 20 → 24,000c = 2,000 → c = 2,000 / 24,000 = 1/12 ≈ 0.0833 cal/g·°C (ระบบรองรับทั้ง 1/12 และ 0.0833)"
+      },
+      {
+        id: 27,
+        topic: 3,
+        reference: "อ้างอิงแนวข้อสอบ ปรนัย ม.1 - พลังงานความร้อน ตอนที่ 2",
+        prompt: "การถ่ายโอนความร้อนรูปแบบใดที่ <strong>อนุภาคหรือโมเลกุลของตัวกลางเคลื่อนที่พาพลังงานความร้อนไปด้วย</strong> (ตอบว่า <strong>การนำความร้อน</strong>, <strong>การพาความร้อน</strong> หรือ <strong>การแผ่รังสีความร้อน</strong>)",
+        formulaHtml: `การนำ = อนุภาคสั่นอยู่กับที่ | การพา = อนุภาคตัวกลางเคลื่อนที่ | การแผ่รังสี = ไม่อาศัยตัวกลาง`,
+        analysis: "พิจารณาการเคลื่อนที่ของอนุภาคตัวกลาง เช่น น้ำในหม้อต้มหรืออากาศในห้อง ซึ่งเมื่อร้อนจะขยายตัว ความหนาแน่นลดลง และลอยตัวสูงขึ้น",
+        steps: [
+          { label: "ขั้นที่ 1: การถ่ายโอนรูปแบบนี้เกิดขึ้นได้เฉพาะในสารสถานะใด", text: "ของเหลวและ", answer: "แก๊ส", type: "text", unit: "(ของไหล)" },
+          { label: "ขั้นที่ 2: ชื่อรูปแบบการถ่ายโอนความร้อนนี้คือ (คำตอบสุดท้าย)", text: "รูปแบบ:", answer: "การพาความร้อน", type: "text", unit: "", isFinal: true }
+        ],
+        explanation: "การพาความร้อน (Convection) เกิดขึ้นในของไหล (ของเหลวและแก๊ส) โดยอนุภาคของตัวกลางเคลื่อนที่พาความร้อนไปด้วย"
+      },
+      {
+        id: 28,
+        topic: 3,
+        reference: "อ้างอิงแนวข้อสอบกลางภาค ม.1 เทอม 2 ชุดที่ 1",
+        prompt: "เหตุใดบ้านเรือนไทยสมัยก่อนจึงนิยมออกแบบให้มี <strong>หลังคาสูงและมีช่องระบายอากาศใต้หลังคา</strong> เพื่อช่วยคลายความร้อนในตอนกลางวัน (ระบุหลักการถ่ายโอนความร้อนหลักที่เกี่ยวข้อง)",
+        formulaHtml: `อากาศร้อน → ขยายตัว → ความหนาแน่นลดลง → ลอยตัวสูงขึ้น (การพาความร้อน)`,
+        analysis: "อากาศร้อนภายในบ้านมีความหนาแน่นต่ำกว่าอากาศเย็น จึงลอยตัวสูงขึ้นไปสะสมใต้หลังคาสูงและระบายออกทางช่องลม ทำให้อากาศเย็นด้านล่างเข้ามาแทนที่",
+        steps: [
+          { label: "ขั้นที่ 1: เมื่ออากาศได้รับความร้อน ความหนาแน่นของอากาศจะเพิ่มขึ้นหรือลดลง", text: "ความหนาแน่น", answer: "ลดลง", type: "text", unit: "จึงลอยตัวสูงขึ้น" },
+          { label: "ขั้นที่ 2: อาศัยหลักการถ่ายโอนความร้อนแบบใดเป็นหลัก (คำตอบสุดท้าย)", text: "หลักการ:", answer: "การพาความร้อน", type: "text", unit: "", isFinal: true }
+        ],
+        explanation: "อาศัยหลักการพาความร้อน (Convection) อากาศร้อนมีความหนาแน่นน้อยจึงลอยตัวขึ้นสู่ใต้หลังคาสูง ทำให้พื้นที่อยู่อาศัยด้านล่างเย็นสบาย"
+      },
+      {
+        id: 29,
+        topic: 3,
+        reference: "อ้างอิงแนวข้อสอบ ปรนัย ม.1 - พลังงานความร้อน ตอนที่ 2",
+        prompt: "พลังงานความร้อนจากดวงอาทิตย์เดินทางผ่านอวกาศที่เป็นสุญญากาศมายังโลกได้ด้วยวิธีการถ่ายโอนความร้อนแบบใด",
+        formulaHtml: `สุญญากาศ (ไม่มีอนุภาคตัวกลาง) → ถ่ายโอนผ่านคลื่นแม่เหล็กไฟฟ้า (รังสีอินฟราเรด)`,
+        analysis: "ระหว่างดวงอาทิตย์กับโลกเป็นอวกาศที่ไม่มีอากาศหรือตัวกลางใด ๆ จึงไม่สามารถนำความร้อนหรือพาความร้อนได้",
+        steps: [
+          { label: "ขั้นที่ 1: การถ่ายโอนความร้อนรูปแบบนี้ต้องอาศัยตัวกลางหรือไม่ (ตอบ ต้อง หรือ ไม่ต้อง)", text: "ตอบ:", answer: "ไม่ต้อง", type: "text", unit: "อาศัยตัวกลาง" },
+          { label: "ขั้นที่ 2: เรียกวิธีการถ่ายโอนความร้อนนี้ว่าอะไร (คำตอบสุดท้าย)", text: "วิธีการ:", answer: "การแผ่รังสีความร้อน", type: "text", unit: "", isFinal: true }
+        ],
+        explanation: "การแผ่รังสีความร้อน (Radiation) เป็นการถ่ายโอนความร้อนในรูปคลื่นแม่เหล็กไฟฟ้าโดยไม่ต้องอาศัยตัวกลาง"
+      },
+      {
+        id: 30,
+        topic: 3,
+        reference: "อ้างอิงแนวข้อสอบกลางภาค ม.1 เทอม 2",
+        prompt: "กระติกน้ำร้อนสุญญากาศออกแบบผนังสองชั้นให้ระหว่างชั้นเป็น <strong>สุญญากาศ</strong> และฉาบผิวด้านในด้วย <strong>โลหะมันวาวคล้ายกระจก</strong> การฉาบผิวให้มันวาวมีวัตถุประสงค์เพื่อลดการสูญเสียความร้อนในรูปแบบใด",
+        formulaHtml: `สุญญากาศ → กันการนำและการพา | ผิวมันวาว → สะท้อนรังสีความร้อนกลับเข้าด้านใน`,
+        analysis: "ช่องสุญญากาศไม่มีอากาศจึงป้องกันการนำและการพาความร้อน ส่วนผิวเงินมันวาวทำหน้าที่สะท้อนรังสีอินฟราเรดไม่ให้แผ่ออกไปภายนอก",
+        steps: [
+          { label: "ขั้นที่ 1: ช่องสุญญากาศช่วยป้องกันการนำความร้อนและรูปแบบใดอีก 1 รูปแบบ", text: "ป้องกันการนำและ", answer: "การพาความร้อน", type: "text", unit: "" },
+          { label: "ขั้นที่ 2: ผิวมันวาวด้านในช่วยลดการสูญเสียความร้อนรูปแบบใด (คำตอบสุดท้าย)", text: "ลดการสูญเสียแบบ", answer: "การแผ่รังสีความร้อน", type: "text", unit: "", isFinal: true }
+        ],
+        explanation: "พื้นผิวสีเงินมันวาวสะท้อนรังสีความร้อนได้ดี จึงช่วยลดการสูญเสียความร้อนโดยการแผ่รังสีความร้อน"
+      },
+      {
+        id: 31,
+        topic: 3,
+        reference: "อ้างอิงแนวข้อสอบกลางภาค ม.1 เทอม 2",
+        prompt: "เมื่อนำแท่งวัสดุ 4 ชนิดที่มีขนาดเท่ากัน ได้แก่ <em>ทองแดง, แก้ว, ไม้, เหล็ก</em> จุ่มปลายด้านหนึ่งลงในน้ำเดือดพร้อมกัน วัสดุชนิดใดจะนำความร้อนไปยังอีกปลายหนึ่งได้เร็วที่สุด",
+        formulaHtml: `ลำดับการนำความร้อนของโลหะ: เงิน > ทองแดง > ทองคำ > อะลูมิเนียม > เหล็ก`,
+        analysis: "โลหะนำความร้อนได้ดีกว่าอโลหะ (แก้ว, ไม้) และในบรรดาโลหะที่กำหนด ทองแดงนำความร้อนได้ดีกว่าเหล็กมาก",
+        steps: [
+          { label: "ขั้นที่ 1: วัสดุใดในตัวเลือกที่เป็นฉนวนความร้อน (นำความร้อนแย่ที่สุด)", text: "ฉนวนความร้อนคือ", answer: "ไม้", type: "text", unit: "" },
+          { label: "ขั้นที่ 2: วัสดุที่นำความร้อนได้เร็วที่สุดในตัวเลือกคือ (คำตอบสุดท้าย)", text: "ตัวนำที่ดีที่สุดคือ", answer: "ทองแดง", type: "text", unit: "", isFinal: true }
+        ],
+        explanation: "ทองแดงเป็นโลหะที่มีอิเล็กตรอนอิสระเคลื่อนที่ส่งผ่านพลังงานความร้อนได้รวดเร็วที่สุดในกลุ่มนี้"
+      },
+      {
+        id: 32,
+        topic: 3,
+        reference: "อ้างอิงแนวข้อสอบกลางภาค ม.1 เทอม 2",
+        prompt: "เหตุใดในการติดตั้งเครื่องปรับอากาศภายในห้องจึงควรติดตั้งไว้ใน <strong>ตำแหน่งที่สูงใกล้เพดานห้อง</strong> ในขณะที่เครื่องทำความร้อน (Heater) ในเมืองหนาวมักวางไว้ใกล้พื้นห้อง",
+        formulaHtml: `อากาศเย็นมีความหนาแน่นสูง → จมตัวลงด้านล่าง | อากาศร้อนมีความหนาแน่นต่ำ → ลอยขึ้นด้านบน`,
+        analysis: "เครื่องปรับอากาศปล่อยอากาศเย็นซึ่งมีความหนาแน่นมากจึงจมตัวลงด้านล่าง ทำให้อากาศร้อนด้านล่างลอยขึ้นไปรับความเย็นแทนที่เกิดการหมุนเวียนทั่วห้อง",
+        steps: [
+          { label: "ขั้นที่ 1: อากาศเย็นจากเครื่องปรับอากาศมีความหนาแน่นสูงกว่าอากาศร้อน จึงเคลื่อนที่อย่างไร", text: "เคลื่อนที่", answer: "จมตัวลง", type: "text", unit: "ด้านล่าง" },
+          { label: "ขั้นที่ 2: ปรากฏการณ์นี้เป็นการหมุนเวียนอากาศด้วยหลักการใด (คำตอบสุดท้าย)", text: "หลักการ:", answer: "การพาความร้อน", type: "text", unit: "", isFinal: true }
+        ],
+        explanation: "อาศัยการพาความร้อน อากาศเย็นที่หนักกว่าจมลงด้านล่างและดันอากาศร้อนให้ลอยขึ้นไปผ่านคอยล์เย็นอย่างต่อเนื่อง"
+      },
+
+      // ==================== หมวด 4: ชั้นบรรยากาศและอากาศ (ข้อ 33 - 40) ====================
+      {
+        id: 33,
+        topic: 4,
+        reference: "อ้างอิงแนวข้อสอบ วิทย์ ม.1 เรื่องกระบวนการเปลี่ยนแปลง ลม ฟ้า อากาศ (Scribd)",
+        prompt: "ในชั้น <strong>โทรโพสเฟียร์</strong> โดยเฉลี่ยเมื่อระดับความสูงเพิ่มขึ้นทุก ๆ <strong>1 กิโลเมตร</strong> อุณหภูมิของอากาศจะลดลงประมาณ <strong>6.5 °C</strong> หากที่ระดับน้ำทะเล (0 km) มีอุณหภูมิ <strong>30 °C</strong> บนยอดดอยอินทนนท์ซึ่งสูงจากระดับน้ำทะเลประมาณ <strong>2.5 กิโลเมตร</strong> จะมีอุณหภูมิประมาณกี่องศาเซลเซียส",
+        formulaHtml: `T<sub>ยอดเขา</sub> = T<sub>พื้นล่าง</sub> − (6.5 × ความสูงหน่วย km)`,
+        analysis: "คำนวณอุณหภูมิที่ลดลงทั้งหมด = 6.5 × 2.5 แล้วนำไปลบออกจากอุณหภูมิที่ระดับน้ำทะเล 30 °C",
+        steps: [
+          { label: "ขั้นที่ 1: คำนวณอุณหภูมิที่ลดลงทั้งหมด = 6.5 × 2.5", text: "ลดลง =", answer: "16.25", type: "number", unit: "°C" },
+          { label: "ขั้นที่ 2: หาอุณหภูมิบนยอดดอย = 30 − 16.25 (คำตอบสุดท้าย)", text: "T_ยอดดอย =", answer: "13.75", type: "number", unit: "°C", isFinal: true }
+        ],
+        explanation: "อุณหภูมิลดลง 6.5 × 2.5 = 16.25 °C ดังนั้นอุณหภูมิบนยอดดอย = 30 − 16.25 = 13.75 °C"
+      },
+      {
+        id: 34,
+        topic: 4,
+        reference: "อ้างอิงแนวข้อสอบ วิทย์ ม.1 เรื่องกระบวนการเปลี่ยนแปลง ลม ฟ้า อากาศ",
+        prompt: "ชั้นบรรยากาศใดอยู่ล่างสุดติดกับผิวโลก มีความหนาประมาณ 0–10 กิโลเมตร เป็นชั้นที่สิ่งมีชีวิตอาศัยอยู่ และเกิดปรากฏการณ์ลมฟ้าอากาศ เมฆ พายุ และฝน",
+        formulaHtml: `ลำดับชั้นบรรยากาศ: โทรโพสเฟียร์ → สตราโตสเฟียร์ → มีโซสเฟียร์ → เทอร์โมสเฟียร์ → เอกโซสเฟียร์`,
+        analysis: "ชั้นบรรยากาศที่อยู่ใกล้ผิวโลกมากที่สุดมีไอน้ำสะสมอยู่มาก จึงเกิดการแปรปรวนของสภาพอากาศ",
+        steps: [
+          { label: "ขั้นที่ 1: เมื่อความสูงเพิ่มขึ้นในชั้นนี้ อุณหภูมิของอากาศจะเพิ่มขึ้นหรือลดลง", text: "อุณหภูมิจะ", answer: "ลดลง", type: "text", unit: "" },
+          { label: "ขั้นที่ 2: ชื่อชั้นบรรยากาศล่างสุดนี้คือชั้นใด (คำตอบสุดท้าย)", text: "ชั้น:", answer: "โทรโพสเฟียร์", type: "text", unit: "", isFinal: true }
+        ],
+        explanation: "ชั้นโทรโพสเฟียร์ (Troposphere) เป็นชั้นล่างสุดที่สิ่งมีชีวิตอาศัยอยู่และเกิดปรากฏการณ์ลมฟ้าอากาศเกือบทั้งหมด"
+      },
+      {
+        id: 35,
+        topic: 4,
+        reference: "อ้างอิงแนวข้อสอบ วิทย์ ม.1 เรื่องกระบวนการเปลี่ยนแปลง ลม ฟ้า อากาศ",
+        prompt: "เครื่องบินไอพ่นพาณิชย์นิยมบินในระดับความสูงของชั้นบรรยากาศใด เนื่องจากไม่มีเมฆฝนและอากาศแปรปรวน ทั้งยังมีชั้นแก๊สโอโซนช่วยดูดกลืนรังสีอัลตราไวโอเลต (UV) จากดวงอาทิตย์",
+        formulaHtml: `ชั้นสตราโตสเฟียร์ (10–50 km): มีชั้นโอโซน (O₃) และอุณหภูมิเพิ่มขึ้นตามความสูง`,
+        analysis: "เหนือชั้นโทรโพสเฟียร์ขึ้นไปคือชั้นสตราโตสเฟียร์ ซึ่งไม่มีไอน้ำจึงไม่มีเมฆพายุรบกวนการบิน และมีโอโซนหนาแน่น",
+        steps: [
+          { label: "ขั้นที่ 1: แก๊สสำคัญในชั้นนี้ที่ช่วยดูดกลืนรังสี UV คือแก๊สใด", text: "แก๊ส", answer: "โอโซน", type: "text", unit: "(O₃)" },
+          { label: "ขั้นที่ 2: ชื่อชั้นบรรยากาศนี้คือชั้นใด (คำตอบสุดท้าย)", text: "ชั้น:", answer: "สตราโตสเฟียร์", type: "text", unit: "", isFinal: true }
+        ],
+        explanation: "ชั้นสตราโตสเฟียร์ (Stratosphere) มีเสถียรภาพทางอากาศสูง ไม่มีเมฆฝน และมีชั้นโอโซนป้องกันรังสี UV"
+      },
+      {
+        id: 36,
+        topic: 4,
+        reference: "อ้างอิงแนวข้อสอบ วิทย์ ม.1 เรื่องกระบวนการเปลี่ยนแปลง ลม ฟ้า อากาศ",
+        prompt: "วัตถุนอกโลกเช่น อุกกาบาต เมื่อพุ่งเข้าสู่บรรยากาศโลกจะเสียดสีกับอากาศและถูกเผาไหม้จนเกิดเป็นแสงสว่าง (ดาวตก) ในชั้นบรรยากาศใดเป็นส่วนใหญ่",
+        formulaHtml: `ชั้นมีโซสเฟียร์ (50–80 km): อุณหภูมิลดลงต่ำสุด (ประมาณ −90 °C) และเผาไหม้อุกกาบาต`,
+        analysis: "ชั้นมีโซสเฟียร์มีโมเลกุลของแก๊สหนาแน่นเพียงพอที่จะเกิดแรงเสียดทานสูงจนเผาไหม้ชิ้นส่วนอุกกาบาตก่อนตกลงสู่พื้นโลก",
+        steps: [
+          { label: "ขั้นที่ 1: ปรากฏการณ์แสงสว่างจากการเผาไหม้เศษหินอวกาศในชั้นนี้เรียกว่า", text: "เรียกว่า", answer: "ดาวตก", type: "text", unit: "" },
+          { label: "ขั้นที่ 2: ชื่อชั้นบรรยากาศที่เผาไหม้อุกกาบาตนี้คือชั้นใด (คำตอบสุดท้าย)", text: "ชั้น:", answer: "มีโซสเฟียร์", type: "text", unit: "", isFinal: true }
+        ],
+        explanation: "ชั้นมีโซสเฟียร์ (Mesosphere) เป็นชั้นที่มีอุณหภูมิต่ำที่สุดและทำหน้าที่เป็นเกราะป้องกันอุกกาบาตไม่ให้พุ่งชนโลก"
+      },
+      {
+        id: 37,
+        topic: 4,
+        reference: "อ้างอิงแนวข้อสอบ วิทย์ ม.1 เรื่องกระบวนการเปลี่ยนแปลง ลม ฟ้า อากาศ",
+        prompt: "ชั้นบรรยากาศใดมีอุณหภูมิสูงมาก (อาจสูงกว่า 1,000 °C) และมีอนุภาคที่มีประจุไฟฟ้า (ไอออน) จำนวนมาก ทำให้สามารถ <strong>สะท้อนคลื่นวิทยุ</strong> กลับมายังพื้นโลกและเกิดปรากฏการณ์แสงเหนือ-แสงใต้ (Aurora)",
+        formulaHtml: `ชั้นเทอร์โมสเฟียร์ (80–500 km): มีชั้นย่อยไอโอโนสเฟียร์สะท้อนคลื่นวิทยุ AM`,
+        analysis: "คำว่า Thermo แปลว่าความร้อน ชั้นนี้ดูดกลืนรังสีพลังงานสูงจากดวงอาทิตย์จนแก๊สแตกตัวเป็นไอออน",
+        steps: [
+          { label: "ขั้นที่ 1: ปรากฏการณ์แสงสีสวยงามบริเวณขั้วโลกในชั้นนี้เรียกว่าแสงเหนือ-แสงใต้ หรือ", text: "ภาษาอังกฤษเรียกว่า", answer: "ออโรรา", type: "text", unit: "(Aurora)" },
+          { label: "ขั้นที่ 2: ชื่อชั้นบรรยากาศนี้คือชั้นใด (คำตอบสุดท้าย)", text: "ชั้น:", answer: "เทอร์โมสเฟียร์", type: "text", unit: "", isFinal: true }
+        ],
+        explanation: "ชั้นเทอร์โมสเฟียร์ (Thermosphere) มีแก๊สแตกตัวเป็นประจุไฟฟ้าช่วยสะท้อนคลื่นวิทยุสำหรับการสื่อสารระยะไกล"
+      },
+      {
+        id: 38,
+        topic: 4,
+        reference: "อ้างอิงโจทย์ทบทวนความรู้เรื่อง ลมฟ้าอากาศ ม.1 (Wayground)",
+        prompt: "ในอากาศแห้ง ปริมาตร <strong>500 ลิตร</strong> จะมีแก๊สไนโตรเจน (N<sub>2</sub>) อยู่ประมาณกี่ลิตร และมีแก๊สออกซิเจน (O<sub>2</sub>) อยู่ประมาณกี่ลิตร (ใช้สัดส่วน N<sub>2</sub> = 78% และ O<sub>2</sub> = 21%)",
+        formulaHtml: `ปริมาตรแก๊ส = (<span class="frac"><span class="num">ร้อยละของแก๊ส</span><span class="den">100</span></span>) × ปริมาตรอากาศทั้งหมด`,
+        analysis: "คำนวณ 78% ของ 500 ลิตร สำหรับไนโตรเจน และ 21% ของ 500 ลิตร สำหรับออกซิเจน",
+        steps: [
+          { label: "ขั้นที่ 1: ปริมาตรแก๊สไนโตรเจน = (78 ÷ 100) × 500", text: "ไนโตรเจน =", answer: "390", type: "number", unit: "ลิตร" },
+          { label: "ขั้นที่ 2: ปริมาตรแก๊สออกซิเจน = (21 ÷ 100) × 500 (คำตอบสุดท้าย)", text: "ออกซิเจน =", answer: "105", type: "number", unit: "ลิตร", isFinal: true }
+        ],
+        explanation: "แก๊สไนโตรเจน = 0.78 × 500 = 390 ลิตร และแก๊สออกซิเจน = 0.21 × 500 = 105 ลิตร"
+      },
+      {
+        id: 39,
+        topic: 4,
+        reference: "อ้างอิงโจทย์ทบทวนความรู้เรื่อง ลมฟ้าอากาศ ม.1",
+        prompt: "องค์ประกอบของอากาศที่มีปริมาณน้อยและไม่คงที่ตามแต่ละพื้นที่ (ประมาณ 0%–4%) แต่มีอิทธิพลอย่างมากต่อการเกิดเมฆ ฝน และความแปรปรวนของลมฟ้าอากาศคือสารใด",
+        formulaHtml: `องค์ประกอบผันแปรสำคัญในบรรยากาศ: ไอน้ำ (H₂O) และฝุ่นละออง/ละอองลอย`,
+        analysis: "ไอน้ำเกิดจากการระเหยของแหล่งน้ำและเป็นต้นกำเนิดของการควบแน่นเกิดเมฆและหยาดน้ำฟ้า ส่วนแก๊สไนโตรเจนและออกซิเจนมีสัดส่วนค่อนข้างคงที่",
+        steps: [
+          { label: "ขั้นที่ 1: เมื่อไอน้ำในอากาศอิ่มตัวและลอยสูงขึ้นจนเย็นตัวลง จะเกิดกระบวนการใดกลายเป็นละอองน้ำ", text: "เกิดการ", answer: "ควบแน่น", type: "text", unit: "" },
+          { label: "ขั้นที่ 2: องค์ประกอบผันแปรสำคัญที่ทำให้เกิดเมฆและฝนคืออะไร (คำตอบสุดท้าย)", text: "คำตอบ:", answer: "ไอน้ำ", type: "text", unit: "", isFinal: true }
+        ],
+        explanation: "ไอน้ำเป็นองค์ประกอบที่มีสัดส่วนผันแปรตามพื้นที่และอุณหภูมิ แต่มีบทบาทสำคัญที่สุดต่อการเกิดเมฆ ฝน และสภาพอากาศ"
+      },
+      {
+        id: 40,
+        topic: 4,
+        reference: "อ้างอิงแนวข้อสอบ วิทย์ ม.1 เรื่องกระบวนการเปลี่ยนแปลง ลม ฟ้า อากาศ",
+        prompt: "ชั้นบรรยากาศชั้นนอกสุดที่อยู่สูงจากผิวโลกตั้งแต่ 500 กิโลเมตรขึ้นไป จนค่อย ๆ เชื่อมต่อกับอวกาศ มีแรงโน้มถ่วงน้อยมาก และเป็นบริเวณที่ <strong>ดาวเทียมสื่อสารและดาวเทียมสำรวจทรัพยากร</strong> โคจรอยู่ คือชั้นบรรยากาศใด",
+        formulaHtml: `ชั้นเอกโซสเฟียร์ (>500 km): แก๊สเบาบางมาก ส่วนใหญ่เป็นไฮโดรเจนและฮีเลียม`,
+        analysis: "ชั้นนอกสุดของบรรยากาศโลกอยู่ถัดจากเทอร์โมสเฟียร์ขึ้นไป มีแรงต้านอากาศน้อยมากจนดาวเทียมโคจรได้โดยไม่ตกกลับลงมา",
+        steps: [
+          { label: "ขั้นที่ 1: แก๊สเบาบางที่พบส่วนใหญ่ในชั้นนอกสุดนี้คือไฮโดรเจนและแก๊สเฉื่อยชนิดใด", text: "แก๊ส", answer: "ฮีเลียม", type: "text", unit: "" },
+          { label: "ขั้นที่ 2: ชื่อชั้นบรรยากาศนอกสุดนี้คือชั้นใด (คำตอบสุดท้าย)", text: "ชั้น:", answer: "เอกโซสเฟียร์", type: "text", unit: "", isFinal: true }
+        ],
+        explanation: "ชั้นเอกโซสเฟียร์ (Exosphere) เป็นชั้นบรรยากาศนอกสุดที่เชื่อมต่อกับอวกาศและเป็นที่โคจรของดาวเทียม"
+      },
+
+      // ==================== หมวด 5: ลม ฟ้า อากาศ ความชื้น และปรากฏการณ์ (ข้อ 41 - 50) ====================
+      {
+        id: 41,
+        topic: 5,
+        reference: "อ้างอิงตัวอย่างข้อสอบลมความชื้น และ แบบทดสอบ วิทยาศาสตร์ 2 ม.1 ชุดที่ 2 (SlideShare)",
+        prompt: "ห้องปฏิบัติการขนาดปริมาตร <strong>25 ลูกบาศก์เมตร (m³)</strong> มีไอน้ำกระจายอยู่ทั้งหมด <strong>300 กรัม</strong> จงหาค่า <strong>ความชื้นสัมบูรณ์</strong> ของอากาศในห้องนี้",
+        formulaHtml: `ความชื้นสัมบูรณ์ = <span class="frac"><span class="num">มวลของไอน้ำ (g)</span><span class="den">ปริมาตรของอากาศ (m³)</span></span>`,
+        analysis: "นำมวลไอน้ำทั้งหมด (300 g) หารด้วยปริมาตรของอากาศ (25 m³) จะได้มวลไอน้ำต่อ 1 ลูกบาศก์เมตร",
+        steps: [
+          { label: "ขั้นที่ 1: ระบุมวลไอน้ำและปริมาตรอากาศ", text: "300 g ÷", answer: "25", type: "number", unit: "m³" },
+          { label: "ขั้นที่ 2: คำนวณค่าความชื้นสัมบูรณ์ (คำตอบสุดท้าย)", text: "ความชื้นสัมบูรณ์ =", answer: "12", type: "number", unit: "g/m³", isFinal: true }
+        ],
+        explanation: "ความชื้นสัมบูรณ์ = 300 / 25 = 12 g/m³"
+      },
+      {
+        id: 42,
+        topic: 5,
+        reference: "อ้างอิงตัวอย่างข้อสอบลมความชื้น และ แบบทดสอบ วิทยาศาสตร์ 2 ม.1 ชุดที่ 2",
+        prompt: "ณ อุณหภูมิ <strong>30 °C</strong> อากาศสามารถรับไอน้ำได้สูงสุด (ความชื้นอิ่มตัว) เท่ากับ <strong>30 g/m³</strong> หากขณะนั้นวัดความชื้นสัมบูรณ์ของอากาศได้ <strong>18 g/m³</strong> จงหาค่า <strong>ความชื้นสัมพัทธ์</strong> ของอากาศขณะนั้น",
+        formulaHtml: `ความชื้นสัมพัทธ์ = <span class="frac"><span class="num">ความชื้นสัมบูรณ์</span><span class="den">ความชื้นอิ่มตัว</span></span> × 100`,
+        analysis: "แทนค่าความชื้นสัมบูรณ์ = 18 และความชื้นอิ่มตัว = 30 แล้วคูณด้วย 100 เพื่อคิดเป็นร้อยละ",
+        steps: [
+          { label: "ขั้นที่ 1: หาสัดส่วนความชื้น (18 ÷ 30)", text: "18 ÷ 30 =", answer: "0.6", type: "number", unit: "" },
+          { label: "ขั้นที่ 2: คูณ 100 เพื่อหาความชื้นสัมพัทธ์ (คำตอบสุดท้าย)", text: "ความชื้นสัมพัทธ์ =", answer: "60", type: "number", unit: "%", isFinal: true }
+        ],
+        explanation: "ความชื้นสัมพัทธ์ = (18 / 30) × 100 = 0.6 × 100 = 60%"
+      },
+      {
+        id: 43,
+        topic: 5,
+        reference: "อ้างอิงตัวอย่างข้อสอบลมความชื้น (Scribd)",
+        prompt: "ห้องปิดขนาดปริมาตร <strong>10 m³</strong> ณ อุณหภูมิหนึ่งอากาศสามารถรับไอน้ำได้เต็มที่ <strong>25 g/m³</strong> หากในห้องมีไอน้ำอยู่จริง <strong>200 กรัม</strong> จงหาความชื้นสัมบูรณ์และค่าความชื้นสัมพัทธ์ของอากาศในห้องนี้",
+        formulaHtml: `ความชื้นสัมบูรณ์ = <span class="frac"><span class="num">200</span><span class="den">10</span></span> และ ความชื้นสัมพัทธ์ = <span class="frac"><span class="num">ความชื้นสัมบูรณ์</span><span class="den">25</span></span> × 100`,
+        analysis: "ขั้นแรกหามวลไอน้ำต่อ 1 m³ ก่อน (200 ÷ 10 = 20 g/m³) แล้วจึงนำไปเทียบกับค่าอิ่มตัว 25 g/m³",
+        steps: [
+          { label: "ขั้นที่ 1: หาความชื้นสัมบูรณ์ = 200 ÷ 10", text: "ความชื้นสัมบูรณ์ =", answer: "20", type: "number", unit: "g/m³" },
+          { label: "ขั้นที่ 2: หาความชื้นสัมพัทธ์ = (20 ÷ 25) × 100 (คำตอบสุดท้าย)", text: "ความชื้นสัมพัทธ์ =", answer: "80", type: "number", unit: "%", isFinal: true }
+        ],
+        explanation: "ความชื้นสัมบูรณ์ = 200 / 10 = 20 g/m³ → ความชื้นสัมพัทธ์ = (20 / 25) × 100 = 80%"
+      },
+      {
+        id: 44,
+        topic: 5,
+        reference: "อ้างอิงตัวอย่างข้อสอบลมความชื้น (Scribd)",
+        prompt: "สภาวะที่อากาศมีไอน้ำอยู่เต็มที่จนไม่สามารถรับไอน้ำเพิ่มเติมได้อีก ณ อุณหภูมินั้น (ทำให้การระเหยของน้ำหยุดชะงักและผ้าที่ตากไม่แห้ง) เรียกว่าสภาวะใด และมีค่าความชื้นสัมพัทธ์เท่ากับกี่เปอร์เซ็นต์",
+        formulaHtml: `อากาศอิ่มตัว: ความชื้นสัมบูรณ์ = ความชื้นอิ่มตัว → ความชื้นสัมพัทธ์ = 100%`,
+        analysis: "เมื่อปริมาณไอน้ำที่มีอยู่จริงเท่ากับขีดจำกัดสูงสุดที่อากาศรับได้ อัตราส่วนจะเท่ากับ 1 หรือ 100%",
+        steps: [
+          { label: "ขั้นที่ 1: เรียกสภาวะของอากาศที่มีไอน้ำเต็มที่นี้ว่า", text: "อากาศ", answer: "อิ่มตัว", type: "text", unit: "" },
+          { label: "ขั้นที่ 2: ค่าความชื้นสัมพัทธ์ของสภาวะนี้เท่ากับกี่เปอร์เซ็นต์ (คำตอบสุดท้าย)", text: "ความชื้นสัมพัทธ์ =", answer: "100", type: "number", unit: "%", isFinal: true }
+        ],
+        explanation: "อากาศอิ่มตัว (Saturated Air) มีความชื้นสัมพัทธ์เท่ากับ 100% ทำให้น้ำไม่ระเหยเพิ่มและอาจเริ่มกลั่นตัวเป็นหยดน้ำ"
+      },
+      {
+        id: 45,
+        topic: 5,
+        reference: "อ้างอิงแนวข้อสอบกลางภาค ม.1 เทอม 2",
+        prompt: "โดยเฉลี่ยเมื่อระดับความสูงเพิ่มขึ้นทุก ๆ <strong>11 เมตร</strong> ความกดอากาศจะลดลงประมาณ <strong>1 มิลลิเมตรปรอท (mmHg)</strong> หากที่ระดับน้ำทะเลวัดความกดอากาศได้ <strong>760 mmHg</strong> บนยอดตึกสูง <strong>220 เมตร</strong> จะวัดความกดอากาศได้กี่ mmHg",
+        formulaHtml: `P<sub>สูง</sub> = P<sub>ระดับน้ำทะเล</sub> − (<span class="frac"><span class="num">ความสูง (m)</span><span class="den">11</span></span>)`,
+        analysis: "นำความสูง 220 เมตร หารด้วย 11 เพื่อหาค่าความกดอากาศที่ลดลง แล้วนำไปลบออกจาก 760 mmHg",
+        steps: [
+          { label: "ขั้นที่ 1: หาความกดอากาศที่ลดลง = 220 ÷ 11", text: "ลดลง =", answer: "20", type: "number", unit: "mmHg" },
+          { label: "ขั้นที่ 2: หาความกดอากาศบนยอดตึก = 760 − 20 (คำตอบสุดท้าย)", text: "ความกดอากาศ =", answer: "740", type: "number", unit: "mmHg", isFinal: true }
+        ],
+        explanation: "ความกดอากาศลดลง 220 / 11 = 20 mmHg ดังนั้นความกดอากาศบนยอดตึก = 760 − 20 = 740 mmHg"
+      },
+      {
+        id: 46,
+        topic: 5,
+        reference: "อ้างอิงตัวอย่างข้อสอบลมความชื้น และ โจทย์ทบทวนความรู้เรื่อง ลมฟ้าอากาศ ม.1",
+        prompt: "เครื่องมืออุตุนิยมวิทยาต่อไปนี้: <em>บารอมิเตอร์, ไฮกรอมิเตอร์, แอนิโมมิเตอร์, ศรลม</em> เครื่องมือชนิดใดใช้วัด <strong>ความชื้นสัมพัทธ์ของอากาศ</strong> และเครื่องมือชนิดใดใช้วัด <strong>อัตราเร็วลม</strong>",
+        formulaHtml: `บารอมิเตอร์ (ความกดอากาศ) | ไฮกรอมิเตอร์ (ความชื้น) | แอนิโมมิเตอร์ (อัตราเร็วลม) | ศรลม (ทิศทางลม)`,
+        analysis: "จำรากศัพท์ Hygro = ความชื้น (ไฮกรอมิเตอร์) และ Anemo = ลม (แอนิโมมิเตอร์แบบถ้วยหมุน)",
+        steps: [
+          { label: "ขั้นที่ 1: เครื่องมือที่ใช้วัดความชื้นสัมพัทธ์ของอากาศคือ", text: "เครื่องมือ:", answer: "ไฮกรอมิเตอร์", type: "text", unit: "" },
+          { label: "ขั้นที่ 2: เครื่องมือที่ใช้วัดอัตราเร็วลมคือเครื่องมือใด (คำตอบสุดท้าย)", text: "เครื่องมือ:", answer: "แอนิโมมิเตอร์", type: "text", unit: "", isFinal: true }
+        ],
+        explanation: "ไฮกรอมิเตอร์ (Hygrometer) ใช้วัดความชื้นอากาศ ส่วนแอนิโมมิเตอร์ (Anemometer) ใช้วัดอัตราเร็วลม"
+      },
+      {
+        id: 47,
+        topic: 5,
+        reference: "อ้างอิงแนวข้อสอบ วิทย์ ม.1 เรื่องกระบวนการเปลี่ยนแปลง ลม ฟ้า อากาศ",
+        prompt: "ในเวลากลางคืน ชาวประมงพื้นบ้านนิยมออกเรือหาปลาโดยอาศัยลมที่พัดจากฝั่งออกสู่ทะเล เนื่องจากพื้นดินคายความร้อนเร็วกว่าพื้นน้ำทำให้อากาศเหนือพื้นน้ำทะเลอุ่นกว่าและลอยตัวสูงขึ้น ลมที่พัดจากฝั่งออกสู่ทะเลในเวลากลางคืนเรียกว่าลมอะไร",
+        formulaHtml: `กลางคืน: ดินเย็นเร็ว (ความกดสูง) → ทะเลอุ่นกว่า (ความกดต่ำ) → ลมพัดจากบกออกสู่ทะเล`,
+        analysis: "ลมเกิดจากการเคลื่อนที่ของอากาศจากบริเวณความกดอากาศสูง (อากาศเย็น) ไปยังบริเวณความกดอากาศต่ำ (อากาศร้อน) และตั้งชื่อตามทิศที่ลมพัดมา",
+        steps: [
+          { label: "ขั้นที่ 1: ในเวลากลางคืน บริเวณใดมีอุณหภูมิอากาศสูงกว่ากัน (ตอบ พื้นดิน หรือ พื้นน้ำทะเล)", text: "บริเวณที่อุ่นกว่าคือ", answer: "พื้นน้ำทะเล", type: "text", unit: "" },
+          { label: "ขั้นที่ 2: ลมที่พัดจากฝั่งออกสู่ทะเลในเวลากลางคืนเรียกว่า (คำตอบสุดท้าย)", text: "ชื่อลม:", answer: "ลมบก", type: "text", unit: "", isFinal: true }
+        ],
+        explanation: "ลมบก (Land Breeze) พัดจากชายฝั่ง (ความกดอากาศสูง) ออกสู่ทะเล (ความกดอากาศต่ำ) ในเวลากลางคืน"
+      },
+      {
+        id: 48,
+        topic: 5,
+        reference: "อ้างอิงแนวข้อสอบ วิทย์ ม.1 เรื่องกระบวนการเปลี่ยนแปลง ลม ฟ้า อากาศ",
+        prompt: "เมื่อเกิดปรากฏการณ์ <strong>เอลนีโญ (El Niño)</strong> กระแสลมค้าในมหาสมุทรแปซิฟิกมีกำลังอ่อนลง ทำให้น้ำอุ่นไหลย้อนกลับไปสะสมทางฝั่งตะวันออก (ทวีปอเมริกาใต้) ส่งผลให้ภูมิภาคเอเชียตะวันออกเฉียงใต้และประเทศไทยมีสภาพอากาศโน้มเอียงไปทางใด (ตอบว่า <strong>แห้งแล้งกว่าปกติ</strong> หรือ <strong>ฝนตกชุกกว่าปกติ</strong>)",
+        formulaHtml: `เอลนีโญ (ลมค้าอ่อนกำลัง) → ไทยแห้งแล้ง | ลานีญา (ลมค้าแรงขึ้น) → ไทยฝนตกชุก`,
+        analysis: "ช่วงเอลนีโญ น้ำเย็นยกตัวขึ้นแทนที่น้ำอุ่นทางฝั่งแปซิฟิกตะวันตก (ใกล้ไทยและออสเตรเลีย) การระเหยของน้ำจึงลดลงทำให้ฝนน้อยและเกิดภัยแล้ง",
+        steps: [
+          { label: "ขั้นที่ 1: ในช่วงเอลนีโญ กำลังของกระแสลมค้าในมหาสมุทรแปซิฟิกจะเพิ่มขึ้นหรืออ่อนลง", text: "กระแสลมค้า", answer: "อ่อนลง", type: "text", unit: "" },
+          { label: "ขั้นที่ 2: ผลกระทบต่อสภาพอากาศของประเทศไทยคือ (คำตอบสุดท้าย)", text: "ประเทศไทยจะมีสภาพ", answer: "แห้งแล้งกว่าปกติ", type: "text", unit: "", isFinal: true }
+        ],
+        explanation: "ปรากฏการณ์เอลนีโญทำให้กระแสลมค้าอ่อนกำลังลง ส่งผลให้ประเทศไทยและออสเตรเลียมีปริมาณฝนลดลงและแห้งแล้งกว่าปกติ"
+      },
+      {
+        id: 49,
+        topic: 5,
+        reference: "อ้างอิงแนวข้อสอบ วิทย์ ม.1 เรื่องกระบวนการเปลี่ยนแปลง ลม ฟ้า อากาศ",
+        prompt: "กรมอุตุนิยมวิทยาออกประกาศพยากรณ์อากาศประจำวันว่า <em>\"กรุงเทพมหานครและปริมณฑล มีฝนฟ้าคะนองเป็นแห่ง ๆ\"</em> ตามเกณฑ์มาตรฐานของกรมอุตุนิยมวิทยา คำว่า <strong>ฝนเป็นแห่ง ๆ</strong> หมายถึงมีฝนตกครอบคลุมพื้นที่ประมาณกี่เปอร์เซ็นต์ (ตอบค่าขอบเขตล่างและบนในรูปช่วงหรือค่าเริ่มต้น เช่น 20)",
+        formulaHtml: `บางแห่ง (<20%) | เป็นแห่ง ๆ (20%–39%) | กระจาย (40%–59%) | เกือบทั่วไป (60%–79%) | ทั่วไป (≥80%)`,
+        analysis: "เกณฑ์พยากรณ์อากาศของไทยแบ่งพื้นที่ฝนตกเป็น 5 ระดับ โดย 'เป็นแห่ง ๆ' อยู่ในช่วงร้อยละ 20 ถึง 39 ของพื้นที่",
+        steps: [
+          { label: "ขั้นที่ 1: หากพยากรณ์ว่า 'ฝนกระจาย' จะครอบคลุมพื้นที่ตั้งแต่ร้อยละ 40 ถึง", text: "ร้อยละ", answer: "59", type: "number", unit: "%" },
+          { label: "ขั้นที่ 2: คำว่า 'ฝนเป็นแห่ง ๆ' เริ่มต้นตั้งแต่ร้อยละเท่าใดของพื้นที่ (คำตอบสุดท้าย)", text: "เริ่มต้นที่ร้อยละ", answer: "20", type: "number", unit: "% (20%–39%)", isFinal: true }
+        ],
+        explanation: "ตามเกณฑ์กรมอุตุนิยมวิทยา 'ฝนเป็นแห่ง ๆ' หมายถึงมีฝนตกครอบคลุมพื้นที่ร้อยละ 20 ถึง 39 ของพื้นที่พยากรณ์"
+      },
+      {
+        id: 50,
+        topic: 5,
+        reference: "อ้างอิงแนวข้อสอบกลางภาค ม.1 เทอม 2",
+        prompt: "ในการเกิดเมฆและฝน เมฆชนิดใดมีลักษณะเป็นก้อนปุกปุยคล้ายดอกกะหล่ำ ยอดสูงตระหง่านคล้ายทั่งตีเหล็ก และเป็นเมฆที่ทำให้เกิด <strong>พายุฝนฟ้าคะนอง ลมกระโชกแรง และลูกเห็บ</strong>",
+        formulaHtml: `คิวมูลัส (ก้อนปุยฝ้ายอากาศดี) → พัฒนาในแนวดิ่งเป็น คิวมูโลนิมบัส (เมฆพายุฝนฟ้าคะนอง)`,
+        analysis: "คำว่า Nimbus (นิมบัส) หมายถึงเมฆที่ทำให้เกิดฝน เมื่อรวมกับ Cumulus (ก้อนตั้งในแนวดิ่ง) จึงกลายเป็นเมฆพายุฝนฟ้าคะนองขนาดใหญ่",
+        steps: [
+          { label: "ขั้นที่ 1: เมฆแผ่นระดับต่ำที่ปกคลุมท้องฟ้าเป็นสีเทาและทำให้เกิดฝนตกพรำ ๆ ต่อเนื่องคือเมฆ", text: "เมฆ", answer: "นิมโบสเตรตัส", type: "text", unit: "" },
+          { label: "ขั้นที่ 2: เมฆก้อนขนาดใหญ่ในแนวดิ่งที่ทำให้เกิดพายุฝนฟ้าคะนองคือเมฆใด (คำตอบสุดท้าย)", text: "เมฆ", answer: "คิวมูโลนิมบัส", type: "text", unit: "", isFinal: true }
+        ],
+        explanation: "เมฆคิวมูโลนิมบัส (Cumulonimbus) เป็นเมฆก่อตัวในแนวดิ่งขนาดมหึมาที่ทำให้เกิดพายุฝนฟ้าคะนอง ฟ้าแลบ ฟ้าร้อง และลมกระโชกแรง"
+      }
+    ];
+
+    /* ==========================================================================
+       3. INITIALIZE PER-QUESTION STATE LOCKS
+       ========================================================================== */
+    function initQuestionStates() {
+      QUESTIONS.forEach((q, idx) => {
+        appState.questionStates[idx] = {
+          activePlayer: "ที",
+          passedTo: "",
+          teammates: [],
+          scored: false,
+          isCorrect: null,
+          userAnswers: q.steps.map(() => "")
+        };
+      });
+    }
+
+    /* ==========================================================================
+       4. UTILITY FUNCTIONS (TOAST, NUMBER/FRACTION PARSING, TEXT NORMALIZATION)
+       ========================================================================== */
+    let toastTimer = null;
+    function showToast(msg) {
+      const box = document.getElementById("toastBox");
+      box.textContent = msg;
+      box.classList.add("show");
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        box.classList.remove("show");
+      }, 3400);
+    }
+
+    function parseNumericInput(raw) {
+      if (raw === null || raw === undefined) return NaN;
+      let str = String(raw).trim().replace(/,/g, "");
+      if (!str) return NaN;
+      // Support standard fractions like "1/12" or "-3/4"
+      if (/^[+-]?\d+(\.\d+)?\s*\/\s*[+-]?\d+(\.\d+)?$/.test(str)) {
+        const parts = str.split("/");
+        const num = parseFloat(parts[0]);
+        const den = parseFloat(parts[1]);
+        if (den === 0) return NaN;
+        return num / den;
+      }
+      // Strip trailing units if student accidentally typed unit (e.g. "10 °C" -> "10")
+      const match = str.match(/^[+-]?\d+(\.\d+)?/);
+      if (match) {
+        return parseFloat(match[0]);
+      }
+      return NaN;
+    }
+
+    function normalizeText(raw) {
+      return String(raw || "")
+        .trim()
+        .toLowerCase()
+        .replace(/\s+/g, "")
+        .replace(/[()°]/g, "");
+    }
+
+    function checkStepAnswer(step, userRaw) {
+      const trimmed = String(userRaw || "").trim();
+      if (!trimmed) return false;
+
+      if (step.type === "number") {
+        const expectedVal = parseNumericInput(step.answer);
+        const userVal = parseNumericInput(trimmed);
+        if (isNaN(expectedVal) || isNaN(userVal)) return false;
+        return Math.abs(userVal - expectedVal) <= 1e-4;
+      } else {
+        const expNorm = normalizeText(step.answer);
+        const usrNorm = normalizeText(trimmed);
+        if (!usrNorm) return false;
+        // Accept exact match or substring containment for descriptive Thai answers
+        return usrNorm === expNorm || (usrNorm.length >= 2 && (usrNorm.includes(expNorm) || expNorm.includes(usrNorm)));
+      }
+    }
+
+    /* ==========================================================================
+       5. RENDER SCOREBOARD & UPDATE WHEEL PANEL UI
+       ========================================================================== */
+    function renderScoreboard() {
+      const tbody = document.getElementById("scoreboardBody");
+      const current = appState.currentWheelPlayer;
+
+      let html = "";
+      let leader = PLAYERS[0].name;
+      let maxScore = -Infinity;
+
+      PLAYERS.forEach((p) => {
+        const val = Math.round((appState.scores[p.name] || 0) * 100) / 100;
+        if (val > maxScore) {
+          maxScore = val;
+          leader = p.name;
+        }
+        const isCurrent = p.name === current;
+        const scoreClass = val > 0 ? "score-pos" : val < 0 ? "score-neg" : "score-zero";
+        const sign = val > 0 ? "+" : "";
+        html += `
+          <tr class="${isCurrent ? "is-active" : ""}">
+            <td>
+              <span class="player-dot" style="background:${p.color};"></span>
+              ${p.name} ${isCurrent ? "🎯" : ""}
+            </td>
+            <td style="text-align:right;" class="${scoreClass}">${sign}${val.toFixed(2)}</td>
+          </tr>
+        `;
+      });
+
+      tbody.innerHTML = html;
+
+      document.getElementById("currentWheelPlayerName").textContent = current;
+      const curScore = (appState.scores[current] || 0).toFixed(2);
+      document.getElementById("mobileHudInfo").textContent = `🎯 สิทธิ์ปัจจุบัน: ${current} (${curScore} คะแนน)`;
+      document.getElementById("sumLeader").textContent = `${leader} (${maxScore.toFixed(2)})`;
+    }
+
+    function spinWheel() {
+      if (appState.isSpinning) return;
+      appState.isSpinning = true;
+
+      const spinBtn = document.getElementById("spinWheelBtn");
+      const mobBtn = document.getElementById("mobileQuickSpinBtn");
+      spinBtn.disabled = true;
+      mobBtn.disabled = true;
+
+      // Spin 5 to 8 full turns plus random angle
+      const extraSpins = (5 + Math.floor(Math.random() * 4)) * 360;
+      const randomOffset = Math.floor(Math.random() * 360);
+      const finalRotation = appState.currentRotation + extraSpins + randomOffset;
+      appState.currentRotation = finalRotation;
+
+      const wheelSvg = document.getElementById("wheelSvg");
+      wheelSvg.style.transform = `rotate(${finalRotation}deg)`;
+
+      setTimeout(() => {
+        // Exact winner calculation per specification:
+        // Sector 0 ("ที") is 0°..72° clockwise from 12 o'clock pointer
+        const winningIndex = Math.floor(((360 - (finalRotation % 360)) % 360) / 72);
+        const winner = PLAYERS[winningIndex].name;
+
+        appState.currentWheelPlayer = winner;
+        appState.isSpinning = false;
+        spinBtn.disabled = false;
+        mobBtn.disabled = false;
+
+        // Sync unlocked questions' default activePlayer to the new wheel winner
+        QUESTIONS.forEach((_, idx) => {
+          const st = appState.questionStates[idx];
+          if (!st.scored && !st.passedTo) {
+            st.activePlayer = winner;
+            const badgeEl = document.getElementById(`qActivePlayer_${idx}`);
+            if (badgeEl) badgeEl.textContent = winner;
+            syncCoopCheckboxes(idx);
+          }
+        });
+
+        renderScoreboard();
+        showToast(`🎉 วงล้อหยุดที่ "${winner}"! ได้สิทธิ์ตอบคำถามรอบนี้`);
+      }, 3450);
+    }
+
+    /* ==========================================================================
+       6. RENDER ALL 50 STEP-BY-STEP QUESTIONS AT ONCE
+       ========================================================================== */
+    function buildQuestionCardHtml(q, idx) {
+      const topicInfo = TOPIC_META[q.topic];
+      const st = appState.questionStates[idx];
+
+      const stepsHtml = q.steps.map((step, sIdx) => {
+        return `
+          <div class="step-row">
+            <span class="step-badge ${step.isFinal ? "final-step" : ""}">${step.label}</span>
+            <span>${step.text}</span>
+            <input
+              type="text"
+              class="inline-input"
+              data-qidx="${idx}"
+              data-sidx="${sIdx}"
+              placeholder="${step.type === "number" ? "กรอกตัวเลข..." : "พิมพ์คำตอบ..."}"
+              aria-label="ข้อที่ ${q.id} ${step.label}"
+            />
+            ${step.unit ? `<span style="font-weight:700;color:#334155;">${step.unit}</span>` : ""}
+          </div>
+        `;
+      }).join("");
+
+      const passOptionsHtml = PLAYERS.map(p => `<option value="${p.name}">${p.name}</option>`).join("");
+      const coopCheckboxesHtml = PLAYERS.map(p => `
+        <label class="coop-label" id="coopWrap_${idx}_${p.name}">
+          <input type="checkbox" class="coop-checkbox" data-qidx="${idx}" value="${p.name}" />
+          <span>${p.name}</span>
+        </label>
+      `).join("");
+
+      return `
+        <article class="question-card" id="qCard_${idx}" data-topic="${q.topic}" data-qidx="${idx}">
+          <div class="q-header">
+            <div class="q-meta">
+              <span class="q-number">ข้อที่ ${q.id} / 50</span>
+              <span class="topic-badge ${topicInfo.badgeClass}">${topicInfo.title}</span>
+            </div>
+            <span class="lock-pill" id="qLockStatus_${idx}" style="display:none;">🔒 บันทึกคะแนนข้อนี้แล้ว</span>
+          </div>
+
+          <!-- Per-Question Competition Controls (Active Player, Pass Question, Co-op Teammate) -->
+          <div class="q-player-bar">
+            <div>
+              🎯 ผู้ตอบหลักข้อนี้: <strong id="qActivePlayer_${idx}" style="color:#1e3a8a;">${st.activePlayer}</strong>
+              <span id="qTeamSummary_${idx}" style="color:#059669;font-weight:700;margin-left:6px;"></span>
+            </div>
+            <div class="q-player-controls">
+              <label style="font-weight:700;color:#475569;">โยนคำถามให้:</label>
+              <select class="q-select pass-select" data-qidx="${idx}" id="passSelect_${idx}" aria-label="โยนคำถามข้อที่ ${q.id}">
+                <option value="">-- คงสิทธิ์เดิม --</option>
+                ${passOptionsHtml}
+              </select>
+
+              <span style="font-weight:700;color:#475569;margin-left:4px;">ดึงเพื่อนร่วมทีม:</span>
+              <div class="coop-pills" id="coopGroup_${idx}">
+                ${coopCheckboxesHtml}
+              </div>
+            </div>
+          </div>
+
+          <!-- Problem Statement -->
+          <div class="q-prompt">
+            ${q.prompt}
+            <div class="q-reference">${q.reference}</div>
+          </div>
+
+          <!-- Formula & Analysis Scaffolding -->
+          <div class="q-scaffolding">
+            <div class="scaffold-box scaffold-formula">
+              <div class="scaffold-title">📐 สูตร / หลักการที่ใช้</div>
+              <div style="font-weight:700;color:#0f172a;">${q.formulaHtml}</div>
+            </div>
+            <div class="scaffold-box scaffold-analysis">
+              <div class="scaffold-title">🧠 การวิเคราะห์โจทย์และวิธีคิด</div>
+              <div style="color:#334155;">${q.analysis}</div>
+            </div>
+          </div>
+
+          <!-- Step-by-step Fill-in-the-blank Inputs -->
+          <div class="steps-container">
+            ${stepsHtml}
+          </div>
+
+          <!-- Question Action Buttons -->
+          <div class="q-actions">
+            <button type="button" class="btn btn-primary grade-single-btn" data-qidx="${idx}">
+              ✔️ ตรวจคำตอบข้อนี้
+            </button>
+            <button type="button" class="btn btn-outline clear-single-btn" data-qidx="${idx}">
+              🧹 ล้างข้อนี้
+            </button>
+          </div>
+
+          <!-- Detailed Step-by-Step Solution Feedback -->
+          <div class="q-feedback" id="qFeedback_${idx}"></div>
+        </article>
+      `;
+    }
+
+    function renderAllQuestionsOnce() {
+      const container = document.getElementById("questionsContainer");
+      container.innerHTML = QUESTIONS.map((q, idx) => buildQuestionCardHtml(q, idx)).join("");
+      QUESTIONS.forEach((_, idx) => syncCoopCheckboxes(idx));
+    }
+
+    function syncCoopCheckboxes(qIdx) {
+      const st = appState.questionStates[qIdx];
+      const effectiveOwner = st.passedTo || st.activePlayer;
+      // Remove effectiveOwner from teammates if present
+      st.teammates = st.teammates.filter(name => name !== effectiveOwner);
+
+      PLAYERS.forEach(p => {
+        const wrap = document.getElementById(`coopWrap_${qIdx}_${p.name}`);
+        if (!wrap) return;
+        const cb = wrap.querySelector("input");
+        if (p.name === effectiveOwner) {
+          cb.checked = false;
+          cb.disabled = true;
+          wrap.style.opacity = "0.45";
+        } else {
+          cb.disabled = st.scored;
+          cb.checked = st.teammates.includes(p.name);
+          wrap.style.opacity = "1";
+        }
+      });
+
+      const teamSum = document.getElementById(`qTeamSummary_${qIdx}`);
+      if (teamSum) {
+        if (st.teammates.length > 0) {
+          const teamSize = 1 + st.teammates.length;
+          const share = Math.round((1 / teamSize) * 100) / 100;
+          teamSum.textContent = `(ร่วมทีมกับ: ${st.teammates.join(", ")} • หารคะแนนคนละ ±${share.toFixed(2)})`;
+        } else {
+          teamSum.textContent = "";
+        }
+      }
+    }
+
+    /* ==========================================================================
+       7. GRADING, SCORING WITH PER-QUESTION LOCK & DIAGNOSTICS
+       ========================================================================== */
+    function gradeQuestion(qIdx, silentToast = false) {
+      const q = QUESTIONS[qIdx];
+      const st = appState.questionStates[qIdx];
+      const card = document.getElementById(`qCard_${qIdx}`);
+      const feedbackEl = document.getElementById(`qFeedback_${qIdx}`);
+
+      let allStepsCorrect = true;
+      const inputs = card.querySelectorAll(".inline-input");
+
+      q.steps.forEach((step, sIdx) => {
+        const userVal = st.userAnswers[sIdx] || "";
+        const ok = checkStepAnswer(step, userVal);
+        if (!ok) allStepsCorrect = false;
+
+        const inp = inputs[sIdx];
+        if (inp) {
+          inp.classList.remove("input-ok", "input-bad");
+          inp.classList.add(ok ? "input-ok" : "input-bad");
+        }
+      });
+
+      st.isCorrect = allStepsCorrect;
+      card.classList.remove("status-correct", "status-wrong");
+      card.classList.add(allStepsCorrect ? "status-correct" : "status-wrong");
+
+      // Score distribution with Per-Question State Lock
+      let scoreSummaryMsg = "";
+      if (!st.scored) {
+        st.scored = true;
+        const primary = st.passedTo || st.activePlayer;
+        const teamMembers = [primary, ...st.teammates];
+        const rawDelta = (allStepsCorrect ? 1 : -1) / teamMembers.length;
+        const delta = Math.round(rawDelta * 100) / 100;
+
+        teamMembers.forEach(member => {
+          appState.scores[member] = Math.round(((appState.scores[member] || 0) + delta) * 100) / 100;
+        });
+
+        // Lock controls on this question until cleared
+        const lockPill = document.getElementById(`qLockStatus_${qIdx}`);
+        if (lockPill) lockPill.style.display = "inline-flex";
+        const passSel = document.getElementById(`passSelect_${qIdx}`);
+        if (passSel) passSel.disabled = true;
+        syncCoopCheckboxes(qIdx);
+        renderScoreboard();
+
+        const sign = delta > 0 ? "+" : "";
+        scoreSummaryMsg = ` | บันทึกคะแนนให้ [${teamMembers.join(" + ")}] คนละ ${sign}${delta.toFixed(2)} คะแนน`;
+        if (!silentToast) {
+          showToast(
+            allStepsCorrect
+              ? `✅ ข้อที่ ${q.id} ถูกต้อง! [${teamMembers.join(", ")}] ได้คนละ +${delta.toFixed(2)}`
+              : `❌ ข้อที่ ${q.id} ยังไม่ถูกต้อง [${teamMembers.join(", ")}] เสียคนละ ${delta.toFixed(2)}`
+          );
+        }
+      } else {
+        scoreSummaryMsg = " | (ข้อนี้บันทึกคะแนนไปแล้ว กด 'ล้างข้อนี้' หากต้องการเริ่มคิดคะแนนใหม่)";
+      }
+
+      // Render detailed step-by-step answer key
+      const solutionListHtml = q.steps.map(step => {
+        return `<li><strong>${step.label}:</strong> ${step.text} <span style="color:#059669;font-weight:800;">${step.answer} ${step.unit || ""}</span></li>`;
+      }).join("");
+
+      feedbackEl.className = `q-feedback show ${allStepsCorrect ? "fb-correct" : "fb-wrong"}`;
+      feedbackEl.innerHTML = `
+        <div style="font-weight:800;font-size:0.98rem;margin-bottom:6px;">
+          ${allStepsCorrect ? "🎉 ยอดเยี่ยม! แสดงวิธีทำถูกต้องครบทุกขั้นตอน" : "⚠️ คำตอบบางขั้นตอนยังไม่ถูกต้อง ตรวจสอบเฉลยละเอียดด้านล่าง"}
+          <span style="font-weight:600;font-size:0.84rem;">${scoreSummaryMsg}</span>
+        </div>
+        <div><strong>คำอธิบายแนวคิด:</strong> ${q.explanation}</div>
+        <ul class="solution-steps-list">${solutionListHtml}</ul>
+      `;
+    }
+
+    function clearQuestion(qIdx) {
+      const q = QUESTIONS[qIdx];
+      const st = appState.questionStates[qIdx];
+      const card = document.getElementById(`qCard_${qIdx}`);
+
+      st.scored = false;
+      st.isCorrect = null;
+      st.passedTo = "";
+      st.teammates = [];
+      st.activePlayer = appState.currentWheelPlayer;
+      st.userAnswers = q.steps.map(() => "");
+
+      // Reset DOM inputs & classes without full re-render
+      card.classList.remove("status-correct", "status-wrong");
+      card.querySelectorAll(".inline-input").forEach(inp => {
+        inp.value = "";
+        inp.classList.remove("input-ok", "input-bad");
+      });
+
+      const passSel = document.getElementById(`passSelect_${qIdx}`);
+      if (passSel) {
+        passSel.value = "";
+        passSel.disabled = false;
+      }
+
+      const activeLbl = document.getElementById(`qActivePlayer_${qIdx}`);
+      if (activeLbl) activeLbl.textContent = st.activePlayer;
+
+      const lockPill = document.getElementById(`qLockStatus_${qIdx}`);
+      if (lockPill) lockPill.style.display = "none";
+
+      const fb = document.getElementById(`qFeedback_${qIdx}`);
+      if (fb) {
+        fb.className = "q-feedback";
+        fb.innerHTML = "";
+      }
+
+      syncCoopCheckboxes(qIdx);
+      updateSummaryDiagnostics();
+      showToast(`🧹 ล้างคำตอบและปลดล็อกคะแนนข้อที่ ${q.id} เรียบร้อยแล้ว`);
+    }
+
+    function updateSummaryDiagnostics() {
+      let totalCorrect = 0;
+      let totalAttempted = 0;
+      const topicStats = {
+        1: { total: 0, correct: 0, wrongIds: [] },
+        2: { total: 0, correct: 0, wrongIds: [] },
+        3: { total: 0, correct: 0, wrongIds: [] },
+        4: { total: 0, correct: 0, wrongIds: [] },
+        5: { total: 0, correct: 0, wrongIds: [] }
+      };
+
+      QUESTIONS.forEach((q, idx) => {
+        const st = appState.questionStates[idx];
+        topicStats[q.topic].total += 1;
+
+        if (st.scored) {
+          totalAttempted += 1;
+          if (st.isCorrect) {
+            totalCorrect += 1;
+            topicStats[q.topic].correct += 1;
+          } else {
+            topicStats[q.topic].wrongIds.push(q.id);
+          }
+        } else {
+          topicStats[q.topic].wrongIds.push(q.id);
+        }
+      });
+
+      const pct = ((totalCorrect / QUESTIONS.length) * 100).toFixed(1);
+      document.getElementById("sumTotalCorrect").textContent = `${totalCorrect} / ${QUESTIONS.length}`;
+      document.getElementById("sumPercent").textContent = `${pct}%`;
+      document.getElementById("sumAttempted").textContent = `${totalAttempted} / ${QUESTIONS.length}`;
+
+      // Render 5 topic bars
+      const breakdownEl = document.getElementById("topicBreakdownContainer");
+      let barsHtml = "";
+      const weakTopics = [];
+
+      Object.keys(TOPIC_META).forEach(tKey => {
+        const meta = TOPIC_META[tKey];
+        const stat = topicStats[tKey];
+        const tPct = stat.total > 0 ? Math.round((stat.correct / stat.total) * 100) : 0;
+        if (tPct < 70) {
+          weakTopics.push({ title: meta.title, pct: tPct, wrongIds: stat.wrongIds });
+        }
+
+        barsHtml += `
+          <div class="topic-bar-row">
+            <div class="topic-bar-head">
+              <span>${meta.title}</span>
+              <span>ถูก ${stat.correct} / ${stat.total} ข้อ (${tPct}%)</span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" style="width:${tPct}%;background:${meta.color};"></div>
+            </div>
+          </div>
+        `;
+      });
+
+      breakdownEl.innerHTML = barsHtml;
+
+      // Weakness report & quick jump links
+      const weaknessTextEl = document.getElementById("weaknessText");
+      const jumpLinksEl = document.getElementById("reviewJumpLinks");
+
+      if (totalAttempted === 0) {
+        weaknessTextEl.innerHTML = `ยังไม่มีข้อสอบที่ตรวจคำตอบ กรุณาลองทำโจทย์แล้วกด <strong>"ตรวจคำตอบข้อนี้"</strong> หรือ <strong>"ตรวจข้อสอบทั้งหมด (50 ข้อ)"</strong>`;
+        jumpLinksEl.innerHTML = "";
+        return;
+      }
+
+      if (weakTopics.length === 0) {
+        weaknessTextEl.innerHTML = `<strong style="color:#059669;">ยอดเยี่ยมมาก!</strong> คุณทำคะแนนได้ตั้งแต่ 70% ขึ้นไปในทุกหมวดเนื้อหา พร้อมสำหรับการสอบกลางภาคเรียนที่ 2 อย่างมั่นใจ`;
+        jumpLinksEl.innerHTML = "";
+      } else {
+        const weakListHtml = weakTopics.map(w => `
+          <li style="margin-bottom:4px;">
+            <strong>${w.title}</strong> (ความแม่นยำ ${w.pct}%) — ควรทบทวนข้อที่: ${w.wrongIds.join(", ")}
+          </li>
+        `).join("");
+        weaknessTextEl.innerHTML = `
+          <div>พบหมวดเนื้อหาที่ความแม่นยำต่ำกว่า 70% จำนวน <strong>${weakTopics.length} หมวด</strong> แนะนำให้ทบทวนสูตรและกลับไปฝึกทำข้อต่อไปนี้:</div>
+          <ul style="margin:8px 0 0 0;padding-left:20px;">${weakListHtml}</ul>
+        `;
+
+        const allWrongIds = weakTopics.flatMap(w => w.wrongIds);
+        jumpLinksEl.innerHTML = allWrongIds.map(id => `<a href="#qCard_${id - 1}" class="jump-btn">ข้อที่ ${id}</a>`).join("");
+      }
+    }
+
+    /* ==========================================================================
+       8. SINGLE EVENT DELEGATION & INITIALIZATION
+       ========================================================================== */
+    function setupEventListeners() {
+      const questionsContainer = document.getElementById("questionsContainer");
+
+      // Event Delegation for all inline inputs (prevents focus loss / no re-render)
+      questionsContainer.addEventListener("input", (e) => {
+        if (e.target.classList.contains("inline-input")) {
+          const qIdx = parseInt(e.target.dataset.qidx, 10);
+          const sIdx = parseInt(e.target.dataset.sidx, 10);
+          if (!isNaN(qIdx) && !isNaN(sIdx)) {
+            appState.questionStates[qIdx].userAnswers[sIdx] = e.target.value;
+          }
+        }
+      });
+
+      // Event Delegation for Pass Question select & Co-op checkboxes
+      questionsContainer.addEventListener("change", (e) => {
+        if (e.target.classList.contains("pass-select")) {
+          const qIdx = parseInt(e.target.dataset.qidx, 10);
+          const st = appState.questionStates[qIdx];
+          if (st.scored) return;
+          const targetPlayer = e.target.value;
+          st.passedTo = targetPlayer;
+          const effectivePlayer = targetPlayer || st.activePlayer;
+          const badge = document.getElementById(`qActivePlayer_${qIdx}`);
+          if (badge) {
+            badge.textContent = targetPlayer
+              ? `${targetPlayer} (โยนสิทธิ์มาจาก ${st.activePlayer})`
+              : st.activePlayer;
+          }
+          syncCoopCheckboxes(qIdx);
+          if (targetPlayer) {
+            showToast(`🔄 โยนสิทธิ์ข้อที่ ${qIdx + 1} ให้ "${targetPlayer}" เรียบร้อย`);
+          }
+        }
+
+        if (e.target.classList.contains("coop-checkbox")) {
+          const qIdx = parseInt(e.target.dataset.qidx, 10);
+          const st = appState.questionStates[qIdx];
+          if (st.scored) return;
+          const teammateName = e.target.value;
+          if (e.target.checked) {
+            if (!st.teammates.includes(teammateName)) {
+              st.teammates.push(teammateName);
+            }
+          } else {
+            st.teammates = st.teammates.filter(n => n !== teammateName);
+          }
+          syncCoopCheckboxes(qIdx);
+        }
+      });
+
+      // Event Delegation for Grade Single & Clear Single buttons
+      questionsContainer.addEventListener("click", (e) => {
+        const gradeBtn = e.target.closest(".grade-single-btn");
+        if (gradeBtn) {
+          const qIdx = parseInt(gradeBtn.dataset.qidx, 10);
+          gradeQuestion(qIdx, false);
+          updateSummaryDiagnostics();
+          return;
+        }
+
+        const clearBtn = e.target.closest(".clear-single-btn");
+        if (clearBtn) {
+          const qIdx = parseInt(clearBtn.dataset.qidx, 10);
+          clearQuestion(qIdx);
+          return;
+        }
+      });
+
+      // Spin Wheel buttons (Desktop + Mobile HUD)
+      document.getElementById("spinWheelBtn").addEventListener("click", spinWheel);
+      document.getElementById("mobileQuickSpinBtn").addEventListener("click", () => {
+        document.getElementById("wheelPanel").classList.add("mobile-open");
+        spinWheel();
+      });
+
+      // Mobile HUD Drawer Toggle
+      document.getElementById("mobileTogglePanelBtn").addEventListener("click", () => {
+        document.getElementById("wheelPanel").classList.toggle("mobile-open");
+      });
+
+      // Reset Scores button
+      document.getElementById("resetScoresBtn").addEventListener("click", () => {
+        PLAYERS.forEach(p => { appState.scores[p.name] = 0; });
+        renderScoreboard();
+        showToast("🔄 รีเซ็ตคะแนนสะสมของผู้เล่นทั้ง 5 คนเป็น 0.00 แล้ว");
+      });
+
+      // Topic Filter Chips
+      document.getElementById("topicFilterGroup").addEventListener("click", (e) => {
+        const chip = e.target.closest(".filter-chip");
+        if (!chip) return;
+        const filterVal = chip.dataset.filter;
+        appState.activeFilter = filterVal;
+
+        document.querySelectorAll(".filter-chip").forEach(c => c.classList.remove("active"));
+        chip.classList.add("active");
+
+        document.querySelectorAll(".question-card").forEach(card => {
+          if (filterVal === "all" || card.dataset.topic === filterVal) {
+            card.style.display = "block";
+          } else {
+            card.style.display = "none";
+          }
+        });
+      });
+
+      // Grade All 50 Questions
+      document.getElementById("gradeAllBtn").addEventListener("click", () => {
+        QUESTIONS.forEach((_, idx) => {
+          gradeQuestion(idx, true);
+        });
+        updateSummaryDiagnostics();
+        document.getElementById("summarySection").scrollIntoView({ behavior: "smooth" });
+        showToast("✅ ตรวจข้อสอบครบทั้ง 50 ข้อและอัปเดตผลวิเคราะห์จุดอ่อนเรียบร้อย!");
+      });
+
+      // Jump to Summary & Recalculate
+      document.getElementById("jumpSummaryBtn").addEventListener("click", () => {
+        updateSummaryDiagnostics();
+        document.getElementById("summarySection").scrollIntoView({ behavior: "smooth" });
+      });
+
+      document.getElementById("recalculateSummaryBtn").addEventListener("click", () => {
+        updateSummaryDiagnostics();
+        showToast("📊 อัปเดตผลวิเคราะห์คะแนนล่าสุดแล้ว");
+      });
+    }
+
+    // Boot Application
+    window.addEventListener("DOMContentLoaded", () => {
+      initQuestionStates();
+      renderScoreboard();
+      renderAllQuestionsOnce();
+      updateSummaryDiagnostics();
+      setupEventListeners();
+    });
+  </script>
+</body>
+</html>
