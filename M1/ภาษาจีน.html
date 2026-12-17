@@ -1,0 +1,2859 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>พระจอมเกล้าติวเตอร์ — แบบทดสอบภาษาจีนเบื้องต้น 50 ข้อ: อ่านประโยคภาษาจีนแล้วเลือกคำแปลภาษาไทย</title>
+  <style>
+    /* ==========================================================================
+       DESIGN TOKENS & RESET (ZERO EXTERNAL DEPENDENCIES)
+       ========================================================================== */
+    :root {
+      --bg-page: #f4f7fb;
+      --bg-card: #ffffff;
+      --bg-subtle: #eef3f9;
+      --bg-accent-soft: #fff3ec;
+      --bg-success-soft: #ecfdf3;
+      --bg-danger-soft: #fef2f2;
+      --bg-info-soft: #eff6ff;
+
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --text-light: #64748b;
+
+      --brand-primary: #b91c1c;      /* Crimson Chinese / Academic accent */
+      --brand-primary-dark: #991b1b;
+      --brand-gold: #d97706;
+      --brand-navy: #1e3a8a;
+      --brand-teal: #0f766e;
+
+      --success: #15803d;
+      --success-border: #86efac;
+      --danger: #b91c1c;
+      --danger-border: #fca5a5;
+      --warning: #b45309;
+      --warning-border: #fcd34d;
+
+      --border-color: #cbd5e1;
+      --border-light: #e2e8f0;
+
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --radius-xl: 20px;
+
+      --shadow-sm: 0 2px 6px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 6px 20px rgba(15, 23, 42, 0.08);
+      --shadow-lg: 0 14px 34px rgba(15, 23, 42, 0.14);
+
+      --font-sans: "Noto Sans Thai", "Sarabun", "TH Sarabun New", "PingFang SC", "Microsoft YaHei", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-zh: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", "Noto Sans Thai", sans-serif;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: var(--font-sans);
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.65;
+      font-size: 16px;
+      overflow-x: hidden;
+    }
+
+    /* Desktop right padding so fixed 320px competition wheel never overlaps main content */
+    @media (min-width: 900px) {
+      body {
+        padding-right: 352px;
+      }
+    }
+
+    /* Mobile top spacing for fixed top HUD bar */
+    @media (max-width: 899px) {
+      body {
+        padding-top: 64px;
+        padding-bottom: 36px;
+      }
+    }
+
+    /* ==========================================================================
+       MAIN CONTAINER & HEADER
+       ========================================================================== */
+    .main-container {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 20px 18px 64px 18px;
+    }
+
+    @media (min-width: 900px) {
+      .main-container {
+        padding: 24px 22px 72px 22px;
+      }
+    }
+
+    .tutor-hero {
+      background: linear-gradient(135deg, #7f1d1d 0%, #b91c1c 48%, #92400e 100%);
+      color: #ffffff;
+      border-radius: var(--radius-xl);
+      padding: 24px 24px 22px 24px;
+      box-shadow: var(--shadow-md);
+      margin-bottom: 20px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .tutor-hero::after {
+      content: "汉 语";
+      position: absolute;
+      right: 18px;
+      bottom: -14px;
+      font-family: var(--font-zh);
+      font-size: 86px;
+      font-weight: 800;
+      color: rgba(255, 255, 255, 0.08);
+      pointer-events: none;
+      line-height: 1;
+    }
+
+    .tutor-badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .tutor-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: 999px;
+      backdrop-filter: blur(4px);
+    }
+
+    .tutor-badge.gold {
+      background: #fef3c7;
+      color: #78350f;
+      border-color: #fde68a;
+    }
+
+    .tutor-hero h1 {
+      margin: 0 0 8px 0;
+      font-size: clamp(21px, 3.2vw, 30px);
+      font-weight: 800;
+      line-height: 1.3;
+      letter-spacing: -0.01em;
+    }
+
+    .tutor-hero p.subtitle {
+      margin: 0 0 16px 0;
+      font-size: 15px;
+      color: #fef2f2;
+      max-width: 740px;
+    }
+
+    .hero-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    /* ==========================================================================
+       BUTTONS & INTERACTIVE CONTROLS
+       ========================================================================== */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      font-family: var(--font-sans);
+      font-size: 14px;
+      font-weight: 700;
+      padding: 9px 15px;
+      border-radius: var(--radius-md);
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: transform 0.12s ease, background-color 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+      text-decoration: none;
+      user-select: none;
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn-primary {
+      background-color: var(--brand-primary);
+      color: #ffffff;
+      border-color: var(--brand-primary-dark);
+      box-shadow: 0 3px 10px rgba(185, 28, 28, 0.25);
+    }
+
+    .btn-primary:hover {
+      background-color: var(--brand-primary-dark);
+    }
+
+    .btn-gold {
+      background-color: #f59e0b;
+      color: #1e293b;
+      border-color: #d97706;
+    }
+
+    .btn-gold:hover {
+      background-color: #fbbf24;
+    }
+
+    .btn-light {
+      background-color: #ffffff;
+      color: var(--text-main);
+      border-color: rgba(255, 255, 255, 0.7);
+    }
+
+    .btn-light:hover {
+      background-color: #f8fafc;
+    }
+
+    .btn-outline {
+      background-color: #ffffff;
+      color: var(--text-main);
+      border-color: var(--border-color);
+    }
+
+    .btn-outline:hover {
+      background-color: var(--bg-subtle);
+      border-color: #94a3b8;
+    }
+
+    .btn-outline.active {
+      background-color: var(--bg-info-soft);
+      color: var(--brand-navy);
+      border-color: #93c5fd;
+    }
+
+    .btn-danger-outline {
+      background-color: #ffffff;
+      color: var(--danger);
+      border-color: var(--danger-border);
+    }
+
+    .btn-danger-outline:hover {
+      background-color: var(--bg-danger-soft);
+    }
+
+    .btn-sm {
+      padding: 6px 11px;
+      font-size: 13px;
+      border-radius: var(--radius-sm);
+    }
+
+    /* ==========================================================================
+       CARDS & STUDY GUIDE STYLING
+       ========================================================================== */
+    .card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 20px;
+    }
+
+    .section-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid var(--bg-subtle);
+    }
+
+    .section-title {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .section-pill {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--bg-accent-soft);
+      color: var(--brand-primary);
+      border: 1px solid #fed7aa;
+    }
+
+    .guide-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+      margin-top: 12px;
+    }
+
+    @media (min-width: 720px) {
+      .guide-grid.two-col {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .guide-box {
+      background: #f8fafc;
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 15px 16px;
+    }
+
+    .guide-box h3 {
+      margin: 0 0 8px 0;
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--brand-navy);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .guide-box p {
+      margin: 0 0 10px 0;
+      font-size: 14.5px;
+      color: var(--text-main);
+    }
+
+    .guide-box p:last-child {
+      margin-bottom: 0;
+    }
+
+    .vocab-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 8px;
+    }
+
+    .vocab-chip {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 5px 9px;
+      font-size: 13px;
+      line-height: 1.35;
+    }
+
+    .vocab-chip .zh {
+      font-family: var(--font-zh);
+      font-weight: 700;
+      font-size: 15px;
+      color: var(--brand-primary-dark);
+    }
+
+    .vocab-chip .py {
+      color: var(--brand-teal);
+      font-weight: 600;
+      font-size: 12px;
+    }
+
+    .vocab-chip .th {
+      color: var(--text-muted);
+      font-size: 12.5px;
+    }
+
+    .step-list {
+      margin: 8px 0 0 0;
+      padding-left: 20px;
+    }
+
+    .step-list li {
+      margin-bottom: 7px;
+      font-size: 14.5px;
+    }
+
+    .dialogue-box {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      margin-top: 12px;
+    }
+
+    .dialogue-box h4 {
+      margin: 0 0 8px 0;
+      font-size: 15px;
+      color: #92400e;
+    }
+
+    .dialogue-line {
+      font-family: var(--font-zh);
+      font-size: 15px;
+      margin: 4px 0;
+      color: #1e293b;
+    }
+
+    /* ==========================================================================
+       PROGRESS & CONTROL BAR
+       ========================================================================== */
+    .control-bar {
+      position: sticky;
+      top: 12px;
+      z-index: 200;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 14px 18px;
+      box-shadow: var(--shadow-md);
+      margin-bottom: 22px;
+    }
+
+    @media (max-width: 899px) {
+      .control-bar {
+        top: 72px;
+        padding: 12px 14px;
+      }
+    }
+
+    .control-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .progress-stats {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .progress-stats span.highlight {
+      color: var(--brand-primary);
+      font-size: 16px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      background-color: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #b91c1c, #f59e0b, #15803d);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .control-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    /* ==========================================================================
+       QUESTION CARDS (ALL 50 ON ONE SCROLLABLE PAGE)
+       ========================================================================== */
+    .question-card {
+      background-color: var(--bg-card);
+      border: 1.5px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow-sm);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .question-card.answered-correct {
+      border-color: var(--success-border);
+      background-color: #fcfffe;
+    }
+
+    .question-card.answered-wrong {
+      border-color: var(--danger-border);
+      background-color: #fffdfd;
+    }
+
+    .q-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .q-number-badge {
+      background: var(--brand-primary);
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 13px;
+      padding: 4px 11px;
+      border-radius: 999px;
+    }
+
+    .q-category-tag {
+      background: var(--bg-subtle);
+      color: var(--text-muted);
+      border: 1px solid var(--border-light);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+
+    .q-tools {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .q-prompt-label {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .chinese-sentence-box {
+      background: linear-gradient(135deg, #fff8f6 0%, #f8fafc 100%);
+      border: 1px solid #fecaca;
+      border-left: 5px solid var(--brand-primary);
+      border-radius: var(--radius-md);
+      padding: 14px 18px;
+      margin-bottom: 14px;
+    }
+
+    .chinese-sentence {
+      font-family: var(--font-zh);
+      font-size: clamp(22px, 3vw, 28px);
+      font-weight: 700;
+      color: #0f172a;
+      line-height: 1.5;
+      letter-spacing: 0.03em;
+    }
+
+    .pinyin-line {
+      margin-top: 6px;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--brand-teal);
+      display: none;
+    }
+
+    .pinyin-line.visible,
+    body.show-all-pinyin .pinyin-line {
+      display: block;
+    }
+
+    .hint-box {
+      display: none;
+      margin-bottom: 12px;
+      padding: 10px 14px;
+      background: var(--bg-info-soft);
+      border: 1px solid #bfdbfe;
+      border-radius: var(--radius-sm);
+      font-size: 13.5px;
+      color: #1e3a8a;
+    }
+
+    .hint-box.visible {
+      display: block;
+    }
+
+    .choices-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 9px;
+    }
+
+    @media (min-width: 640px) {
+      .choices-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .choice-btn {
+      width: 100%;
+      text-align: left;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 12px 14px;
+      background-color: #ffffff;
+      border: 1.5px solid var(--border-color);
+      border-radius: var(--radius-md);
+      font-family: var(--font-sans);
+      font-size: 14.5px;
+      font-weight: 600;
+      color: var(--text-main);
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .choice-btn:hover {
+      background-color: #f8fafc;
+      border-color: #64748b;
+    }
+
+    .choice-letter {
+      flex-shrink: 0;
+      width: 26px;
+      height: 26px;
+      border-radius: 999px;
+      background: var(--bg-subtle);
+      color: var(--text-main);
+      font-weight: 800;
+      font-size: 13px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid #cbd5e1;
+      margin-top: 1px;
+    }
+
+    .choice-btn.selected-correct {
+      background-color: var(--bg-success-soft);
+      border-color: var(--success);
+      color: #14532d;
+    }
+
+    .choice-btn.selected-correct .choice-letter {
+      background-color: var(--success);
+      border-color: var(--success);
+      color: #ffffff;
+    }
+
+    .choice-btn.selected-wrong {
+      background-color: var(--bg-danger-soft);
+      border-color: var(--danger);
+      color: #7f1d1d;
+    }
+
+    .choice-btn.selected-wrong .choice-letter {
+      background-color: var(--danger);
+      border-color: var(--danger);
+      color: #ffffff;
+    }
+
+    .choice-btn.reveal-correct {
+      background-color: var(--bg-success-soft);
+      border-color: var(--success);
+      border-style: dashed;
+      color: #14532d;
+    }
+
+    .choice-btn.reveal-correct .choice-letter {
+      background-color: var(--success);
+      border-color: var(--success);
+      color: #ffffff;
+    }
+
+    .feedback-panel {
+      display: none;
+      margin-top: 14px;
+      padding: 14px 16px;
+      border-radius: var(--radius-md);
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    .feedback-panel.visible {
+      display: block;
+    }
+
+    .feedback-panel.is-correct {
+      background-color: var(--bg-success-soft);
+      border: 1px solid var(--success-border);
+      color: #14532d;
+    }
+
+    .feedback-panel.is-wrong {
+      background-color: var(--bg-danger-soft);
+      border: 1px solid var(--danger-border);
+      color: #7f1d1d;
+    }
+
+    .feedback-status {
+      font-weight: 800;
+      font-size: 15px;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .feedback-correct-answer {
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .feedback-explanation {
+      color: #1e293b;
+      background: rgba(255, 255, 255, 0.72);
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid rgba(15, 23, 42, 0.08);
+    }
+
+    /* ==========================================================================
+       SUMMARY & WEAKNESS ANALYTICS DASHBOARD
+       ========================================================================== */
+    .summary-card {
+      display: none;
+      background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+      border: 2px solid var(--brand-navy);
+      border-radius: var(--radius-xl);
+      padding: 24px;
+      margin-top: 24px;
+      box-shadow: var(--shadow-lg);
+    }
+
+    .summary-card.visible {
+      display: block;
+    }
+
+    .score-banner {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px;
+      margin: 16px 0 20px 0;
+    }
+
+    .stat-tile {
+      background: #ffffff;
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      text-align: center;
+    }
+
+    .stat-tile .val {
+      font-size: 26px;
+      font-weight: 800;
+      color: var(--brand-primary);
+      line-height: 1.2;
+    }
+
+    .stat-tile .lbl {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: 4px;
+      font-weight: 600;
+    }
+
+    .category-breakdown-list {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    @media (min-width: 680px) {
+      .category-breakdown-list {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .cat-item {
+      background: #ffffff;
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 13px 15px;
+    }
+
+    .cat-item-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 700;
+      font-size: 14px;
+      margin-bottom: 6px;
+    }
+
+    .cat-bar-bg {
+      height: 8px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .cat-bar-fill {
+      height: 100%;
+      background: var(--brand-navy);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .weakness-box {
+      background: #fff7ed;
+      border: 1px solid #fed7aa;
+      border-radius: var(--radius-md);
+      padding: 15px 17px;
+      color: #7c2d12;
+      font-size: 14.5px;
+    }
+
+    .weakness-box h4 {
+      margin: 0 0 8px 0;
+      font-size: 16px;
+      color: #9a3412;
+    }
+
+    /* ==========================================================================
+       PINNED 5-PLAYER COMPETITION WHEEL PANEL (DESKTOP & MOBILE)
+       ========================================================================== */
+    .wheel-panel {
+      position: fixed;
+      right: 16px;
+      top: 16px;
+      width: 320px;
+      max-height: calc(100vh - 32px);
+      overflow-y: auto;
+      z-index: 9999;
+      background: #ffffff;
+      border: 2px solid #1e293b;
+      border-radius: var(--radius-lg);
+      padding: 14px;
+      box-shadow: var(--shadow-lg);
+      font-size: 13px;
+    }
+
+    .wheel-panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding-bottom: 8px;
+      margin-bottom: 10px;
+      border-bottom: 1.5px solid var(--border-light);
+    }
+
+    .wheel-panel-title {
+      font-weight: 800;
+      font-size: 14px;
+      color: #0f172a;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .wheel-stage {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .wheel-pointer {
+      width: 0;
+      height: 0;
+      border-left: 11px solid transparent;
+      border-right: 11px solid transparent;
+      border-top: 20px solid #dc2626;
+      filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.25));
+      margin-bottom: -4px;
+      z-index: 5;
+    }
+
+    #competitionWheelCanvas {
+      width: 216px;
+      height: 216px;
+      display: block;
+      border-radius: 50%;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.16);
+    }
+
+    .active-player-banner {
+      width: 100%;
+      margin-top: 8px;
+      padding: 7px 10px;
+      border-radius: var(--radius-sm);
+      background: #fef3c7;
+      border: 1px solid #f59e0b;
+      color: #78350f;
+      font-weight: 700;
+      font-size: 13px;
+      text-align: center;
+    }
+
+    .wheel-btn-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .wheel-btn-grid .span-2 {
+      grid-column: span 2;
+    }
+
+    .scoreboard-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+      margin-bottom: 8px;
+    }
+
+    .scoreboard-table th,
+    .scoreboard-table td {
+      padding: 5px 6px;
+      border-bottom: 1px solid var(--border-light);
+      text-align: left;
+    }
+
+    .scoreboard-table th {
+      background: var(--bg-subtle);
+      font-weight: 800;
+      color: var(--text-muted);
+      font-size: 11.5px;
+    }
+
+    .scoreboard-table tr.is-active {
+      background: #fef9c3;
+      font-weight: 700;
+    }
+
+    .player-dot {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      margin-right: 5px;
+      vertical-align: middle;
+    }
+
+    .coop-toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      background: #f8fafc;
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-sm);
+      padding: 6px 8px;
+      font-size: 12px;
+      margin-bottom: 8px;
+    }
+
+    .wheel-log {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      background: #f8fafc;
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-sm);
+      padding: 6px 8px;
+      max-height: 64px;
+      overflow-y: auto;
+    }
+
+    /* Mobile / Tablet Fixed Top HUD (< 900px) */
+    .mobile-top-hud {
+      display: none;
+    }
+
+    @media (max-width: 899px) {
+      .mobile-top-hud {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 58px;
+        padding: 0 12px;
+        background: #0f172a;
+        color: #ffffff;
+        z-index: 9998;
+        box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
+      }
+
+      .mobile-hud-info {
+        font-size: 12.5px;
+        font-weight: 700;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .mobile-hud-actions {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        flex-shrink: 0;
+      }
+
+      .wheel-panel {
+        display: none;
+        top: 64px;
+        right: 10px;
+        left: 10px;
+        width: auto;
+        max-height: calc(100vh - 76px);
+      }
+
+      .wheel-panel.mobile-open {
+        display: block;
+      }
+    }
+
+    /* Toast message banner (replaces alert/confirm) */
+    .toast-banner {
+      position: fixed;
+      bottom: 18px;
+      left: 18px;
+      z-index: 10000;
+      background: #0f172a;
+      color: #ffffff;
+      padding: 11px 16px;
+      border-radius: var(--radius-md);
+      font-size: 13.5px;
+      font-weight: 600;
+      box-shadow: var(--shadow-lg);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      max-width: 420px;
+    }
+
+    .toast-banner.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <!-- ========================================================================
+       MOBILE FIXED TOP HUD (< 900px)
+       ======================================================================== -->
+  <div class="mobile-top-hud" role="region" aria-label="แถบสถานะการแข่งขัน">
+    <div class="mobile-hud-info" id="mobileHudInfo">
+      ผู้เล่น: ที | ตอบแล้ว: 0/50
+    </div>
+    <div class="mobile-hud-actions">
+      <button type="button" class="btn btn-gold btn-sm" id="mobileSpinBtn">สุ่มชื่อ</button>
+      <button type="button" class="btn btn-light btn-sm" id="mobileToggleWheelBtn" aria-expanded="false">วงล้อคะแนน</button>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       PINNED 5-PLAYER COMPETITION WHEEL PANEL (ALWAYS AVAILABLE)
+       ======================================================================== -->
+  <aside class="wheel-panel" id="wheelPanel" aria-label="วงล้อแข่งขัน 5 ผู้เล่น">
+    <div class="wheel-panel-header">
+      <div class="wheel-panel-title">🎡 วงล้อพระจอมเกล้าติวเตอร์ (5 คน)</div>
+      <button type="button" class="btn btn-outline btn-sm" id="soundToggleBtn" title="เปิด/ปิดเสียงประกอบ">🔊 เสียง</button>
+    </div>
+
+    <div class="wheel-stage">
+      <div class="wheel-pointer" aria-hidden="true"></div>
+      <canvas id="competitionWheelCanvas" width="216" height="216"></canvas>
+      <div class="active-player-banner" id="activePlayerBanner">
+        ผู้เล่นปัจจุบัน: ที (0 คะแนน)
+      </div>
+    </div>
+
+    <div class="wheel-btn-grid">
+      <button type="button" class="btn btn-primary btn-sm span-2" id="spinWheelBtn">🎯 สุ่มผู้เล่น (หมุนวงล้อ)</button>
+      <button type="button" class="btn btn-outline btn-sm" id="passTurnBtn">↪️ โยนคำถาม</button>
+      <button type="button" class="btn btn-outline btn-sm" id="resetWheelScoresBtn">♻️ รีเซ็ตแต้ม</button>
+      <button type="button" class="btn btn-outline btn-sm" id="awardPlusOneBtn" style="border-color:#86efac;color:#15803d;">+1 คะแนน</button>
+      <button type="button" class="btn btn-outline btn-sm" id="deductMinusOneBtn" style="border-color:#fca5a5;color:#b91c1c;">-1 คะแนน</button>
+    </div>
+
+    <div class="coop-toggle-row">
+      <label for="coopSplitCheckbox" style="font-weight:700;cursor:pointer;display:flex;align-items:center;gap:6px;">
+        <input type="checkbox" id="coopSplitCheckbox" />
+        โหมดช่วยกันตอบ (หารแต้มเท่ากัน)
+      </label>
+    </div>
+
+    <div id="coopMembersBox" style="display:none;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;padding:6px 8px;margin-bottom:8px;font-size:11.5px;">
+      <div style="font-weight:700;color:#166534;margin-bottom:4px;">เลือกเพื่อนร่วมทีมที่ช่วยกันตอบ:</div>
+      <div id="coopCheckboxes" style="display:flex;flex-wrap:wrap;gap:6px;"></div>
+    </div>
+
+    <table class="scoreboard-table" aria-label="ตารางคะแนน 5 ผู้เล่น">
+      <thead>
+        <tr>
+          <th>ผู้เล่น</th>
+          <th style="text-align:right;">คะแนน</th>
+          <th style="text-align:right;">สถานะข้อ</th>
+        </tr>
+      </thead>
+      <tbody id="scoreboardBody"></tbody>
+    </table>
+
+    <div class="wheel-log" id="wheelActivityLog">พร้อมเริ่มสุ่มผู้เล่นและเก็บคะแนนรายข้อ</div>
+  </aside>
+
+  <!-- ========================================================================
+       MAIN CONTENT AREA
+       ======================================================================== -->
+  <main class="main-container">
+    <!-- Hero Header -->
+    <header class="tutor-hero">
+      <div class="tutor-badge-row">
+        <span class="tutor-badge gold">สถาบันพระจอมเกล้าติวเตอร์</span>
+        <span class="tutor-badge">ภาษาจีนเบื้องต้น (HSK 1 / ประถมศึกษา)</span>
+        <span class="tutor-badge">50 ข้อ • อ่านจีน → แปลไทย</span>
+      </div>
+      <h1>แบบทดสอบภาษาจีนเบื้องต้น 50 ข้อ: อ่านประโยคภาษาจีนแล้วเลือกคำแปลภาษาไทย</h1>
+      <p class="subtitle">
+        สร้างจากคำศัพท์และประโยคในสมุดบันทึกภาษาจีนทั้ง 6 หน้า ฝึกอ่านอักษรจีน วิเคราะห์โครงสร้างประโยค และเลือกคำแปลภาษาไทยที่ถูกต้อง พร้อมเฉลยละเอียดและวิเคราะห์จุดอ่อนรายทักษะ
+      </p>
+      <div class="hero-toolbar">
+        <a href="#study-guide" class="btn btn-light btn-sm">📚 คู่มือทบทวนก่อนทำข้อสอบ</a>
+        <a href="#exam-section" class="btn btn-gold btn-sm">✍️ ไปยังข้อสอบ 50 ข้อ</a>
+        <button type="button" class="btn btn-light btn-sm" id="heroTogglePinyinBtn">🔤 แสดง/ซ่อน พินอินทั้งหมด</button>
+      </div>
+    </header>
+
+    <!-- ======================================================================
+         1. TOP STUDY GUIDE (> 400 WORDS IN THAI)
+         ====================================================================== -->
+    <section class="card" id="study-guide" aria-label="คู่มือทบทวนคำศัพท์ ไวยากรณ์ และเทคนิคการแปล">
+      <div class="section-header">
+        <h2 class="section-title">📖 คู่มือทบทวนคำศัพท์ ไวยากรณ์ และเทคนิคการแปล</h2>
+        <span class="section-pill">สรุปครบทั้ง 6 หน้าสมุดบันทึก</span>
+      </div>
+
+      <p style="margin-top:0;font-size:15px;">
+        ยินดีต้อนรับนักเรียนเข้าสู่บทเรียนภาษาจีนเบื้องต้นจาก <strong>พระจอมเกล้าติวเตอร์</strong> ก่อนลงมือทำแบบทดสอบทั้ง 50 ข้อ ครูขอสรุปคำศัพท์ รูปประโยค และเทคนิคการอ่านภาษาจีนแล้วแปลเป็นภาษาไทยจากสมุดบันทึกทั้ง 6 หน้า เพื่อให้ผู้เรียนอ่านออกเสียงได้อย่างมั่นใจ เข้าใจความหมายของคำช่วยไวยากรณ์สำคัญ และแยกแยะตัวลวงที่มักทำให้แปลผิดพลาดได้แม่นยำยิ่งขึ้น
+      </p>
+
+      <div class="guide-grid two-col">
+        <div class="guide-box">
+          <h3>🐾 หมวดที่ 1: สัตว์เลี้ยง ความชอบ และประโยคพื้นฐาน</h3>
+          <p>
+            ในสมุดหน้าแรกและหน้าสนทนา เราจะได้พบกับคำกริยาแสดงความรู้สึก คำสรรพนาม คำถาม และชื่อสัตว์ที่คุ้นเคย เช่น <strong>喜欢</strong> (xǐ huān = ชอบ), <strong>动物</strong> (dòng wù = สัตว์), <strong>什么</strong> (shén me = อะไร), <strong>吗</strong> (ma = ไหม ใช้ลงท้ายประโยคคำถามที่ตอบ ใช่/ไม่ใช่), <strong>也</strong> (yě = ก็ / เหมือนกัน) รวมถึงคำสรรพนาม <strong>它</strong> (tā = มัน ใช้กับสัตว์หรือสิ่งของ) และ <strong>他</strong> (tā = เขาผู้ชาย)
+          </p>
+          <div class="vocab-chips">
+            <div class="vocab-chip"><span class="zh">喜欢</span> <span class="py">xǐ huān</span> <span class="th">= ชอบ</span></div>
+            <div class="vocab-chip"><span class="zh">动物</span> <span class="py">dòng wù</span> <span class="th">= สัตว์</span></div>
+            <div class="vocab-chip"><span class="zh">什么</span> <span class="py">shén me</span> <span class="th">= อะไร</span></div>
+            <div class="vocab-chip"><span class="zh">吗</span> <span class="py">ma</span> <span class="th">= ไหม</span></div>
+            <div class="vocab-chip"><span class="zh">也</span> <span class="py">yě</span> <span class="th">= ก็/เหมือนกัน</span></div>
+            <div class="vocab-chip"><span class="zh">它</span> <span class="py">tā</span> <span class="th">= มัน</span></div>
+            <div class="vocab-chip"><span class="zh">他</span> <span class="py">tā</span> <span class="th">= เขา (ผู้ชาย)</span></div>
+            <div class="vocab-chip"><span class="zh">猫</span> <span class="py">māo</span> <span class="th">= แมว</span></div>
+            <div class="vocab-chip"><span class="zh">鱼</span> <span class="py">yú</span> <span class="th">= ปลา</span></div>
+            <div class="vocab-chip"><span class="zh">狗</span> <span class="py">gǒu</span> <span class="th">= สุนัข/หมา</span></div>
+            <div class="vocab-chip"><span class="zh">大象</span> <span class="py">dà xiàng</span> <span class="th">= ช้าง</span></div>
+            <div class="vocab-chip"><span class="zh">兔子</span> <span class="py">tù zi</span> <span class="th">= กระต่าย</span></div>
+          </div>
+          <p style="margin-top:10px;font-size:13.5px;color:var(--text-muted);">
+            <strong>ตัวอย่างประโยค:</strong> 我喜欢大象 (ฉันชอบช้าง) • 你喜欢什么动物？ (คุณชอบสัตว์อะไร) • 我喜欢猫，你呢？ (ฉันชอบแมว แล้วคุณล่ะ) • 你喜欢狗吗？ (คุณชอบสุนัขไหม) • 我也喜欢狗 (ฉันก็ชอบสุนัขเหมือนกัน) • 他喜欢大象 (เขาชอบช้าง) • 它喜欢鱼 (มันชอบปลา)
+          </p>
+        </div>
+
+        <div class="guide-box">
+          <h3>👀 หมวดที่ 2: อวัยวะ คำคุณศัพท์ และคำขยาย</h3>
+          <p>
+            อีกส่วนสำคัญของสมุดบันทึกคือการบรรยายลักษณะอวัยวะและรูปร่าง เช่น <strong>鼻子</strong> (bí zi = จมูก), <strong>耳朵</strong> (ěr duo = หู), <strong>嘴</strong> (zuǐ = ปาก), <strong>眼睛</strong> (yǎn jing = ตา), <strong>头发</strong> (tóu fa = ผม/ศีรษะ) และ <strong>个子</strong> (gè zi = รูปร่าง) เมื่อนำมาคู่กับคำคุณศัพท์อย่าง <strong>长</strong> (cháng = ยาว), <strong>高</strong> (gāo = สูง), <strong>大</strong> (dà = ใหญ่), <strong>小</strong> (xiǎo = เล็ก), <strong>帅</strong> (shuài = หล่อ), <strong>漂亮</strong> (piào liang = สวย), <strong>可爱</strong> (kě ài = น่ารัก) มักจะมี <strong>很</strong> (hěn = มาก) อยู่หน้าคำคุณศัพท์ และใช้ <strong>的</strong> (de = ของ / ที่) เชื่อมผู้เป็นเจ้าของหรือคำขยาย
+          </p>
+          <div class="vocab-chips">
+            <div class="vocab-chip"><span class="zh">鼻子</span> <span class="py">bí zi</span> <span class="th">= จมูก</span></div>
+            <div class="vocab-chip"><span class="zh">耳朵</span> <span class="py">ěr duo</span> <span class="th">= หู</span></div>
+            <div class="vocab-chip"><span class="zh">嘴</span> <span class="py">zuǐ</span> <span class="th">= ปาก</span></div>
+            <div class="vocab-chip"><span class="zh">眼睛</span> <span class="py">yǎn jing</span> <span class="th">= ตา</span></div>
+            <div class="vocab-chip"><span class="zh">头发</span> <span class="py">tóu fa</span> <span class="th">= ผม/ศีรษะ</span></div>
+            <div class="vocab-chip"><span class="zh">个子</span> <span class="py">gè zi</span> <span class="th">= รูปร่าง</span></div>
+            <div class="vocab-chip"><span class="zh">长</span> <span class="py">cháng</span> <span class="th">= ยาว</span></div>
+            <div class="vocab-chip"><span class="zh">很</span> <span class="py">hěn</span> <span class="th">= มาก</span></div>
+            <div class="vocab-chip"><span class="zh">的</span> <span class="py">de</span> <span class="th">= ของ</span></div>
+            <div class="vocab-chip"><span class="zh">高</span> <span class="py">gāo</span> <span class="th">= สูง</span></div>
+            <div class="vocab-chip"><span class="zh">大</span> <span class="py">dà</span> <span class="th">= ใหญ่</span></div>
+            <div class="vocab-chip"><span class="zh">小</span> <span class="py">xiǎo</span> <span class="th">= เล็ก</span></div>
+            <div class="vocab-chip"><span class="zh">帅</span> <span class="py">shuài</span> <span class="th">= หล่อ</span></div>
+            <div class="vocab-chip"><span class="zh">漂亮</span> <span class="py">piào liang</span> <span class="th">= สวย</span></div>
+            <div class="vocab-chip"><span class="zh">可爱</span> <span class="py">kě ài</span> <span class="th">= น่ารัก</span></div>
+            <div class="vocab-chip"><span class="zh">真</span> <span class="py">zhēn</span> <span class="th">= จริงๆ/น่า...จริงๆ</span></div>
+          </div>
+          <p style="margin-top:10px;font-size:13.5px;color:var(--text-muted);">
+            <strong>ประโยคหลัก:</strong> 我的眼睛很大 = ตาของฉันใหญ่มาก (<code>wǒ de yǎn jing hěn dà</code>)
+          </p>
+        </div>
+      </div>
+
+      <div class="guide-grid two-col">
+        <div class="guide-box">
+          <h3>💡 เทคนิคการจำคำศัพท์และโครงสร้างไวยากรณ์</h3>
+          <ul class="step-list">
+            <li><strong>แยกเพศ/ชนิดของคำว่า tā (มัน vs เขา):</strong> คำว่า <strong>它</strong> มีส่วนประกอบคล้ายสัญลักษณ์สัตว์/สิ่งของ แปลว่า <em>“มัน”</em> ส่วน <strong>他</strong> มี 亻(คน) ด้านซ้าย แปลว่า <em>“เขา (ผู้ชาย)”</em></li>
+            <li><strong>ตำแหน่งของ 也 (yě = ก็):</strong> ในภาษาจีน <strong>也</strong> จะวางไว้ <em>หน้า</em> คำกริยาหรือคำคุณศัพท์ เช่น <code>我也喜欢狗</code> (ฉัน<em>ก็</em>ชอบสุนัข) และ <code>嘴也很大</code> (ปาก<em>ก็</em>ใหญ่มาก)</li>
+            <li><strong>คำว่า 很 (hěn) ในประโยคบรรยาย:</strong> เมื่อมีคำคุณศัพท์เดี่ยวๆ เช่น 大 (ใหญ่) เล็ก (小) สวย (漂亮) น่ารัก (可爱) ภาษาจีนนิยมใส่ <strong>很</strong> ข้างหน้าเพื่อทำให้ประโยคเป็นธรรมชาติ ไม่จำเป็นต้องแปลว่า “มากจนเกินจริง” เสมอไป แต่ต้องดูบริบทเทียบกับคำว่า 真 (zhēn = จริงๆ)</li>
+            <li><strong>คำว่า 的 (de) เชื่อมความเป็นเจ้าของ:</strong> <code>我的眼睛</code> แปลว่า <em>“ตาของฉัน”</em> และ <code>笨笨的眼睛</code> แปลว่า <em>“ตาของเปิ่นเปิ่น”</em></li>
+          </ul>
+        </div>
+
+        <div class="guide-box">
+          <h3>🧭 กระบวนการคิดวิเคราะห์โจทย์แปลประโยคภาษาจีนเป็นภาษาไทย</h3>
+          <ol class="step-list">
+            <li><strong>ขั้นตอนที่ 1 สแกนประธาน (Subject):</strong> มองหาผู้กระทำหรือสิ่งที่ถูกพูดถึงเป็นอันดับแรก เช่น 我 (ฉัน), 你 (คุณ/เธอ), 他 (เขา), 它 (มัน), 眼睛 (ตา), 头发 (ผม), 狗 (สุนัข)</li>
+            <li><strong>ขั้นตอนที่ 2 จับคำกริยาหลักหรือคำคุณศัพท์บอกสภาพ:</strong> ดูว่าประโยคพูดถึง “การชอบ/เรียก/มี” (喜欢, 叫) หรือ “ลักษณะอาการ” (大, 小, 高, 长, 漂亮, 可爱)</li>
+            <li><strong>ขั้นตอนที่ 3 ตรวจคำช่วยบอกความหมายพิเศษ:</strong> สังเกต <strong>的</strong> (ของ), <strong>也</strong> (ก็), <strong>很</strong> (มาก/คำเชื่อมคุณศัพท์), <strong>真</strong> (จริงๆ), <strong>什么</strong> (อะไร) และ <strong>吗</strong> (ไหม — ต้องเป็นประโยคคำถาม!)</li>
+            <li><strong>ขั้นตอนที่ 4 ตัดตัวเลือกที่ผิดความหมายหรือผิดประเภทประโยค:</strong> หากโจทย์มี <code>吗</code> หรือ <code>什么</code> ให้ตัดตัวเลือกที่เป็นประโยคบอกเล่าธรรมดาทิ้งทันที และระวังการสลับคำตรงข้าม เช่น <code>大</code> (ใหญ่) กับ <code>小</code> (เล็ก) หรือ <code>猫</code> (แมว) กับ <code>狗</code> (สุนัข)</li>
+          </ol>
+        </div>
+      </div>
+
+      <div class="dialogue-box">
+        <h4>💬 ทบทวนบทสนทนา (วันที่ 3/12/69)</h4>
+        <div class="dialogue-line"><strong>张红：</strong>李明，你的狗叫什么名字？ <em>(จางหง: หลี่หมิง สุนัขของคุณชื่ออะไร)</em></div>
+        <div class="dialogue-line"><strong>李明：</strong>它叫笨笨。 <em>(หลี่หมิง: มันชื่อเปิ่นเปิ่น)</em></div>
+        <div class="dialogue-line"><strong>张红：</strong>笨笨的眼睛大吗？ <em>(จางหง: ตาของเปิ่นเปิ่นใหญ่ไหม)</em></div>
+        <div class="dialogue-line"><strong>李明：</strong>它的眼睛很大，嘴也很大。 <em>(หลี่หมิง: ตาของมันใหญ่มาก ปากก็ใหญ่มาก)</em></div>
+        <div class="dialogue-line"><strong>张红：</strong>眼睛很大，嘴也很大，真可爱。 <em>(จางหง: ตาใหญ่มาก ปากก็ใหญ่มาก น่ารักจริงๆ)</em></div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         2. STICKY PROGRESS & ACTION CONTROL BAR
+         ====================================================================== -->
+    <section class="control-bar" id="exam-section" aria-label="แถบควบคุมความคืบหน้าและตรวจคะแนน">
+      <div class="control-top">
+        <div class="progress-stats" id="progressText">
+          ทำไปแล้ว: <span class="highlight" id="answeredCount">0</span> / 50 ข้อ • ถูก: <span class="highlight" id="correctCount" style="color:var(--success);">0</span> ข้อ
+        </div>
+        <div class="progress-stats" id="progressPercentText">0%</div>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="progressBarFill"></div>
+      </div>
+      <div class="control-actions">
+        <button type="button" class="btn btn-primary btn-sm" id="gradeAllBtn">📊 ตรวจคะแนนรวมและวิเคราะห์จุดอ่อน</button>
+        <button type="button" class="btn btn-outline btn-sm" id="toggleAllPinyinBtn">🔤 แสดง/ซ่อน พินอินทุกข้อ</button>
+        <button type="button" class="btn btn-danger-outline btn-sm" id="resetAllBtn">🔄 รีเซ็ตทั้งหมด</button>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         ALL 50 QUESTIONS CONTAINER (RENDERED ON ONE SCROLLABLE PAGE)
+         ====================================================================== -->
+    <div id="questionsContainer" aria-label="รายการแบบทดสอบ 50 ข้อ"></div>
+
+    <!-- ======================================================================
+         END-OF-EXAM SUMMARY & WEAKNESS ANALYTICS DASHBOARD
+         ====================================================================== -->
+    <section class="summary-card" id="summaryDashboard" aria-label="สรุปผลคะแนนและวิเคราะห์จุดอ่อน">
+      <div class="section-header">
+        <h2 class="section-title">📈 สรุปผลคะแนนและวิเคราะห์จุดอ่อนรายทักษะ</h2>
+        <span class="section-pill" id="summaryLevelBadge">ประเมินผล</span>
+      </div>
+
+      <p id="summaryMessage" style="margin:0 0 12px 0;font-size:15px;"></p>
+
+      <div class="score-banner">
+        <div class="stat-tile">
+          <div class="val" id="sumScoreVal">0 / 50</div>
+          <div class="lbl">คะแนนที่ได้</div>
+        </div>
+        <div class="stat-tile">
+          <div class="val" id="sumAccuracyVal" style="color:var(--brand-navy);">0%</div>
+          <div class="lbl">ความแม่นยำ</div>
+        </div>
+        <div class="stat-tile">
+          <div class="val" id="sumAnsweredVal" style="color:var(--brand-teal);">0 ข้อ</div>
+          <div class="lbl">จำนวนข้อที่ตอบแล้ว</div>
+        </div>
+        <div class="stat-tile">
+          <div class="val" id="sumWeakCountVal" style="color:var(--warning);">0 หมวด</div>
+          <div class="lbl">หมวดที่ควรทบทวนเพิ่ม</div>
+        </div>
+      </div>
+
+      <h3 style="margin:0 0 10px 0;font-size:16px;color:var(--brand-navy);">ผลคะแนนแยกตามหมวดการเรียนรู้</h3>
+      <div class="category-breakdown-list" id="categoryBreakdownList"></div>
+
+      <div class="weakness-box" id="weaknessRecommendationBox">
+        <h4>🎯 ข้อเสนอแนะและเลขข้อที่ควรกลับไปทบทวน</h4>
+        <div id="weaknessDetailText">กดปุ่ม “ตรวจคะแนนรวมและวิเคราะห์จุดอ่อน” เพื่อดูรายละเอียดจุดแข็งและจุดที่ควรปรับปรุง</div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Toast Message Box (replaces alert/confirm) -->
+  <div class="toast-banner" id="toastBanner" role="status" aria-live="polite"></div>
+
+  <!-- ========================================================================
+       JAVASCRIPT: 50 QUESTIONS DATA, EXAM ENGINE, ANALYTICS & 5-PLAYER WHEEL
+       ======================================================================== -->
+  <script>
+    (function () {
+      "use strict";
+
+      /* ======================================================================
+         CATEGORIES (4 CORE SKILL CATEGORIES FROM THE 6 NOTEBOOK PAGES)
+         ====================================================================== */
+      const CATEGORIES = {
+        ANIMALS_LIKES: "ความชอบและสัตว์เลี้ยง",
+        BODY_ADJ: "อวัยวะและคำคุณศัพท์",
+        DIALOGUE: "บทสนทนาและการถาม-ตอบ",
+        GRAMMAR: "โครงสร้างไวยากรณ์ 的/也/很/吗"
+      };
+
+      /* ======================================================================
+         50 MULTIPLE-CHOICE CHINESE-TO-THAI SENTENCE TRANSLATION QUESTIONS
+         ====================================================================== */
+      const QUESTIONS = [
+        {
+          id: 1,
+          category: CATEGORIES.ANIMALS_LIKES,
+          zh: "我喜欢大象。",
+          pinyin: "Wǒ xǐ huān dà xiàng.",
+          hint: "我 = ฉัน, 喜欢 = ชอบ, 大象 = ช้าง",
+          choices: [
+            "ฉันชอบช้าง",
+            "คุณชอบแมว",
+            "มันชอบสุนัข",
+            "ฉันไม่ชอบช้าง"
+          ],
+          correctIndex: 0,
+          explanation: "我 (ฉัน) + 喜欢 (ชอบ) + 大象 (ช้าง) แปลตรงตัวว่า “ฉันชอบช้าง” ซึ่งเป็นประโยคหัวข้อหลักจากหน้าแรกของสมุดบันทึก"
+        },
+        {
+          id: 2,
+          category: CATEGORIES.DIALOGUE,
+          zh: "你喜欢什么动物？",
+          pinyin: "Nǐ xǐ huān shén me dòng wù?",
+          hint: "你 = คุณ/เธอ, 喜欢 = ชอบ, 什么 = อะไร, 动物 = สัตว์",
+          choices: [
+            "คุณชอบสัตว์อะไร",
+            "คุณเลี้ยงสัตว์กี่ตัว",
+            "สัตว์ตัวนี้ชื่ออะไร",
+            "คุณชอบแมวหรือสุนัข"
+          ],
+          correctIndex: 0,
+          explanation: "你 (คุณ) + 喜欢 (ชอบ) + 什么 (อะไร) + 动物 (สัตว์) เป็นประโยคคำถามว่า “คุณชอบสัตว์อะไร”"
+        },
+        {
+          id: 3,
+          category: CATEGORIES.DIALOGUE,
+          zh: "我喜欢猫，你呢？",
+          pinyin: "Wǒ xǐ huān māo, nǐ ne?",
+          hint: "猫 = แมว, 你呢 = แล้วคุณล่ะ",
+          choices: [
+            "ฉันชอบแมว แล้วคุณล่ะ",
+            "ฉันชอบสุนัข คุณชอบไหม",
+            "แมวตัวนี้ชอบฉันไหม",
+            "ฉันมีแมว แล้วคุณมีไหม"
+          ],
+          correctIndex: 0,
+          explanation: "我喜欢猫 (ฉันชอบแมว) ต่อด้วย 你呢 (แล้วคุณล่ะ เป็นการย้อนถามกลับแบบสุภาพ)"
+        },
+        {
+          id: 4,
+          category: CATEGORIES.GRAMMAR,
+          zh: "你喜欢狗吗？",
+          pinyin: "Nǐ xǐ huān gǒu ma?",
+          hint: "狗 = สุนัข/หมา, 吗 = ไหม (คำถามตอบ ใช่/ไม่ใช่)",
+          choices: [
+            "คุณชอบสุนัขไหม",
+            "คุณชอบแมวใช่ไหม",
+            "สุนัขชอบคุณไหม",
+            "คุณมีสุนัขกี่ตัว"
+          ],
+          correctIndex: 0,
+          explanation: "狗 แปลว่า สุนัข/หมา และคำลงท้าย 吗 ใช้เปลี่ยนประโยคบอกเล่าเป็นคำถามว่า “...ไหม” จึงแปลว่า “คุณชอบสุนัขไหม”"
+        },
+        {
+          id: 5,
+          category: CATEGORIES.GRAMMAR,
+          zh: "我也喜欢狗。",
+          pinyin: "Wǒ yě xǐ huān gǒu.",
+          hint: "也 = ก็ / เหมือนกัน, 狗 = สุนัข",
+          choices: [
+            "ฉันก็ชอบสุนัข",
+            "ฉันชอบแต่สุนัข",
+            "เขาชอบสุนัขเหมือนกัน",
+            "ฉันชอบแมวและสุนัข"
+          ],
+          correctIndex: 0,
+          explanation: "我 (ฉัน) + 也 (ก็/เหมือนกัน) + 喜欢 (ชอบ) + 狗 (สุนัข) แปลว่า “ฉันก็ชอบสุนัข”"
+        },
+        {
+          id: 6,
+          category: CATEGORIES.ANIMALS_LIKES,
+          zh: "他喜欢大象。",
+          pinyin: "Tā xǐ huān dà xiàng.",
+          hint: "他 (มี 亻) = เขาผู้ชาย, 大象 = ช้าง",
+          choices: [
+            "เขาชอบช้าง",
+            "มันชอบช้าง",
+            "ฉันชอบช้าง",
+            "เธอชอบกระต่าย"
+          ],
+          correctIndex: 0,
+          explanation: "他 มีส่วนประกอบคนทางซ้าย ใช้แทนผู้ชาย แปลว่า “เขา” จึงแปลว่า “เขาชอบช้าง” (ต่างจาก 它 ที่แปลว่า “มัน”)"
+        },
+        {
+          id: 7,
+          category: CATEGORIES.ANIMALS_LIKES,
+          zh: "它喜欢鱼。",
+          pinyin: "Tā xǐ huān yú.",
+          hint: "它 = มัน, 鱼 = ปลา",
+          choices: [
+            "มันชอบปลา",
+            "เขาชอบปลา",
+            "มันชอบกินแมว",
+            "ปลาชอบน้ำ"
+          ],
+          correctIndex: 0,
+          explanation: "它 แปลว่า “มัน” (ใช้กับสัตว์/สิ่งของ) และ 鱼 แปลว่า “ปลา” รวมเป็น “มันชอบปลา”"
+        },
+        {
+          id: 8,
+          category: CATEGORIES.ANIMALS_LIKES,
+          zh: "我喜欢兔子。",
+          pinyin: "Wǒ xǐ huān tù zi.",
+          hint: "兔子 = กระต่าย",
+          choices: [
+            "ฉันชอบกระต่าย",
+            "ฉันชอบปลา",
+            "ฉันชอบช้าง",
+            "กระต่ายชอบฉัน"
+          ],
+          correctIndex: 0,
+          explanation: "兔子 แปลว่า “กระต่าย” ประโยคนี้จึงแปลว่า “ฉันชอบกระต่าย” (จากบทสนทนาในสมุดหน้า 2)"
+        },
+        {
+          id: 9,
+          category: CATEGORIES.GRAMMAR,
+          zh: "我也喜欢大象。",
+          pinyin: "Wǒ yě xǐ huān dà xiàng.",
+          hint: "也 = ก็ / เหมือนกัน",
+          choices: [
+            "ฉันก็ชอบช้าง",
+            "ฉันชอบช้างตัวใหญ่",
+            "เขาชอบช้างเหมือนกัน",
+            "ฉันชอบช้างและปลา"
+          ],
+          correctIndex: 0,
+          explanation: "คำว่า 也 (yě) แปลว่า “ก็/เหมือนกัน” วางไว้หน้า 喜欢 แปลว่า “ฉันก็ชอบช้าง”"
+        },
+        {
+          id: 10,
+          category: CATEGORIES.GRAMMAR,
+          zh: "我也喜欢鱼。",
+          pinyin: "Wǒ yě xǐ huān yú.",
+          hint: "也 = ก็, 鱼 = ปลา",
+          choices: [
+            "ฉันก็ชอบปลา",
+            "ฉันชอบปลาตัวเล็ก",
+            "มันก็ชอบปลา",
+            "ฉันชอบปลาและแมว"
+          ],
+          correctIndex: 0,
+          explanation: "我 (ฉัน) + 也 (ก็) + 喜欢 (ชอบ) + 鱼 (ปลา) แปลว่า “ฉันก็ชอบปลา”"
+        },
+        {
+          id: 11,
+          category: CATEGORIES.BODY_ADJ,
+          zh: "我的眼睛很大。",
+          pinyin: "Wǒ de yǎn jing hěn dà.",
+          hint: "我的 = ของฉัน, 眼睛 = ตา, 很 = มาก, 大 = ใหญ่",
+          choices: [
+            "ตาของฉันใหญ่มาก",
+            "หูของฉันยาวมาก",
+            "ตาของฉันเล็กมาก",
+            "จมูกของฉันใหญ่"
+          ],
+          correctIndex: 0,
+          explanation: "我的 (ของฉัน) + 眼睛 (ตา) + 很大 (ใหญ่มาก) แปลว่า “ตาของฉันใหญ่มาก” ซึ่งเป็นประโยคหัวข้อจากสมุดหน้า 4"
+        },
+        {
+          id: 12,
+          category: CATEGORIES.BODY_ADJ,
+          zh: "我的头发很长。",
+          pinyin: "Wǒ de tóu fa hěn cháng.",
+          hint: "头发 = ผม/ศีรษะ, 很 = มาก, 长 = ยาว",
+          choices: [
+            "ผมของฉันยาวมาก",
+            "ผมของฉันสั้นมาก",
+            "ตาของฉันโตมาก",
+            "ปากของฉันเล็กมาก"
+          ],
+          correctIndex: 0,
+          explanation: "头发 แปลว่า ผม/ศีรษะ และ 长 แปลว่า ยาว ประโยคนี้แปลว่า “ผมของฉันยาวมาก”"
+        },
+        {
+          id: 13,
+          category: CATEGORIES.BODY_ADJ,
+          zh: "他的鼻子很小。",
+          pinyin: "Tā de bí zi hěn xiǎo.",
+          hint: "他的 = ของเขา, 鼻子 = จมูก, 小 = เล็ก",
+          choices: [
+            "จมูกของเขาเล็กมาก",
+            "จมูกของเขาใหญ่มาก",
+            "หูของเขาเล็กมาก",
+            "จมูกของฉันเล็ก"
+          ],
+          correctIndex: 0,
+          explanation: "他的 (ของเขา) + 鼻子 (จมูก) + 很小 (เล็กมาก) แปลว่า “จมูกของเขาเล็กมาก”"
+        },
+        {
+          id: 14,
+          category: CATEGORIES.BODY_ADJ,
+          zh: "她的耳朵很大。",
+          pinyin: "Tā de ěr duo hěn dà.",
+          hint: "耳朵 = หู, 大 = ใหญ่",
+          choices: [
+            "หูของเธอใหญ่มาก",
+            "หูของเธอเล็กมาก",
+            "ปากของเธอใหญ่มาก",
+            "ตาของเธอสวยมาก"
+          ],
+          correctIndex: 0,
+          explanation: "耳朵 แปลว่า หู และ 大 แปลว่า ใหญ่ ประโยคนี้แปลว่า “หูของเธอใหญ่มาก”"
+        },
+        {
+          id: 15,
+          category: CATEGORIES.BODY_ADJ,
+          zh: "我的嘴很小。",
+          pinyin: "Wǒ de zuǐ hěn xiǎo.",
+          hint: "嘴 = ปาก, 小 = เล็ก",
+          choices: [
+            "ปากของฉันเล็กมาก",
+            "ปากของฉันใหญ่มาก",
+            "จมูกของฉันเล็กมาก",
+            "ปากของเขาเล็ก"
+          ],
+          correctIndex: 0,
+          explanation: "嘴 แปลว่า ปาก และ 小 แปลว่า เล็ก รวมเป็น “ปากของฉันเล็กมาก”"
+        },
+        {
+          id: 16,
+          category: CATEGORIES.BODY_ADJ,
+          zh: "他的个子很高。",
+          pinyin: "Tā de gè zi hěn gāo.",
+          hint: "个子 = รูปร่าง, 高 = สูง",
+          choices: [
+            "รูปร่างของเขาสูงมาก",
+            "รูปร่างของเขาเตี้ยมาก",
+            "ผมของเขาสูงมาก",
+            "เขาวิ่งเร็วมาก"
+          ],
+          correctIndex: 0,
+          explanation: "个子 แปลว่า รูปร่าง และ 高 แปลว่า สูง จึงแปลว่า “รูปร่างของเขาสูงมาก”"
+        },
+        {
+          id: 17,
+          category: CATEGORIES.BODY_ADJ,
+          zh: "她很漂亮。",
+          pinyin: "Tā hěn piào liang.",
+          hint: "漂亮 = สวย",
+          choices: [
+            "เธอสวยมาก",
+            "เขาน่ารักมาก",
+            "เธอหล่อมาก",
+            "เธอตัวใหญ่มาก"
+          ],
+          correctIndex: 0,
+          explanation: "漂亮 (piào liang) แปลว่า สวย เมื่อมี 很 นำหน้าแปลว่า “เธอสวยมาก”"
+        },
+        {
+          id: 18,
+          category: CATEGORIES.BODY_ADJ,
+          zh: "他很帅。",
+          pinyin: "Tā hěn shuài.",
+          hint: "帅 = หล่อ",
+          choices: [
+            "เขาหล่อมาก",
+            "เขาสวยมาก",
+            "เขาน่ารักมาก",
+            "เขาตัวเล็กมาก"
+          ],
+          correctIndex: 0,
+          explanation: "帅 (shuài) แปลว่า หล่อ (คำศัพท์เพิ่มเติมจากหน้า 5) จึงแปลว่า “เขาหล่อมาก”"
+        },
+        {
+          id: 19,
+          category: CATEGORIES.BODY_ADJ,
+          zh: "这只猫很可爱。",
+          pinyin: "Zhè zhī māo hěn kě ài.",
+          hint: "猫 = แมว, 可爱 = น่ารัก",
+          choices: [
+            "แมวตัวนี้น่ารักมาก",
+            "สุนัขตัวนี้น่ารักมาก",
+            "แมวตัวนี้ใหญ่มาก",
+            "แมวตัวนี้สวยมาก"
+          ],
+          correctIndex: 0,
+          explanation: "猫 แปลว่า แมว และ 可爱 แปลว่า น่ารัก ประโยคนี้แปลว่า “แมวตัวนี้น่ารักมาก”"
+        },
+        {
+          id: 20,
+          category: CATEGORIES.DIALOGUE,
+          zh: "你的狗叫什么名字？",
+          pinyin: "Nǐ de gǒu jiào shén me míng zi?",
+          hint: "你的狗 = สุนัขของคุณ, 叫 = ชื่อ/เรียกว่า, 什么名字 = ชื่ออะไร",
+          choices: [
+            "สุนัขของคุณชื่ออะไร",
+            "คุณชอบสุนัขไหม",
+            "สุนัขของคุณตัวใหญ่ไหม",
+            "คุณมีสุนัขกี่ตัว"
+          ],
+          correctIndex: 0,
+          explanation: "ประโยคจากบทสนทนาวันที่ 3/12/69 แปลตรงตัวว่า “สุนัขของคุณชื่ออะไร”"
+        },
+        {
+          id: 21,
+          category: CATEGORIES.DIALOGUE,
+          zh: "它叫笨笨。",
+          pinyin: "Tā jiào Bèn bèn.",
+          hint: "它 = มัน, 叫 = ชื่อ, 笨笨 = เปิ่นเปิ่น",
+          choices: [
+            "มันชื่อเปิ่นเปิ่น",
+            "มันชอบเปิ่นเปิ่น",
+            "เขาชื่อเปิ่นเปิ่น",
+            "มันตัวเล็กมาก"
+          ],
+          correctIndex: 0,
+          explanation: "它 (มัน) + 叫 (ชื่อ) + 笨笨 (เปิ่นเปิ่น) แปลว่า “มันชื่อเปิ่นเปิ่น”"
+        },
+        {
+          id: 22,
+          category: CATEGORIES.DIALOGUE,
+          zh: "笨笨的眼睛大吗？",
+          pinyin: "Bèn bèn de yǎn jing dà ma?",
+          hint: "笨笨的眼睛 = ตาของเปิ่นเปิ่น, 大 = ใหญ่, 吗 = ไหม",
+          choices: [
+            "ตาของเปิ่นเปิ่นใหญ่ไหม",
+            "ตาของเปิ่นเปิ่นเล็กไหม",
+            "หูของเปิ่นเปิ่นยาวไหม",
+            "เปิ่นเปิ่นชอบตาใหญ่ไหม"
+          ],
+          correctIndex: 0,
+          explanation: "笨笨的眼睛 (ตาของเปิ่นเปิ่น) + 大 (ใหญ่) + 吗 (ไหม) แปลว่า “ตาของเปิ่นเปิ่นใหญ่ไหม”"
+        },
+        {
+          id: 23,
+          category: CATEGORIES.GRAMMAR,
+          zh: "它的眼睛很大，嘴也很大。",
+          pinyin: "Tā de yǎn jing hěn dà, zuǐ yě hěn dà.",
+          hint: "它的眼睛 = ตาของมัน, 嘴 = ปาก, 也 = ก็",
+          choices: [
+            "ตาของมันใหญ่มาก ปากก็ใหญ่มาก",
+            "ตาของมันเล็กมาก ปากก็เล็กมาก",
+            "ตาของมันสวยมาก ปากก็น่ารัก",
+            "ตาของมันใหญ่มาก หูก็ยาวมาก"
+          ],
+          correctIndex: 0,
+          explanation: "眼睛很大 (ตาใหญ่มาก) และ 嘴也很大 (ปากก็ใหญ่มาก) แปลว่า “ตาของมันใหญ่มาก ปากก็ใหญ่มาก”"
+        },
+        {
+          id: 24,
+          category: CATEGORIES.GRAMMAR,
+          zh: "眼睛很大，嘴也很大，真可爱。",
+          pinyin: "Yǎn jing hěn dà, zuǐ yě hěn dà, zhēn kě ài.",
+          hint: "真 = จริงๆ, 可爱 = น่ารัก",
+          choices: [
+            "ตาใหญ่มาก ปากก็ใหญ่มาก น่ารักจริงๆ",
+            "ตาเล็กมาก ปากก็เล็กมาก สวยจริงๆ",
+            "ตาใหญ่มาก หูก็ใหญ่มาก หล่อจริงๆ",
+            "ตาโตมาก ปากก็โตมาก ชอบจริงๆ"
+          ],
+          correctIndex: 0,
+          explanation: "ประโยคปิดบทสนทนาวันที่ 3/12/69 โดย 真可爱 แปลว่า “น่ารักจริงๆ”"
+        },
+        {
+          id: 25,
+          category: CATEGORIES.ANIMALS_LIKES,
+          zh: "大象的耳朵很大。",
+          pinyin: "Dà xiàng de ěr duo hěn dà.",
+          hint: "大象的耳朵 = หูของช้าง, 大 = ใหญ่",
+          choices: [
+            "หูของช้างใหญ่มาก",
+            "จมูกของช้างสั้นมาก",
+            "ช้างชอบกินแมว",
+            "หูของกระต่ายใหญ่มาก"
+          ],
+          correctIndex: 0,
+          explanation: "大象的耳朵 (หูของช้าง) + 很大 (ใหญ่มาก) แปลว่า “หูของช้างใหญ่มาก”"
+        },
+        {
+          id: 26,
+          category: CATEGORIES.ANIMALS_LIKES,
+          zh: "兔子的耳朵很长。",
+          pinyin: "Tù zi de ěr duo hěn cháng.",
+          hint: "兔子的耳朵 = หูของกระต่าย, 长 = ยาว",
+          choices: [
+            "หูของกระต่ายยาวมาก",
+            "หางของกระต่ายยาวมาก",
+            "กระต่ายตัวใหญ่มาก",
+            "หูของปลากว้างมาก"
+          ],
+          correctIndex: 0,
+          explanation: "兔子的耳朵 (หูของกระต่าย) + 很长 (ยาวมาก) แปลว่า “หูของกระต่ายยาวมาก”"
+        },
+        {
+          id: 27,
+          category: CATEGORIES.ANIMALS_LIKES,
+          zh: "猫喜欢鱼，不喜欢狗。",
+          pinyin: "Māo xǐ huān yú, bù xǐ huān gǒu.",
+          hint: "猫 = แมว, 鱼 = ปลา, 狗 = สุนัข",
+          choices: [
+            "แมวชอบปลา ไม่ชอบสุนัข",
+            "แมวชอบสุนัข ไม่ชอบปลา",
+            "สุนัขชอบปลา ไม่ชอบแมว",
+            "แมวชอบปลาและสุนัข"
+          ],
+          correctIndex: 0,
+          explanation: "แมวชอบปลา (猫喜欢鱼) และไม่ชอบสุนัข (不喜欢狗)"
+        },
+        {
+          id: 28,
+          category: CATEGORIES.ANIMALS_LIKES,
+          zh: "小狗很可爱。",
+          pinyin: "Xiǎo gǒu hěn kě ài.",
+          hint: "小 = เล็ก, 狗 = สุนัข, 可爱 = น่ารัก",
+          choices: [
+            "ลูกสุนัข / สุนัขตัวเล็กน่ารักมาก",
+            "ช้างตัวใหญ่น่ารักมาก",
+            "แมวตัวใหญ่สวยมาก",
+            "สุนัขตัวนี้ดุมาก"
+          ],
+          correctIndex: 0,
+          explanation: "小狗 (สุนัขตัวเล็ก/ลูกสุนัข) + 很可爱 (น่ารักมาก) แปลว่า “สุนัขตัวเล็กน่ารักมาก”"
+        },
+        {
+          id: 29,
+          category: CATEGORIES.ANIMALS_LIKES,
+          zh: "大象个子很高。",
+          pinyin: "Dà xiàng gè zi hěn gāo.",
+          hint: "大象 = ช้าง, 个子 = รูปร่าง, 高 = สูง",
+          choices: [
+            "ช้างมีรูปร่างสูงมาก",
+            "ช้างมีรูปร่างเล็กมาก",
+            "แมวมีรูปร่างสูงมาก",
+            "ช้างผมยาวมาก"
+          ],
+          correctIndex: 0,
+          explanation: "大象 (ช้าง) + 个子很高 (รูปร่างสูงมาก) แปลว่า “ช้างมีรูปร่างสูงมาก”"
+        },
+        {
+          id: 30,
+          category: CATEGORIES.GRAMMAR,
+          zh: "你喜欢兔子吗？",
+          pinyin: "Nǐ xǐ huān tù zi ma?",
+          hint: "喜欢 = ชอบ, 兔子 = กระต่าย, 吗 = ไหม",
+          choices: [
+            "คุณชอบกระต่ายไหม",
+            "คุณชอบช้างไหม",
+            "กระต่ายชอบคุณไหม",
+            "คุณมีกระต่ายใช่ไหม"
+          ],
+          correctIndex: 0,
+          explanation: "你喜欢兔子 (คุณชอบกระต่าย) + 吗 (ไหม) เป็นคำถามว่า “คุณชอบกระต่ายไหม”"
+        },
+        {
+          id: 31,
+          category: CATEGORIES.GRAMMAR,
+          zh: "他喜欢猫，我也喜欢猫。",
+          pinyin: "Tā xǐ huān māo, wǒ yě xǐ huān māo.",
+          hint: "他 = เขา, 我也 = ฉันก็, 猫 = แมว",
+          choices: [
+            "เขาชอบแมว ฉันก็ชอบแมว",
+            "เขาชอบสุนัข ฉันก็ชอบสุนัข",
+            "ฉันชอบแมว เขาก็ชอบสุนัข",
+            "เขาชอบปลา ฉันก็ชอบปลา"
+          ],
+          correctIndex: 0,
+          explanation: "ประโยคแรก “เขาชอบแมว” และประโยคหลัง “ฉันก็ชอบแมว” (我也喜欢猫)"
+        },
+        {
+          id: 32,
+          category: CATEGORIES.GRAMMAR,
+          zh: "她的眼睛很漂亮。",
+          pinyin: "Tā de yǎn jing hěn piào liang.",
+          hint: "她的眼睛 = ตาของเธอ, 漂亮 = สวย",
+          choices: [
+            "ตาของเธอสวยมาก",
+            "ตาของเธอใหญ่มาก",
+            "ผมของเธอสวยมาก",
+            "ตาของเขาน่ารักมาก"
+          ],
+          correctIndex: 0,
+          explanation: "她的眼睛 (ตาของเธอ) + 很漂亮 (สวยมาก) แปลว่า “ตาของเธอสวยมาก”"
+        },
+        {
+          id: 33,
+          category: CATEGORIES.BODY_ADJ,
+          zh: "我的头发很短，他的头发很长。",
+          pinyin: "Wǒ de tóu fa hěn duǎn, tā de tóu fa hěn cháng.",
+          hint: "头发 = ผม, 长 = ยาว",
+          choices: [
+            "ผมของฉันสั้นมาก ผมของเขายาวมาก",
+            "ผมของฉันยาวมาก ผมของเขายาวมาก",
+            "ตาของฉันเล็กมาก ตาของเขาใหญ่มาก",
+            "ผมของฉันสวยมาก ผมของเขาหล่อมาก"
+          ],
+          correctIndex: 0,
+          explanation: "我的头发 (ผมของฉัน) ตรงข้ามกับ 他的头发...很长 (ผมของเขายาวมาก)"
+        },
+        {
+          id: 34,
+          category: CATEGORIES.BODY_ADJ,
+          zh: "他的嘴很大，鼻子很小。",
+          pinyin: "Tā de zuǐ hěn dà, bí zi hěn xiǎo.",
+          hint: "嘴 = ปาก, 大 = ใหญ่, 鼻子 = จมูก, 小 = เล็ก",
+          choices: [
+            "ปากของเขาใหญ่มาก จมูกของเขาเล็กมาก",
+            "ปากของเขาเล็กมาก จมูกของเขาใหญ่มาก",
+            "หูของเขาใหญ่มาก ปากของเขาเล็กมาก",
+            "ปากของฉันใหญ่มาก จมูกของฉันเล็กมาก"
+          ],
+          correctIndex: 0,
+          explanation: "嘴很大 (ปากใหญ่มาก) และ 鼻子很小 (จมูกเล็กมาก) แปลว่า “ปากของเขาใหญ่มาก จมูกของเขาเล็กมาก”"
+        },
+        {
+          id: 35,
+          category: CATEGORIES.DIALOGUE,
+          zh: "你喜欢什么？我喜欢鱼。",
+          pinyin: "Nǐ xǐ huān shén me? Wǒ xǐ huān yú.",
+          hint: "什么 = อะไร, 鱼 = ปลา",
+          choices: [
+            "คุณชอบอะไร ฉันชอบปลา",
+            "คุณชอบสัตว์อะไร ฉันชอบแมว",
+            "ปลาชอบอะไร ฉันชอบปลา",
+            "คุณชอบปลาไหม ฉันชอบปลา"
+          ],
+          correctIndex: 0,
+          explanation: "你喜欢什么 (คุณชอบอะไร) ตอบว่า 我喜欢鱼 (ฉันชอบปลา)"
+        },
+        {
+          id: 36,
+          category: CATEGORIES.DIALOGUE,
+          zh: "它叫什么名字？",
+          pinyin: "Tā jiào shén me míng zi?",
+          hint: "它 = มัน, 叫什么名字 = ชื่ออะไร",
+          choices: [
+            "มันชื่ออะไร",
+            "เขาชื่ออะไร",
+            "คุณชื่ออะไร",
+            "มันชอบชื่ออะไร"
+          ],
+          correctIndex: 0,
+          explanation: "它 (มัน) + 叫什么名字 (ชื่ออะไร) แปลว่า “มันชื่ออะไร”"
+        },
+        {
+          id: 37,
+          category: CATEGORIES.DIALOGUE,
+          zh: "你的猫叫什么名字？",
+          pinyin: "Nǐ de māo jiào shén me míng zi?",
+          hint: "你的猫 = แมวของคุณ, 叫什么名字 = ชื่ออะไร",
+          choices: [
+            "แมวของคุณชื่ออะไร",
+            "สุนัขของคุณชื่ออะไร",
+            "คุณชอบแมวไหม",
+            "แมวของคุณน่ารักไหม"
+          ],
+          correctIndex: 0,
+          explanation: "เปลี่ยนจาก 狗 (สุนัข) เป็น 猫 (แมว) จึงแปลว่า “แมวของคุณชื่ออะไร”"
+        },
+        {
+          id: 38,
+          category: CATEGORIES.DIALOGUE,
+          zh: "这只狗很大吗？",
+          pinyin: "Zhè zhī gǒu hěn dà ma?",
+          hint: "狗 = สุนัข, 大 = ใหญ่, 吗 = ไหม",
+          choices: [
+            "สุนัขตัวนี้ใหญ่มากไหม",
+            "สุนัขตัวนี้เล็กมากไหม",
+            "แมวตัวนี้ใหญ่มากไหม",
+            "สุนัขตัวนี้สวยไหม"
+          ],
+          correctIndex: 0,
+          explanation: "狗 (สุนัข) + 很大 (ใหญ่มาก) + 吗 (ไหม) แปลว่า “สุนัขตัวนี้ใหญ่มากไหม”"
+        },
+        {
+          id: 39,
+          category: CATEGORIES.GRAMMAR,
+          zh: "我喜欢狗，他也喜欢狗。",
+          pinyin: "Wǒ xǐ huān gǒu, tā yě xǐ huān gǒu.",
+          hint: "我 = ฉัน, 他也 = เขาก็, 狗 = สุนัข",
+          choices: [
+            "ฉันชอบสุนัข เขาก็ชอบสุนัข",
+            "ฉันชอบแมว เขาก็ชอบแมว",
+            "เขาชอบสุนัข ฉันไม่ชอบสุนัข",
+            "ฉันชอบสุนัข มันก็ชอบปลา"
+          ],
+          correctIndex: 0,
+          explanation: "我喜欢狗 (ฉันชอบสุนัข) เชื่อมกับ 他也喜欢狗 (เขาก็ชอบสุนัข)"
+        },
+        {
+          id: 40,
+          category: CATEGORIES.GRAMMAR,
+          zh: "我的眼睛很大，耳朵也很大。",
+          pinyin: "Wǒ de yǎn jing hěn dà, ěr duo yě hěn dà.",
+          hint: "眼睛 = ตา, 耳朵 = หู, 也 = ก็",
+          choices: [
+            "ตาของฉันใหญ่มาก หูก็ใหญ่มาก",
+            "ตาของฉันเล็กมาก หูก็เล็กมาก",
+            "ตาของฉันสวยมาก หูก็ยาวมาก",
+            "ตาของเขาใหญ่มาก ปากก็ใหญ่มาก"
+          ],
+          correctIndex: 0,
+          explanation: "眼睛很大 (ตาใหญ่มาก) + 耳朵也很大 (หูก็ใหญ่มาก) แปลว่า “ตาของฉันใหญ่มาก หูก็ใหญ่มาก”"
+        },
+        {
+          id: 41,
+          category: CATEGORIES.BODY_ADJ,
+          zh: "这个男孩很帅。",
+          pinyin: "Zhè ge nán hái hěn shuài.",
+          hint: "帅 = หล่อ",
+          choices: [
+            "เด็กผู้ชายคนนี้หล่อมาก",
+            "เด็กผู้หญิงคนนี้สวยมาก",
+            "เด็กผู้ชายคนนี้น่ารักมาก",
+            "เด็กผู้ชายคนนี้ตัวเล็กมาก"
+          ],
+          correctIndex: 0,
+          explanation: "คำว่า 帅 แปลว่า “หล่อ” จึงแปลว่า “เด็กผู้ชายคนนี้หล่อมาก”"
+        },
+        {
+          id: 42,
+          category: CATEGORIES.BODY_ADJ,
+          zh: "大象的鼻子很长。",
+          pinyin: "Dà xiàng de bí zi hěn cháng.",
+          hint: "大象 = ช้าง, 鼻子 = จมูก, 长 = ยาว",
+          choices: [
+            "จมูกของช้างยาวมาก",
+            "จมูกของช้างเล็กมาก",
+            "หูของช้างสั้นมาก",
+            "ช้างตัวนี้สวยมาก"
+          ],
+          correctIndex: 0,
+          explanation: "大象的鼻子 (จมูกของช้าง) + 很长 (ยาวมาก) แปลว่า “จมูกของช้างยาวมาก”"
+        },
+        {
+          id: 43,
+          category: CATEGORIES.ANIMALS_LIKES,
+          zh: "他喜欢什么动物？他喜欢大象。",
+          pinyin: "Tā xǐ huān shén me dòng wù? Tā xǐ huān dà xiàng.",
+          hint: "他 = เขา, 什么动物 = สัตว์อะไร, 大象 = ช้าง",
+          choices: [
+            "เขาชอบสัตว์อะไร เขาชอบช้าง",
+            "คุณชอบสัตว์อะไร ฉันชอบช้าง",
+            "มันชอบสัตว์อะไร มันชอบปลา",
+            "เขาชอบแมวไหม เขาชอบแมว"
+          ],
+          correctIndex: 0,
+          explanation: "ถามว่า “เขาชอบสัตว์อะไร” (他喜欢什么动物) และตอบว่า “เขาชอบช้าง” (他喜欢大象)"
+        },
+        {
+          id: 44,
+          category: CATEGORIES.ANIMALS_LIKES,
+          zh: "它喜欢猫还是狗？",
+          pinyin: "Tā xǐ huān māo hái shì gǒu?",
+          hint: "它 = มัน, 喜欢 = ชอบ, 猫 = แมว, 狗 = สุนัข",
+          choices: [
+            "มันชอบแมวหรือสุนัข",
+            "มันชอบแมวและสุนัข",
+            "มันชอบแมวไหม",
+            "มันไม่ชอบแมวและสุนัข"
+          ],
+          correctIndex: 0,
+          explanation: "它喜欢 (มันชอบ) + 猫 (แมว) + 还是 (หรือ) + 狗 (สุนัข) แปลว่า “มันชอบแมวหรือสุนัข”"
+        },
+        {
+          id: 45,
+          category: CATEGORIES.GRAMMAR,
+          zh: "笨笨很可爱，我也喜欢它。",
+          pinyin: "Bèn bèn hěn kě ài, wǒ yě xǐ huān tā.",
+          hint: "可爱 = น่ารัก, 我也喜欢它 = ฉันก็ชอบมัน",
+          choices: [
+            "เปิ่นเปิ่นน่ารักมาก ฉันก็ชอบมัน",
+            "เปิ่นเปิ่นตัวใหญ่มาก เขาชอบมัน",
+            "เปิ่นเปิ่นน่ารักมาก แต่ฉันไม่ชอบมัน",
+            "เปิ่นเปิ่นชื่ออะไร ฉันชอบมัน"
+          ],
+          correctIndex: 0,
+          explanation: "笨笨很可爱 (เปิ่นเปิ่นน่ารักมาก) และ 我也喜欢它 (ฉันก็ชอบมัน)"
+        },
+        {
+          id: 46,
+          category: CATEGORIES.GRAMMAR,
+          zh: "你的眼睛真大！",
+          pinyin: "Nǐ de yǎn jing zhēn dà!",
+          hint: "你的眼睛 = ตาของคุณ, 真 = จริงๆ, 大 = ใหญ่",
+          choices: [
+            "ตาของคุณโต/ใหญ่จริงๆ",
+            "ตาของคุณเล็กจริงๆ",
+            "ตาของคุณสวยมาก",
+            "ตาของคุณใหญ่ไหม"
+          ],
+          correctIndex: 0,
+          explanation: "真 นำหน้าคำคุณศัพท์ 大 แสดงอารมณ์ชื่นชมว่า “ตาของคุณใหญ่จริงๆ”"
+        },
+        {
+          id: 47,
+          category: CATEGORIES.BODY_ADJ,
+          zh: "她的个子很高，头发很长。",
+          pinyin: "Tā de gè zi hěn gāo, tóu fa hěn cháng.",
+          hint: "个子 = รูปร่าง, 高 = สูง, 头发 = ผม, 长 = ยาว",
+          choices: [
+            "รูปร่างของเธอสูงมาก ผมยาวมาก",
+            "รูปร่างของเธอเล็กมาก ผมสั้นมาก",
+            "รูปร่างของเขาสูงมาก ตาโตมาก",
+            "เธอตัวเล็กมาก ผมยาวมาก"
+          ],
+          correctIndex: 0,
+          explanation: "个子很高 (รูปร่างสูงมาก) และ 头发很长 (ผมยาวมาก) แปลว่า “รูปร่างของเธอสูงมาก ผมยาวมาก”"
+        },
+        {
+          id: 48,
+          category: CATEGORIES.DIALOGUE,
+          zh: "你呢？你喜欢鱼吗？",
+          pinyin: "Nǐ ne? Nǐ xǐ huān yú ma?",
+          hint: "你呢 = แล้วคุณล่ะ, 喜欢鱼吗 = ชอบปลาไหม",
+          choices: [
+            "แล้วคุณล่ะ คุณชอบปลาไหม",
+            "แล้วคุณล่ะ คุณชอบแมวไหม",
+            "คุณชอบปลาอะไร",
+            "ปลาตัวนี้ชอบคุณไหม"
+          ],
+          correctIndex: 0,
+          explanation: "你呢 (แล้วคุณล่ะ) ตามด้วย 你喜欢鱼吗 (คุณชอบปลาไหม)"
+        },
+        {
+          id: 49,
+          category: CATEGORIES.DIALOGUE,
+          zh: "张红：李明，你喜欢大象吗？",
+          pinyin: "Zhāng Hóng: Lǐ Míng, nǐ xǐ huān dà xiàng ma?",
+          hint: "张红 = จางหง, 李明 = หลี่หมิง, 喜欢大象吗 = ชอบช้างไหม",
+          choices: [
+            "จางหง: หลี่หมิง คุณชอบช้างไหม",
+            "หลี่หมิง: จางหง คุณชอบสุนัขไหม",
+            "จางหง: หลี่หมิง ช้างชื่ออะไร",
+            "หลี่หมิง: ฉันชอบช้างและแมว"
+          ],
+          correctIndex: 0,
+          explanation: "ผู้พูดคือ 张红 (จางหง) เรียก 李明 (หลี่หมิง) และถามว่า 你喜欢大象吗 (คุณชอบช้างไหม)"
+        },
+        {
+          id: 50,
+          category: CATEGORIES.GRAMMAR,
+          zh: "李明：我喜欢大象，也喜欢小狗，真可爱！",
+          pinyin: "Lǐ Míng: Wǒ xǐ huān dà xiàng, yě xǐ huān xiǎo gǒu, zhēn kě ài!",
+          hint: "喜欢大象 = ชอบช้าง, 也喜欢小狗 = ก็ชอบสุนัขตัวเล็ก, 真可爱 = น่ารักจริงๆ",
+          choices: [
+            "หลี่หมิง: ฉันชอบช้าง ก็ชอบสุนัขตัวเล็ก น่ารักจริงๆ",
+            "หลี่หมิง: ฉันชอบแมว ก็ชอบปลา สวยจริงๆ",
+            "จางหง: ฉันชอบช้าง ไม่ชอบสุนัขตัวเล็ก",
+            "หลี่หมิง: ช้างตัวใหญ่มาก สุนัขตัวเล็กมาก"
+          ],
+          correctIndex: 0,
+          explanation: "รวมคำศัพท์จากสมุดหลายหน้าเข้าด้วยกัน: 喜欢大象 (ชอบช้าง), 也喜欢小狗 (ก็ชอบสุนัขตัวเล็ก) และ 真可爱 (น่ารักจริงๆ)"
+        }
+      ];
+
+      /* ======================================================================
+         STATE MANAGEMENT
+         ====================================================================== */
+      const userAnswers = new Array(QUESTIONS.length).fill(null); // index 0..3 or null
+      let soundEnabled = true;
+
+      /* ======================================================================
+         SUBTLE WEB AUDIO API SOUND EFFECTS (ZERO EXTERNAL URLs)
+         ====================================================================== */
+      let audioCtx = null;
+      function getAudioContext() {
+        if (!soundEnabled) return null;
+        try {
+          if (!audioCtx) {
+            const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+            if (AudioContextClass) audioCtx = new AudioContextClass();
+          }
+          if (audioCtx && audioCtx.state === "suspended") {
+            audioCtx.resume();
+          }
+          return audioCtx;
+        } catch (err) {
+          return null;
+        }
+      }
+
+      function playTone(freq, duration, type = "sine", volume = 0.08, delay = 0) {
+        const ctx = getAudioContext();
+        if (!ctx) return;
+        try {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, ctx.currentTime + delay);
+          gain.gain.setValueAtTime(0.0001, ctx.currentTime + delay);
+          gain.gain.exponentialRampToValueAtTime(volume, ctx.currentTime + delay + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + delay + duration);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(ctx.currentTime + delay);
+          osc.stop(ctx.currentTime + delay + duration + 0.02);
+        } catch (err) {
+          // Ignore audio errors on restricted devices
+        }
+      }
+
+      function playCorrectSound() {
+        playTone(587.33, 0.12, "triangle", 0.09, 0);
+        playTone(880, 0.18, "triangle", 0.09, 0.1);
+      }
+
+      function playWrongSound() {
+        playTone(260, 0.14, "sawtooth", 0.06, 0);
+        playTone(195, 0.2, "sawtooth", 0.06, 0.11);
+      }
+
+      function playSpinTickSound() {
+        playTone(720, 0.04, "sine", 0.04, 0);
+      }
+
+      /* ======================================================================
+         TOAST NOTIFICATION HELPER (NO alert() OR confirm())
+         ====================================================================== */
+      let toastTimer = null;
+      function showToast(message) {
+        const el = document.getElementById("toastBanner");
+        if (!el) return;
+        el.textContent = message;
+        el.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          el.classList.remove("show");
+        }, 3200);
+      }
+
+      /* ======================================================================
+         RENDER ALL 50 QUESTIONS ON ONE SCROLLABLE PAGE
+         ====================================================================== */
+      const LETTERS = ["A", "B", "C", "D"];
+
+      function renderAllQuestions() {
+        const container = document.getElementById("questionsContainer");
+        if (!container) return;
+
+        const fragment = document.createDocumentFragment();
+
+        QUESTIONS.forEach((q, qIdx) => {
+          const card = document.createElement("article");
+          card.className = "question-card";
+          card.id = `question-card-${q.id}`;
+
+          // Meta header
+          const meta = document.createElement("div");
+          meta.className = "q-meta";
+
+          const leftMeta = document.createElement("div");
+          leftMeta.style.display = "flex";
+          leftMeta.style.flexWrap = "wrap";
+          leftMeta.style.alignItems = "center";
+          leftMeta.style.gap = "8px";
+
+          const numBadge = document.createElement("span");
+          numBadge.className = "q-number-badge";
+          numBadge.textContent = `ข้อที่ ${q.id}`;
+
+          const catTag = document.createElement("span");
+          catTag.className = "q-category-tag";
+          catTag.textContent = q.category;
+
+          leftMeta.appendChild(numBadge);
+          leftMeta.appendChild(catTag);
+
+          const tools = document.createElement("div");
+          tools.className = "q-tools";
+
+          const pinyinBtn = document.createElement("button");
+          pinyinBtn.type = "button";
+          pinyinBtn.className = "btn btn-outline btn-sm";
+          pinyinBtn.textContent = "พินอิน";
+          pinyinBtn.setAttribute("aria-label", `แสดงหรือซ่อนพินอินข้อที่ ${q.id}`);
+          pinyinBtn.addEventListener("click", () => {
+            const pLine = document.getElementById(`pinyin-${q.id}`);
+            if (pLine) {
+              pLine.classList.toggle("visible");
+              pinyinBtn.classList.toggle("active", pLine.classList.contains("visible"));
+            }
+          });
+
+          const hintBtn = document.createElement("button");
+          hintBtn.type = "button";
+          hintBtn.className = "btn btn-outline btn-sm";
+          hintBtn.textContent = "คำใบ้ศัพท์";
+          hintBtn.setAttribute("aria-label", `แสดงหรือซ่อนคำใบ้ข้อที่ ${q.id}`);
+          hintBtn.addEventListener("click", () => {
+            const hBox = document.getElementById(`hint-${q.id}`);
+            if (hBox) {
+              hBox.classList.toggle("visible");
+              hintBtn.classList.toggle("active", hBox.classList.contains("visible"));
+            }
+          });
+
+          tools.appendChild(pinyinBtn);
+          tools.appendChild(hintBtn);
+
+          meta.appendChild(leftMeta);
+          meta.appendChild(tools);
+
+          // Prompt label
+          const promptLabel = document.createElement("div");
+          promptLabel.className = "q-prompt-label";
+          promptLabel.textContent = "อ่านประโยคภาษาจีนต่อไปนี้ แล้วเลือกคำแปลภาษาไทยที่ถูกต้อง:";
+
+          // Chinese sentence box
+          const zhBox = document.createElement("div");
+          zhBox.className = "chinese-sentence-box";
+
+          const zhSentence = document.createElement("div");
+          zhSentence.className = "chinese-sentence";
+          zhSentence.textContent = q.zh;
+
+          const pinyinLine = document.createElement("div");
+          pinyinLine.className = "pinyin-line";
+          pinyinLine.id = `pinyin-${q.id}`;
+          pinyinLine.textContent = `พินอิน: ${q.pinyin}`;
+
+          zhBox.appendChild(zhSentence);
+          zhBox.appendChild(pinyinLine);
+
+          // Hint box
+          const hintBox = document.createElement("div");
+          hintBox.className = "hint-box";
+          hintBox.id = `hint-${q.id}`;
+          hintBox.textContent = `💡 คำใบ้: ${q.hint}`;
+
+          // 4 Choice buttons (A, B, C, D)
+          const choicesGrid = document.createElement("div");
+          choicesGrid.className = "choices-grid";
+          choicesGrid.id = `choices-${q.id}`;
+
+          q.choices.forEach((choiceText, cIdx) => {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "choice-btn";
+            btn.dataset.qIndex = String(qIdx);
+            btn.dataset.cIndex = String(cIdx);
+
+            const letterSpan = document.createElement("span");
+            letterSpan.className = "choice-letter";
+            letterSpan.textContent = LETTERS[cIdx];
+
+            const textSpan = document.createElement("span");
+            textSpan.textContent = choiceText;
+
+            btn.appendChild(letterSpan);
+            btn.appendChild(textSpan);
+
+            btn.addEventListener("click", () => {
+              handleSelectChoice(qIdx, cIdx);
+            });
+
+            choicesGrid.appendChild(btn);
+          });
+
+          // Immediate feedback panel
+          const feedbackPanel = document.createElement("div");
+          feedbackPanel.className = "feedback-panel";
+          feedbackPanel.id = `feedback-${q.id}`;
+
+          card.appendChild(meta);
+          card.appendChild(promptLabel);
+          card.appendChild(zhBox);
+          card.appendChild(hintBox);
+          card.appendChild(choicesGrid);
+          card.appendChild(feedbackPanel);
+
+          fragment.appendChild(card);
+        });
+
+        container.appendChild(fragment);
+      }
+
+      /* ======================================================================
+         HANDLE INSTANT ANSWER SELECTION & EXPLANATION
+         ====================================================================== */
+      function handleSelectChoice(qIdx, cIdx) {
+        const q = QUESTIONS[qIdx];
+        if (!q) return;
+
+        const prevAnswer = userAnswers[qIdx];
+        userAnswers[qIdx] = cIdx;
+
+        const isCorrect = cIdx === q.correctIndex;
+        if (isCorrect) {
+          playCorrectSound();
+        } else {
+          playWrongSound();
+        }
+
+        updateSingleQuestionUI(qIdx);
+        updateProgressBar();
+
+        // Notify competition wheel if an active player is selected
+        if (prevAnswer === null && typeof onExamQuestionAnswered === "function") {
+          onExamQuestionAnswered(q.id, isCorrect);
+        }
+      }
+
+      function updateSingleQuestionUI(qIdx) {
+        const q = QUESTIONS[qIdx];
+        const selectedIdx = userAnswers[qIdx];
+        const card = document.getElementById(`question-card-${q.id}`);
+        const choicesGrid = document.getElementById(`choices-${q.id}`);
+        const feedbackPanel = document.getElementById(`feedback-${q.id}`);
+
+        if (!card || !choicesGrid || !feedbackPanel) return;
+
+        card.classList.remove("answered-correct", "answered-wrong");
+
+        const buttons = choicesGrid.querySelectorAll(".choice-btn");
+        buttons.forEach((btn, idx) => {
+          btn.classList.remove("selected-correct", "selected-wrong", "reveal-correct");
+          if (selectedIdx !== null) {
+            if (idx === selectedIdx) {
+              btn.classList.add(idx === q.correctIndex ? "selected-correct" : "selected-wrong");
+            } else if (selectedIdx !== q.correctIndex && idx === q.correctIndex) {
+              btn.classList.add("reveal-correct");
+            }
+          }
+        });
+
+        if (selectedIdx === null) {
+          feedbackPanel.className = "feedback-panel";
+          feedbackPanel.innerHTML = "";
+          return;
+        }
+
+        const isCorrect = selectedIdx === q.correctIndex;
+        card.classList.add(isCorrect ? "answered-correct" : "answered-wrong");
+
+        feedbackPanel.className = `feedback-panel visible ${isCorrect ? "is-correct" : "is-wrong"}`;
+        const correctLetter = LETTERS[q.correctIndex];
+        const correctText = q.choices[q.correctIndex];
+
+        feedbackPanel.innerHTML = `
+          <div class="feedback-status">
+            ${isCorrect ? "✅ ถูกต้อง! ยอดเยี่ยมมาก" : "❌ ยังไม่ถูกต้อง ลองดูคำอธิบายด้านล่างนะ"}
+          </div>
+          <div class="feedback-correct-answer">
+            คำแปลที่ถูกต้อง: (${correctLetter}) ${escapeHtml(correctText)}
+          </div>
+          <div class="feedback-explanation">
+            <strong>คำอธิบาย:</strong> ${escapeHtml(q.explanation)}
+          </div>
+        `;
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      /* ======================================================================
+         PROGRESS BAR & GLOBAL CONTROLS
+         ====================================================================== */
+      function updateProgressBar() {
+        let answered = 0;
+        let correct = 0;
+
+        for (let i = 0; i < QUESTIONS.length; i++) {
+          if (userAnswers[i] !== null) {
+            answered++;
+            if (userAnswers[i] === QUESTIONS[i].correctIndex) {
+              correct++;
+            }
+          }
+        }
+
+        const pct = Math.round((answered / QUESTIONS.length) * 100);
+        document.getElementById("answeredCount").textContent = String(answered);
+        document.getElementById("correctCount").textContent = String(correct);
+        document.getElementById("progressPercentText").textContent = `${pct}%`;
+        document.getElementById("progressBarFill").style.width = `${pct}%`;
+
+        updateMobileHud();
+      }
+
+      function computeSummaryAndWeakness() {
+        const categoryStats = {};
+        Object.values(CATEGORIES).forEach((catName) => {
+          categoryStats[catName] = {
+            total: 0,
+            answered: 0,
+            correct: 0,
+            wrongIds: []
+          };
+        });
+
+        let totalCorrect = 0;
+        let totalAnswered = 0;
+        const allWrongIds = [];
+
+        QUESTIONS.forEach((q, idx) => {
+          const catObj = categoryStats[q.category];
+          catObj.total++;
+          const ans = userAnswers[idx];
+          if (ans !== null) {
+            totalAnswered++;
+            catObj.answered++;
+            if (ans === q.correctIndex) {
+              totalCorrect++;
+              catObj.correct++;
+            } else {
+              catObj.wrongIds.push(q.id);
+              allWrongIds.push(q.id);
+            }
+          }
+        });
+
+        const accuracy = totalAnswered > 0 ? Math.round((totalCorrect / totalAnswered) * 100) : 0;
+        const weakCategories = [];
+
+        Object.entries(categoryStats).forEach(([catName, st]) => {
+          // Consider weak if answered and accuracy < 75%, or has wrong answers
+          const catAcc = st.answered > 0 ? (st.correct / st.answered) * 100 : 0;
+          if (st.wrongIds.length > 0 || (st.answered > 0 && catAcc < 75)) {
+            weakCategories.push({ name: catName, ...st, acc: Math.round(catAcc) });
+          }
+        });
+
+        // Render summary dashboard
+        const dashboard = document.getElementById("summaryDashboard");
+        dashboard.classList.add("visible");
+
+        document.getElementById("sumScoreVal").textContent = `${totalCorrect} / ${QUESTIONS.length}`;
+        document.getElementById("sumAccuracyVal").textContent = `${accuracy}%`;
+        document.getElementById("sumAnsweredVal").textContent = `${totalAnswered} ข้อ`;
+        document.getElementById("sumWeakCountVal").textContent = `${weakCategories.length} หมวด`;
+
+        let levelBadge = "กำลังฝึกฝน";
+        let summaryMsg = "";
+        if (totalAnswered === 0) {
+          levelBadge = "ยังไม่ได้เริ่มทำข้อสอบ";
+          summaryMsg = "คุณยังไม่ได้เลือกคำตอบในข้อใดเลย ลองคลิกเลือกคำตอบในข้อสอบด้านบนเพื่อดูผลคะแนนและจุดอ่อนได้เลยครับ";
+        } else if (accuracy >= 90) {
+          levelBadge = "ยอดเยี่ยมมาก (ระดับดีเด่น)";
+          summaryMsg = `เก่งมาก! อ่านประโยคภาษาจีนและแปลเป็นภาษาไทยได้แม่นยำถึง ${accuracy}% หากยังมีข้อที่พลาด ลองทบทวนเลขข้อด้านล่างเพื่อเก็บให้ครบเต็ม 100%`;
+        } else if (accuracy >= 70) {
+          levelBadge = "ดีมาก (พร้อมต่อยอด)";
+          summaryMsg = `ทำได้ดีทีเดียว! ความแม่นยำอยู่ที่ ${accuracy}% ลองโฟกัสหมวดที่มีคะแนนต่ำกว่าเกณฑ์และทบทวนคำช่วยไวยากรณ์ (的, 也, 很, 吗, 真)`;
+        } else {
+          levelBadge = "ควรทบทวนเพิ่มเติม";
+          summaryMsg = `ความแม่นยำอยู่ที่ ${accuracy}% แนะนำให้กลับไปทบทวนคู่มือด้านบนเรื่องคำศัพท์และโครงสร้างประโยค แล้วลองกดดูคำอธิบายในแต่ละข้อครับ`;
+        }
+
+        document.getElementById("summaryLevelBadge").textContent = levelBadge;
+        document.getElementById("summaryMessage").textContent = summaryMsg;
+
+        const catListEl = document.getElementById("categoryBreakdownList");
+        catListEl.innerHTML = "";
+        Object.entries(categoryStats).forEach(([catName, st]) => {
+          const pct = st.total > 0 ? Math.round((st.correct / st.total) * 100) : 0;
+          const item = document.createElement("div");
+          item.className = "cat-item";
+          item.innerHTML = `
+            <div class="cat-item-head">
+              <span>${escapeHtml(catName)}</span>
+              <span>ถูก ${st.correct} / ${st.total} ข้อ (${pct}%)</span>
+            </div>
+            <div class="cat-bar-bg">
+              <div class="cat-bar-fill" style="width:${pct}%;"></div>
+            </div>
+          `;
+          catListEl.appendChild(item);
+        });
+
+        const weakBox = document.getElementById("weaknessDetailText");
+        if (totalAnswered === 0) {
+          weakBox.innerHTML = "ยังไม่มีข้อมูลคำตอบ กรุณาเลือกคำตอบในแบบทดสอบก่อนครับ";
+        } else if (weakCategories.length === 0) {
+          weakBox.innerHTML = "🎉 ไม่พบหมวดที่ต้องแก้ไขเป็นพิเศษ! ทุกหมวดที่คุณตอบทำได้ดีเยี่ยม";
+        } else {
+          const lines = weakCategories.map((wc) => {
+            const qList = wc.wrongIds.length > 0 ? `เลขข้อที่ควรทบทวน: <strong>${wc.wrongIds.join(", ")}</strong>` : "ควรทำข้อในหมวดนี้เพิ่มให้ครบ";
+            return `<div style="margin-bottom:6px;">• <strong>${escapeHtml(wc.name)}</strong> (ถูก ${wc.correct}/${wc.answered} ข้อที่ตอบ, คิดเป็น ${wc.acc}%) — ${qList}</div>`;
+          });
+          weakBox.innerHTML = `
+            ${lines.join("")}
+            <div style="margin-top:8px;font-size:13.5px;">
+              <strong>คำแนะนำจากพระจอมเกล้าติวเตอร์:</strong> กดปุ่ม “คำใบ้ศัพท์” หรือ “พินอิน” บนเลขข้อที่ผิด แล้วอ่านทบทวนประโยคซ้ำอีกครั้งก่อนทำรอบถัดไปครับ
+            </div>
+          `;
+        }
+
+        dashboard.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        showToast(`ตรวจคะแนนแล้ว: ถูก ${totalCorrect} จาก ${totalAnswered} ข้อที่ตอบ (${accuracy}%)`);
+      }
+
+      function resetAllQuestions() {
+        for (let i = 0; i < userAnswers.length; i++) {
+          userAnswers[i] = null;
+          updateSingleQuestionUI(i);
+          const pLine = document.getElementById(`pinyin-${QUESTIONS[i].id}`);
+          const hBox = document.getElementById(`hint-${QUESTIONS[i].id}`);
+          if (pLine) pLine.classList.remove("visible");
+          if (hBox) hBox.classList.remove("visible");
+        }
+        document.body.classList.remove("show-all-pinyin");
+        document.getElementById("summaryDashboard").classList.remove("visible");
+        updateProgressBar();
+        showToast("รีเซ็ตคำตอบทั้งหมด 50 ข้อเรียบร้อยแล้ว");
+      }
+
+      function toggleAllPinyin() {
+        document.body.classList.toggle("show-all-pinyin");
+        const isAllOn = document.body.classList.contains("show-all-pinyin");
+        showToast(isAllOn ? "แสดงพินอินทุกข้อแล้ว" : "ซ่อนพินอินเริ่มต้นแล้ว (ฝึกอ่านอักษรจีนล้วน)");
+      }
+
+      /* ======================================================================
+         PINNED 5-PLAYER COMPETITION WHEEL ENGINE
+         Players: ที, TOP, ตาล, เกด, น้ำฟ้า (72 deg each, clockwise from 0 deg top)
+         ====================================================================== */
+      const PLAYERS = [
+        { name: "ที", color: "#ef4444" },
+        { name: "TOP", color: "#3b82f6" },
+        { name: "ตาล", color: "#10b981" },
+        { name: "เกด", color: "#f59e0b" },
+        { name: "น้ำฟ้า", color: "#8b5cf6" }
+      ];
+
+      let playerScores = PLAYERS.map(() => 0);
+      let activePlayerIdx = 0;
+      let currentWheelAngleDeg = 0; // 0 deg means sector 0 is at top pointer
+      let isSpinning = false;
+      let coopModeEnabled = false;
+      let coopSelectedIndices = [0, 1];
+      const scoredQuestionIds = new Set(); // Per-question scoring lock
+
+      const wheelCanvas = document.getElementById("competitionWheelCanvas");
+      const wheelCtx = wheelCanvas ? wheelCanvas.getContext("2d") : null;
+
+      function formatScore(num) {
+        const rounded = Math.round(num * 100) / 100;
+        return Number.isInteger(rounded) ? String(rounded) : rounded.toFixed(2);
+      }
+
+      function drawCompetitionWheel(angleDeg) {
+        if (!wheelCtx || !wheelCanvas) return;
+        const size = wheelCanvas.width;
+        const cx = size / 2;
+        const cy = size / 2;
+        const radius = size / 2 - 4;
+        const sliceDeg = 360 / PLAYERS.length; // 72 deg
+        const sliceRad = (sliceDeg * Math.PI) / 180;
+
+        wheelCtx.clearRect(0, 0, size, size);
+
+        // Rotate so that angleDeg shifts sectors clockwise under the top pointer (-90 deg in canvas coords)
+        const baseOffsetRad = (-90 * Math.PI) / 180 + (angleDeg * Math.PI) / 180;
+
+        for (let i = 0; i < PLAYERS.length; i++) {
+          const startAngle = baseOffsetRad + i * sliceRad - sliceRad / 2;
+          const endAngle = startAngle + sliceRad;
+
+          wheelCtx.beginPath();
+          wheelCtx.moveTo(cx, cy);
+          wheelCtx.arc(cx, cy, radius, startAngle, endAngle);
+          wheelCtx.closePath();
+
+          wheelCtx.fillStyle = PLAYERS[i].color;
+          wheelCtx.fill();
+
+          wheelCtx.lineWidth = 2;
+          wheelCtx.strokeStyle = "#ffffff";
+          wheelCtx.stroke();
+
+          // Draw player label inside sector
+          wheelCtx.save();
+          const midAngle = startAngle + sliceRad / 2;
+          wheelCtx.translate(cx + Math.cos(midAngle) * (radius * 0.62), cy + Math.sin(midAngle) * (radius * 0.62));
+          wheelCtx.rotate(midAngle + Math.PI / 2);
+          wheelCtx.fillStyle = "#ffffff";
+          wheelCtx.font = "bold 13px sans-serif";
+          wheelCtx.textAlign = "center";
+          wheelCtx.textBaseline = "middle";
+          wheelCtx.fillText(PLAYERS[i].name, 0, 0);
+          wheelCtx.restore();
+        }
+
+        // Center hub
+        wheelCtx.beginPath();
+        wheelCtx.arc(cx, cy, 16, 0, Math.PI * 2);
+        wheelCtx.fillStyle = "#0f172a";
+        wheelCtx.fill();
+        wheelCtx.lineWidth = 2;
+        wheelCtx.strokeStyle = "#ffffff";
+        wheelCtx.stroke();
+      }
+
+      function getPlayerIndexAtPointer(angleDeg) {
+        // Normalize angle to [0, 360)
+        const norm = ((angleDeg % 360) + 360) % 360;
+        const sliceDeg = 360 / PLAYERS.length;
+        // When wheel rotates clockwise by `norm`, the sector at top (0 deg) is indexed by ((360 - norm) % 360) / sliceDeg
+        const pointerSectorAngle = (360 - norm) % 360;
+        const idx = Math.floor(((pointerSectorAngle + sliceDeg / 2) % 360) / sliceDeg) % PLAYERS.length;
+        return idx;
+      }
+
+      function spinCompetitionWheel() {
+        if (isSpinning) return;
+        isSpinning = true;
+
+        const spinBtn = document.getElementById("spinWheelBtn");
+        if (spinBtn) spinBtn.disabled = true;
+
+        const targetPlayerIdx = Math.floor(Math.random() * PLAYERS.length);
+        const sliceDeg = 360 / PLAYERS.length; // 72
+        // Desired normalized angle where targetPlayerIdx sits directly under top pointer (0 deg)
+        const targetNormAngle = (360 - targetPlayerIdx * sliceDeg) % 360;
+        const currentNorm = ((currentWheelAngleDeg % 360) + 360) % 360;
+        let delta = (targetNormAngle - currentNorm + 360) % 360;
+        if (delta < 20) delta += 360;
+
+        const extraSpins = 5 * 360;
+        const startAngle = currentWheelAngleDeg;
+        const finalAngle = startAngle + extraSpins + delta;
+        const durationMs = 2100;
+        const startTime = performance.now();
+        let lastTickStep = 0;
+
+        function animateSpin(now) {
+          const elapsed = now - startTime;
+          const t = Math.min(elapsed / durationMs, 1);
+          // Ease out cubic
+          const eased = 1 - Math.pow(1 - t, 3);
+          currentWheelAngleDeg = startAngle + (finalAngle - startAngle) * eased;
+          drawCompetitionWheel(currentWheelAngleDeg);
+
+          const tickStep = Math.floor(currentWheelAngleDeg / sliceDeg);
+          if (tickStep !== lastTickStep) {
+            lastTickStep = tickStep;
+            playSpinTickSound();
+          }
+
+          if (t < 1) {
+            requestAnimationFrame(animateSpin);
+          } else {
+            currentWheelAngleDeg = finalAngle % 360;
+            drawCompetitionWheel(currentWheelAngleDeg);
+            activePlayerIdx = getPlayerIndexAtPointer(currentWheelAngleDeg);
+            isSpinning = false;
+            if (spinBtn) spinBtn.disabled = false;
+            updateScoreboardUI();
+            logWheelActivity(`สุ่มได้ผู้เล่น: ${PLAYERS[activePlayerIdx].name}`);
+            showToast(`สุ่มได้ผู้เล่น: ${PLAYERS[activePlayerIdx].name}`);
+          }
+        }
+
+        requestAnimationFrame(animateSpin);
+      }
+
+      function passTurnToNextPlayer() {
+        if (isSpinning) return;
+        activePlayerIdx = (activePlayerIdx + 1) % PLAYERS.length;
+        const sliceDeg = 360 / PLAYERS.length;
+        currentWheelAngleDeg = (360 - activePlayerIdx * sliceDeg) % 360;
+        drawCompetitionWheel(currentWheelAngleDeg);
+        updateScoreboardUI();
+        logWheelActivity(`โยนคำถามไปที่: ${PLAYERS[activePlayerIdx].name}`);
+        showToast(`โยนคำถามไปที่: ${PLAYERS[activePlayerIdx].name}`);
+      }
+
+      function applyScoreDelta(delta) {
+        if (isSpinning) return;
+        if (coopModeEnabled) {
+          const targets = coopSelectedIndices.length > 0 ? coopSelectedIndices : [activePlayerIdx];
+          const share = Math.round((delta / targets.length) * 100) / 100;
+          targets.forEach((pIdx) => {
+            playerScores[pIdx] = Math.round((playerScores[pIdx] + share) * 100) / 100;
+          });
+          const namesStr = targets.map((i) => PLAYERS[i].name).join(", ");
+          logWheelActivity(`${delta > 0 ? "+1" : "-1"} หาร ${targets.length} คน (${namesStr}) = คนละ ${formatScore(share)}`);
+          showToast(`อัปเดตคะแนนทีม (${namesStr}): คนละ ${share > 0 ? "+" : ""}${formatScore(share)}`);
+        } else {
+          playerScores[activePlayerIdx] = Math.round((playerScores[activePlayerIdx] + delta) * 100) / 100;
+          logWheelActivity(`${PLAYERS[activePlayerIdx].name} ได้รับ ${delta > 0 ? "+1" : "-1"} คะแนน`);
+          showToast(`${PLAYERS[activePlayerIdx].name}: ${delta > 0 ? "+1 คะแนน" : "-1 คะแนน"}`);
+        }
+        updateScoreboardUI();
+      }
+
+      function onExamQuestionAnswered(questionId, isCorrect) {
+        // Record in activity log without double-scoring if already scored for this questionId
+        const alreadyScored = scoredQuestionIds.has(questionId);
+        if (alreadyScored) {
+          logWheelActivity(`ข้อที่ ${questionId} เคยบันทึกผลคะแนนแล้ว (ล็อกคะแนนซ้ำ)`);
+        } else {
+          scoredQuestionIds.add(questionId);
+          logWheelActivity(`ข้อที่ ${questionId}: ${PLAYERS[activePlayerIdx].name} ตอบ${isCorrect ? "ถูก" : "ผิด"}`);
+        }
+        updateScoreboardUI();
+      }
+
+      function resetWheelScores() {
+        playerScores = PLAYERS.map(() => 0);
+        scoredQuestionIds.clear();
+        updateScoreboardUI();
+        logWheelActivity("รีเซ็ตคะแนนผู้เล่นทั้งหมดเป็น 0");
+        showToast("รีเซ็ตคะแนนทั้ง 5 ผู้เล่นเป็น 0 แล้ว");
+      }
+
+      function logWheelActivity(text) {
+        const logEl = document.getElementById("wheelActivityLog");
+        if (logEl) {
+          logEl.textContent = text;
+        }
+      }
+
+      function updateScoreboardUI() {
+        const p = PLAYERS[activePlayerIdx];
+        const banner = document.getElementById("activePlayerBanner");
+        if (banner) {
+          banner.textContent = `ผู้เล่นปัจจุบัน: ${p.name} (${formatScore(playerScores[activePlayerIdx])} คะแนน)`;
+        }
+
+        const tbody = document.getElementById("scoreboardBody");
+        if (tbody) {
+          tbody.innerHTML = "";
+          PLAYERS.forEach((pl, idx) => {
+            const tr = document.createElement("tr");
+            if (idx === activePlayerIdx) tr.className = "is-active";
+            const isCoopMember = coopModeEnabled && coopSelectedIndices.includes(idx);
+            tr.innerHTML = `
+              <td>
+                <span class="player-dot" style="background:${pl.color};"></span>
+                ${escapeHtml(pl.name)} ${isCoopMember ? '<span style="font-size:10.5px;color:#15803d;">(ทีม)</span>' : ""}
+              </td>
+              <td style="text-align:right;font-weight:700;">${formatScore(playerScores[idx])}</td>
+              <td style="text-align:right;font-size:11px;color:var(--text-muted);">${idx === activePlayerIdx ? "ตาเล่น" : "รอ"}</td>
+            `;
+            tbody.appendChild(tr);
+          });
+        }
+
+        updateMobileHud();
+      }
+
+      function updateMobileHud() {
+        const hud = document.getElementById("mobileHudInfo");
+        if (!hud) return;
+        const answered = userAnswers.filter((a) => a !== null).length;
+        hud.textContent = `ผู้เล่น: ${PLAYERS[activePlayerIdx].name} (${formatScore(playerScores[activePlayerIdx])} แต้ม) | ${answered}/50`;
+      }
+
+      function buildCoopCheckboxes() {
+        const box = document.getElementById("coopCheckboxes");
+        if (!box) return;
+        box.innerHTML = "";
+        PLAYERS.forEach((pl, idx) => {
+          const lbl = document.createElement("label");
+          lbl.style.display = "inline-flex";
+          lbl.style.alignItems = "center";
+          lbl.style.gap = "3px";
+          lbl.style.cursor = "pointer";
+          lbl.style.fontWeight = "600";
+
+          const chk = document.createElement("input");
+          chk.type = "checkbox";
+          chk.checked = coopSelectedIndices.includes(idx);
+          chk.addEventListener("change", () => {
+            if (chk.checked) {
+              if (!coopSelectedIndices.includes(idx)) coopSelectedIndices.push(idx);
+            } else {
+              coopSelectedIndices = coopSelectedIndices.filter((i) => i !== idx);
+            }
+            updateScoreboardUI();
+          });
+
+          lbl.appendChild(chk);
+          lbl.appendChild(document.createTextNode(pl.name));
+          box.appendChild(lbl);
+        });
+      }
+
+      /* ======================================================================
+         BIND EVENT LISTENERS & INITIALIZE
+         ====================================================================== */
+      function bindEvents() {
+        document.getElementById("gradeAllBtn")?.addEventListener("click", computeSummaryAndWeakness);
+        document.getElementById("resetAllBtn")?.addEventListener("click", resetAllQuestions);
+        document.getElementById("toggleAllPinyinBtn")?.addEventListener("click", toggleAllPinyin);
+        document.getElementById("heroTogglePinyinBtn")?.addEventListener("click", toggleAllPinyin);
+
+        document.getElementById("spinWheelBtn")?.addEventListener("click", spinCompetitionWheel);
+        document.getElementById("mobileSpinBtn")?.addEventListener("click", spinCompetitionWheel);
+        document.getElementById("passTurnBtn")?.addEventListener("click", passTurnToNextPlayer);
+        document.getElementById("resetWheelScoresBtn")?.addEventListener("click", resetWheelScores);
+        document.getElementById("awardPlusOneBtn")?.addEventListener("click", () => applyScoreDelta(1));
+        document.getElementById("deductMinusOneBtn")?.addEventListener("click", () => applyScoreDelta(-1));
+
+        document.getElementById("soundToggleBtn")?.addEventListener("click", (e) => {
+          soundEnabled = !soundEnabled;
+          e.currentTarget.textContent = soundEnabled ? "🔊 เสียง" : "🔇 ปิดเสียง";
+          showToast(soundEnabled ? "เปิดเสียงประกอบแล้ว" : "ปิดเสียงประกอบแล้ว");
+        });
+
+        document.getElementById("coopSplitCheckbox")?.addEventListener("change", (e) => {
+          coopModeEnabled = e.currentTarget.checked;
+          const membersBox = document.getElementById("coopMembersBox");
+          if (membersBox) {
+            membersBox.style.display = coopModeEnabled ? "block" : "none";
+          }
+          updateScoreboardUI();
+        });
+
+        document.getElementById("mobileToggleWheelBtn")?.addEventListener("click", (e) => {
+          const panel = document.getElementById("wheelPanel");
+          if (!panel) return;
+          const isOpen = panel.classList.toggle("mobile-open");
+          e.currentTarget.setAttribute("aria-expanded", String(isOpen));
+        });
+      }
+
+      window.addEventListener("DOMContentLoaded", () => {
+        renderAllQuestions();
+        buildCoopCheckboxes();
+        bindEvents();
+        drawCompetitionWheel(currentWheelAngleDeg);
+        updateScoreboardUI();
+        updateProgressBar();
+      });
+    })();
+  </script> 
+</body>
+</html> 
