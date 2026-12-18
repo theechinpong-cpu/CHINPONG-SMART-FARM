@@ -1,0 +1,880 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>พระจอมเกล้าติวเตอร์ - ระบบสอบจำลองวิชาภาษาอังกฤษ กลางภาคเรียนที่ 2</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Prompt & Sarabun -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            heading: ['Prompt', 'sans-serif'],
+            body: ['Sarabun', 'sans-serif'],
+          },
+          colors: {
+            navy: {
+              900: '#0f172a',
+              800: '#1e3a5f',
+              700: '#1d4ed8',
+            },
+            skybrand: {
+              50: '#f0f9ff',
+              100: '#e0f2fe',
+              500: '#0ea5e9',
+              600: '#0284c7',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Sarabun', sans-serif;
+      background-color: #f1f5f9;
+      color: #1e293b;
+    }
+    h1, h2, h3, h4, .font-heading {
+      font-family: 'Prompt', sans-serif;
+    }
+    .accordion-content {
+      transition: max-height 0.35s ease, opacity 0.3s ease;
+      overflow: hidden;
+    }
+    .choice-btn {
+      transition: all 0.2s ease;
+    }
+    .choice-btn:not(:disabled):hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 10px rgba(2, 132, 199, 0.12);
+    }
+    html {
+      scroll-behavior: smooth;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Sticky Header & Branding -->
+  <header class="sticky top-0 z-40 bg-gradient-to-r from-[#0f172a] via-[#1e3a5f] to-[#0284c7] text-white shadow-lg">
+    <div class="max-w-5xl mx-auto px-4 py-3 sm:py-4">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+        <!-- Brand -->
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-xl bg-white/15 border border-white/25 flex items-center justify-center shrink-0">
+            <i class="fa-solid fa-graduation-cap text-xl text-sky-200"></i>
+          </div>
+          <div>
+            <h1 class="text-lg sm:text-xl font-bold leading-tight tracking-wide">พระจอมเกล้าติวเตอร์</h1>
+            <p class="text-xs sm:text-sm text-sky-100">ระบบสอบจำลองวิชาภาษาอังกฤษ กลางภาคเรียนที่ 2 (2 ชุด รวม 100 ข้อ)</p>
+          </div>
+        </div>
+
+        <!-- Set Switcher & Reset -->
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="btn-set-1" onclick="switchSet(1)" class="px-3.5 py-2 rounded-lg text-sm font-heading font-medium transition-all bg-white text-[#1e3a5f] shadow">
+            ชุดที่ 1 (50 ข้อ)
+          </button>
+          <button id="btn-set-2" onclick="switchSet(2)" class="px-3.5 py-2 rounded-lg text-sm font-heading font-medium transition-all bg-white/15 hover:bg-white/25 text-white border border-white/25">
+            ชุดที่ 2 (50 ข้อ)
+          </button>
+          <button onclick="openResetModal()" class="px-3 py-2 rounded-lg text-sm font-heading font-medium bg-rose-500/90 hover:bg-rose-600 text-white transition-all flex items-center gap-1.5">
+            <i class="fa-solid fa-rotate-right"></i>
+            <span class="hidden sm:inline">เริ่มทำใหม่ / ล้างคำตอบ</span>
+            <span class="sm:hidden">ล้างคำตอบ</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Real-time Progress & Score Bar -->
+      <div class="mt-3 pt-3 border-t border-white/15 flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-5 text-sm">
+        <div class="flex items-center gap-4 shrink-0">
+          <span class="flex items-center gap-1.5">
+            <i class="fa-regular fa-circle-check text-sky-300"></i>
+            ทำไปแล้ว: <strong id="progress-text" class="text-white font-heading">0 / 50 ข้อ</strong>
+          </span>
+          <span class="flex items-center gap-1.5">
+            <i class="fa-solid fa-star text-amber-300"></i>
+            คะแนนปัจจุบัน: <strong id="score-text" class="text-amber-200 font-heading">0 คะแนน</strong>
+          </span>
+        </div>
+        <div class="flex-1 bg-white/20 rounded-full h-2.5 overflow-hidden">
+          <div id="progress-bar" class="bg-sky-300 h-2.5 rounded-full transition-all duration-300" style="width: 0%"></div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-6 space-y-6">
+
+    <!-- Quick Navigation Pills -->
+    <div class="bg-white rounded-xl p-3 shadow-sm border border-slate-200 flex flex-wrap items-center gap-2 text-xs sm:text-sm">
+      <span class="font-heading font-semibold text-[#1e3a5f] mr-1"><i class="fa-solid fa-compass mr-1 text-sky-500"></i>ข้ามไปยังส่วน:</span>
+      <a href="#study-guide" class="px-3 py-1 rounded-full bg-slate-100 hover:bg-sky-100 text-slate-700 hover:text-sky-700 transition">สรุปก่อนสอบ</a>
+      <a href="#part-1" class="px-3 py-1 rounded-full bg-blue-50 hover:bg-blue-100 text-blue-700 transition">Part 1: Vocabulary (1-12)</a>
+      <a href="#part-2" class="px-3 py-1 rounded-full bg-teal-50 hover:bg-teal-100 text-teal-700 transition">Part 2: Conversation (13-24)</a>
+      <a href="#part-3" class="px-3 py-1 rounded-full bg-indigo-50 hover:bg-indigo-100 text-indigo-700 transition">Part 3: Grammar (25-38)</a>
+      <a href="#part-4" class="px-3 py-1 rounded-full bg-amber-50 hover:bg-amber-100 text-amber-700 transition">Part 4: Reading (39-50)</a>
+      <a href="#result-section" class="px-3 py-1 rounded-full bg-rose-50 hover:bg-rose-100 text-rose-700 transition">วิเคราะห์ผลคะแนน</a>
+    </div>
+
+    <!-- Collapsible Study Guide (Default Open, > 400 words) -->
+    <section id="study-guide" class="bg-white rounded-2xl shadow-sm border border-sky-200 overflow-hidden">
+      <button onclick="toggleStudyGuide()" class="w-full px-5 py-4 bg-gradient-to-r from-sky-50 to-blue-50 hover:from-sky-100 hover:to-blue-100 flex items-center justify-between text-left transition">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-sky-600 text-white flex items-center justify-center shrink-0">
+            <i class="fa-solid fa-book-open-reader"></i>
+          </div>
+          <div>
+            <h2 class="text-base sm:text-lg font-bold text-[#1e3a5f]">สรุปเนื้อหาก่อนสอบ (Study Guide) &amp; เทคนิคการจำ</h2>
+            <p class="text-xs sm:text-sm text-slate-600">ครอบคลุมครบทั้ง 4 พาร์ท พร้อม Memory Tricks และกระบวนการคิดวิเคราะห์ก่อนลงมือทำข้อสอบ</p>
+          </div>
+        </div>
+        <span id="guide-toggle-icon" class="w-8 h-8 rounded-full bg-white text-sky-700 flex items-center justify-center shadow-sm transition-transform duration-300">
+          <i class="fa-solid fa-chevron-up"></i>
+        </span>
+      </button>
+
+      <div id="guide-content" class="accordion-content px-5 py-5 space-y-5 border-t border-sky-100 text-slate-700 leading-relaxed text-sm sm:text-base">
+        <!-- Part 1 Guide -->
+        <div class="p-4 rounded-xl bg-blue-50/70 border border-blue-100">
+          <h3 class="font-bold text-blue-900 mb-2 flex items-center gap-2">
+            <i class="fa-solid fa-spell-check text-blue-600"></i> พาร์ทที่ 1: Vocabulary (คำศัพท์และหลักการใช้ have/has vs is/am/are)
+          </h3>
+          <p class="mb-2">
+            คำศัพท์ที่ออกสอบแบ่งเป็น 3 หมวดหลักที่ควรท่องให้แม่นทั้งความหมายและการนำไปใช้ในบริบท ได้แก่:
+          </p>
+          <ul class="list-disc pl-5 space-y-1.5 mb-3">
+            <li><strong>หมวดรูปร่างลักษณะ (Appearance):</strong> <code class="bg-white px-1.5 py-0.5 rounded text-blue-800 font-semibold">thin</code> (ผอม), <code class="bg-white px-1.5 py-0.5 rounded text-blue-800 font-semibold">handsome</code> (หล่อ), <code class="bg-white px-1.5 py-0.5 rounded text-blue-800 font-semibold">fat</code> (อ้วน), <code class="bg-white px-1.5 py-0.5 rounded text-blue-800 font-semibold">beard</code> (หนวดเครา), <code class="bg-white px-1.5 py-0.5 rounded text-blue-800 font-semibold">pretty</code> (สวย), <code class="bg-white px-1.5 py-0.5 rounded text-blue-800 font-semibold">glasses</code> (แว่นตา), <code class="bg-white px-1.5 py-0.5 rounded text-blue-800 font-semibold">blond(e) hair</code> (ผมสีบลอนด์), <code class="bg-white px-1.5 py-0.5 rounded text-blue-800 font-semibold">earrings</code> (ต่างหู)</li>
+            <li><strong>หมวดเครื่องแต่งกาย (Clothing):</strong> <code class="bg-white px-1.5 py-0.5 rounded text-blue-800 font-semibold">boots</code> (รองเท้าบูท), <code class="bg-white px-1.5 py-0.5 rounded text-blue-800 font-semibold">sweater</code> (เสื้อกันหนาวไหมพรม), <code class="bg-white px-1.5 py-0.5 rounded text-blue-800 font-semibold">hat</code> (หมวกปีก), <code class="bg-white px-1.5 py-0.5 rounded text-blue-800 font-semibold">jean(s)</code> (กางเกงยีนส์), <code class="bg-white px-1.5 py-0.5 rounded text-blue-800 font-semibold">pants</code> (กางเกงขายาว), <code class="bg-white px-1.5 py-0.5 rounded text-blue-800 font-semibold">beanie</code> (หมวกไหมพรม), <code class="bg-white px-1.5 py-0.5 rounded text-blue-800 font-semibold">cap</code> (หมวกแก๊ป)</li>
+            <li><strong>หมวดสภาพอากาศและของใช้ (Weather &amp; Items):</strong> <code class="bg-white px-1.5 py-0.5 rounded text-blue-800 font-semibold">wet</code> (เปียก), <code class="bg-white px-1.5 py-0.5 rounded text-blue-800 font-semibold">umbrella</code> (ร่ม), <code class="bg-white px-1.5 py-0.5 rounded text-blue-800 font-semibold">socks</code> (ถุงเท้า), <code class="bg-white px-1.5 py-0.5 rounded text-blue-800 font-semibold">bright</code> (สว่างจ้า/แดดแรง), <code class="bg-white px-1.5 py-0.5 rounded text-blue-800 font-semibold">hot</code> (ร้อน), <code class="bg-white px-1.5 py-0.5 rounded text-blue-800 font-semibold">cold</code> (หนาว), <code class="bg-white px-1.5 py-0.5 rounded text-blue-800 font-semibold">gloves</code> (ถุงมือ), <code class="bg-white px-1.5 py-0.5 rounded text-blue-800 font-semibold">sandals</code> (รองเท้าแตะรัดส้น), <code class="bg-white px-1.5 py-0.5 rounded text-blue-800 font-semibold">shirt</code> (เสื้อเชิ้ต)</li>
+          </ul>
+          <div class="bg-white p-3 rounded-lg border border-blue-200 text-sm">
+            <strong class="text-blue-700"><i class="fa-solid fa-lightbulb text-amber-500 mr-1"></i>Memory Trick (จำแม่นไม่สับสน):</strong><br/>
+            • <strong>have / has</strong> ใช้กับ <em>"คำนาม (สิ่งที่มีอยู่บนร่างกาย)"</em> เช่น <em>He has a beard. / She has glasses. / She has blond hair.</em> (ถ้าเป็นประธานเอกพจน์ He/She/ชื่อคน 1 คน ใช้ <strong>has</strong>)<br/>
+            • <strong>is / am / are</strong> ใช้กับ <em>"คำคุณศัพท์ (ลักษณะที่บอกว่าเป็นคนอย่างไร)"</em> เช่น <em>He is thin. / He is handsome. / She is pretty.</em>
+          </div>
+        </div>
+
+        <!-- Part 2 Guide -->
+        <div class="p-4 rounded-xl bg-teal-50/70 border border-teal-100">
+          <h3 class="font-bold text-teal-900 mb-2 flex items-center gap-2">
+            <i class="fa-solid fa-comments text-teal-600"></i> พาร์ทที่ 2: Conversation (บทสนทนาในชีวิตประจำวัน)
+          </h3>
+          <p class="mb-2">
+            เน้นการจับคู่คำถามและคำตอบให้ตรงประเด็นและสอดคล้องกับกาล (Tense) และประธาน (Subject):
+          </p>
+          <ul class="list-disc pl-5 space-y-1.5">
+            <li><strong>ถามเรื่องอาหารที่ชอบ:</strong> <em>"What food do you like?"</em> → ตอบบอกชื่ออาหารที่ชอบ เช่น <em>"I like pizza and noodles."</em> หรือ <em>"I love Thai food."</em> (ระวัง! อย่าตอบเป็นสีหรือลักษณะนิสัย)</li>
+            <li><strong>ถามลักษณะภายนอก:</strong> <em>"What does he/she look like?"</em> → ตอบด้วยลักษณะร่างกายหรือการแต่งกาย เช่น <em>"He is tall and thin."</em>, <em>"She has long blond hair."</em> หรือ <em>"He is wearing glasses and a blue shirt."</em></li>
+            <li><strong>แนะนำเครื่องแต่งกายตามสภาพอากาศ:</strong> สังเกตคำบอกอากาศในโจทย์ เช่น ถ้า <em>cold</em> ให้แนะนำ <em>sweater, gloves, beanie</em>; ถ้า <em>raining / wet</em> ให้แนะนำ <em>an umbrella, boots, sandals</em>; ถ้า <em>bright / hot</em> ให้แนะนำ <em>sunglasses, a cap, sandals</em></li>
+          </ul>
+        </div>
+
+        <!-- Part 3 Guide -->
+        <div class="p-4 rounded-xl bg-indigo-50/70 border border-indigo-100">
+          <h3 class="font-bold text-indigo-900 mb-2 flex items-center gap-2">
+            <i class="fa-solid fa-code-branch text-indigo-600"></i> พาร์ทที่ 3: Grammar (Adverb of frequency, Present Simple, Present Continuous)
+          </h3>
+          <ul class="list-disc pl-5 space-y-2">
+            <li><strong>Adverb of frequency (คำกริยาวิเศษณ์บอกความถี่):</strong> เรียงจากมากไปน้อยคือ <code class="bg-white px-1 rounded">always</code> (100% สม่ำเสมอ) &gt; <code class="bg-white px-1 rounded">usually</code> (80-90% ปกติ) &gt; <code class="bg-white px-1 rounded">often</code> (60-70% บ่อยๆ) &gt; <code class="bg-white px-1 rounded">sometimes</code> (30-50% บางครั้ง) &gt; <code class="bg-white px-1 rounded">never</code> (0% ไม่เคย) <strong>Memory Trick ตำแหน่งการวาง:</strong> <em>"หน้าแท้ หลัง Be"</em> คือ วางไว้ <strong>หน้ากริยาแท้</strong> (เช่น <em>She always walks to school.</em>) และวางไว้ <strong>หลัง Verb to be</strong> (เช่น <em>He is never late.</em>)</li>
+            <li><strong>Present Simple (กิจวัตร/ความจริงทั่วไป):</strong> สังเกตคำบอกเวลา <em>every day, always, usually, on Mondays</em> ถ้าประธานเป็นเอกพจน์บุรุษที่ 3 (He, She, It, ชื่อคน/สัตว์ 1 ตัว) กริยาต้องเติม <strong>-s/-es</strong> (เช่น <em>reads, watches, goes</em>) และประโยคปฏิเสธ/คำถามใช้ <strong>doesn't / Does</strong> ส่วนประธาน I, You, We, They หรือพหูพจน์ใช้กริยาไม่เติม s และใช้ <strong>don't / Do</strong></li>
+            <li><strong>Present Continuous (กำลังเกิดขึ้นตอนนี้):</strong> โครงสร้างคือ <strong>is / am / are + V.-ing</strong> สังเกตคำบอกเวลา <em>now, right now, at the moment, Look!, Listen!</em> เช่น <em>I am studying English.</em>, <em>You are playing game.</em>, <em>She is wearing a hat.</em></li>
+          </ul>
+        </div>
+
+        <!-- Part 4 Guide -->
+        <div class="p-4 rounded-xl bg-amber-50/70 border border-amber-100">
+          <h3 class="font-bold text-amber-900 mb-2 flex items-center gap-2">
+            <i class="fa-solid fa-glasses text-amber-600"></i> พาร์ทที่ 4: Reading (การอ่านจับใจความเรื่อง Animals และตารางเวลา Time table)
+          </h3>
+          <p class="mb-2">
+            กระบวนการคิดวิเคราะห์ก่อนตอบข้อสอบการอ่าน: <strong>(1) อ่านคำถามก่อนอ่านบทความ</strong> เพื่อรู้ว่าโจทย์หาอะไร (Who = ใคร, What = อะไร, Where = ที่ไหน, When/What time = เวลาใด, How many = จำนวนเท่าไร) <strong>(2) กวาดสายตาหาคำสำคัญ (Scanning)</strong> เช่น ชื่อสัตว์ แหล่งที่อยู่ อาหาร หรือลักษณะพิเศษ และ <strong>(3) การอ่าน Time table (ตารางเวลา)</strong> ให้วางนิ้วไล่ตัดกันระหว่าง <em>แถวของวัน/เวลา</em> กับ <em>คอลัมน์ของวิชา/กิจกรรม</em> ระวังคำว่า <em>before</em> (ก่อน), <em>after</em> (หลัง), <em>next</em> (ถัดไป) และช่วงเวลา <em>a.m.</em> (เช้า) กับ <em>p.m.</em> (บ่าย/เย็น)
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Exam Container (All 50 questions rendered at once) -->
+    <div id="exam-container" class="space-y-8"></div>
+
+    <!-- Result & Weakness Analysis Section -->
+    <section id="result-section" class="bg-white rounded-2xl shadow-md border border-slate-200 overflow-hidden">
+      <div class="bg-gradient-to-r from-[#0f172a] to-[#1e3a5f] px-6 py-5 text-white flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div>
+          <h2 class="text-xl font-bold flex items-center gap-2">
+            <i class="fa-solid fa-chart-column text-sky-300"></i> สรุปผลคะแนนและวิเคราะห์จุดอ่อน
+          </h2>
+          <p class="text-xs sm:text-sm text-sky-100 mt-0.5">ระบบอัปเดตอัตโนมัติตามคำตอบของคุณ หรือกดปุ่มด้านขวาเพื่อดูบทวิเคราะห์ล่าสุด</p>
+        </div>
+        <button id="btn-submit-analyze" onclick="scrollToAnalysis(true)" class="px-5 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-white font-heading font-semibold text-sm shadow transition flex items-center justify-center gap-2">
+          <i class="fa-solid fa-magnifying-glass-chart"></i>
+          ส่งคำตอบและวิเคราะห์ผลคะแนน
+        </button>
+      </div>
+
+      <div class="p-6 space-y-6">
+        <!-- Status Banner when incomplete -->
+        <div id="incomplete-banner" class="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-sm flex items-center gap-2.5">
+          <i class="fa-solid fa-circle-info text-amber-500 text-lg shrink-0"></i>
+          <span id="incomplete-text">คุณทำไปแล้ว 0 จาก 50 ข้อ กรุณาทำข้อสอบให้ครบเพื่อดูเกรดและการวิเคราะห์ที่แม่นยำที่สุด (สามารถดูผลเบื้องต้นได้ตลอดเวลา)</span>
+        </div>
+
+        <!-- Score Summary Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="p-5 rounded-2xl bg-sky-50 border border-sky-100 text-center">
+            <p class="text-sm text-sky-700 font-medium">คะแนนรวม (<span id="result-set-label">ชุดที่ 1</span>)</p>
+            <p class="text-4xl font-heading font-bold text-[#1e3a5f] mt-1"><span id="total-score-val">0</span> <span class="text-xl text-slate-400 font-normal">/ 50</span></p>
+            <p class="text-sm text-slate-600 mt-1">คิดเป็น <strong id="total-percent-val" class="text-sky-700">0%</strong></p>
+          </div>
+
+          <div class="p-5 rounded-2xl bg-indigo-50 border border-indigo-100 text-center flex flex-col justify-center">
+            <p class="text-sm text-indigo-700 font-medium">เกรดประเมิน</p>
+            <p id="grade-val" class="text-4xl font-heading font-bold text-indigo-700 mt-1">-</p>
+            <p id="grade-label" class="text-xs text-slate-600 mt-1">กำลังรอการทำข้อสอบ</p>
+          </div>
+
+          <div class="p-5 rounded-2xl bg-emerald-50 border border-emerald-100 flex flex-col justify-center">
+            <p class="text-xs font-heading font-bold text-emerald-700 uppercase tracking-wide mb-1">
+              <i class="fa-solid fa-comment-dots mr-1"></i> ข้อความจากพระจอมเกล้าติวเตอร์
+            </p>
+            <p id="tutor-message" class="text-sm text-slate-700 leading-relaxed">
+              เริ่มต้นทำข้อสอบได้เลยครับ! อ่านโจทย์ให้ละเอียดและใช้เทคนิคจาก Study Guide ด้านบนมาช่วยวิเคราะห์นะครับ
+            </p>
+          </div>
+        </div>
+
+        <!-- Per-Part Breakdown Bars -->
+        <div>
+          <h3 class="font-heading font-bold text-[#1e3a5f] mb-3 text-base">คะแนนแยกตามหมวดหมู่ (Part Breakdown)</h3>
+          <div id="part-bars" class="space-y-4"></div>
+        </div>
+
+        <!-- Weakness Analysis Box -->
+        <div id="weakness-box" class="p-5 rounded-2xl bg-slate-50 border border-slate-200">
+          <h3 class="font-heading font-bold text-[#1e3a5f] mb-2 flex items-center gap-2">
+            <i class="fa-solid fa-stethoscope text-rose-500"></i> บทวิเคราะห์จุดอ่อนและคำแนะนำในการทบทวน
+          </h3>
+          <div id="weakness-content" class="text-sm text-slate-700 space-y-2">
+            ทำข้อสอบให้ครบทุกพาร์ท ระบบจะไฮไลต์หัวข้อที่ได้คะแนนต่ำกว่า 70% พร้อมคำแนะนำการทบทวนเฉพาะจุดให้ทันทีครับ
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-[#0f172a] text-slate-400 text-xs sm:text-sm py-6 mt-10">
+    <div class="max-w-5xl mx-auto px-4 text-center space-y-1">
+      <p class="text-slate-200 font-heading font-medium">พระจอมเกล้าติวเตอร์ (Phrachomklao Tutor)</p>
+      <p>เว็บแอปพลิเคชันข้อสอบจำลองวิชาภาษาอังกฤษ กลางภาคเรียนที่ 2 สำหรับนักเรียนระดับประถมปลาย - มัธยมศึกษาตอนต้น</p>
+    </div>
+  </footer>
+
+  <!-- Custom Reset Confirmation Modal (No native confirm/alert) -->
+  <div id="reset-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-slate-200 space-y-4">
+      <div class="flex items-center gap-3 text-rose-600">
+        <div class="w-10 h-10 rounded-full bg-rose-100 flex items-center justify-center shrink-0">
+          <i class="fa-solid fa-triangle-exclamation text-lg"></i>
+        </div>
+        <h3 class="font-heading font-bold text-lg text-slate-800">ยืนยันการล้างคำตอบ</h3>
+      </div>
+      <p class="text-sm text-slate-600">คุณต้องการล้างคำตอบทั้งหมดของ <strong id="reset-modal-set-name">ชุดที่ 1</strong> และเริ่มทำใหม่ใช่หรือไม่?</p>
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="closeResetModal()" class="px-4 py-2 rounded-lg text-sm font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 transition">ยกเลิก</button>
+        <button onclick="confirmReset()" class="px-4 py-2 rounded-lg text-sm font-medium bg-rose-600 hover:bg-rose-700 text-white transition">ยืนยันล้างคำตอบ</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================
+    // DATA: READING PASSAGES & TIMETABLES (SET 1 & SET 2)
+    // =========================================================
+    const READING_CONTEXT = {
+      1: {
+        animalTitle: "บทอ่านที่ 1: Amazing Animals — The African Elephant (ใช้ตอบข้อ 39–46)",
+        animalPassage: `The African elephant is the largest land animal in the world. It lives in forests, grasslands, and savannas in Africa. An adult elephant is very heavy and tall, and it has thick gray skin. It has two big ears that help keep its body cool when the weather is hot. It also has a very long nose called a trunk. Elephants use their trunks to smell, breathe, drink water, and pick up food from the ground or tall trees.
+
+Elephants are herbivores, which means they only eat plants. Every day, they spend about sixteen hours eating grass, leaves, fruits, and tree bark. They drink a lot of water, sometimes more than 100 liters a day. Elephants usually live in family groups called herds. The leader of a herd is usually the oldest female elephant. Baby elephants stay very close to their mothers because they need help and protection.`,
+        tableTitle: "บทอ่านที่ 2: Student Time Table — Nida's Weekly Schedule (ใช้ตอบข้อ 47–50)",
+        tableHeaders: ["Time", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
+        tableRows: [
+          ["08:30 - 09:30", "English", "Math", "Science", "Thai", "English"],
+          ["09:30 - 10:30", "Math", "English", "Art", "Science", "Social Studies"],
+          ["10:30 - 11:30", "Science", "PE", "Math", "English", "Music"],
+          ["11:30 - 12:30", "Lunch", "Lunch", "Lunch", "Lunch", "Lunch"],
+          ["12:30 - 13:30", "History", "Computer", "English", "Math", "PE"]
+        ]
+      },
+      2: {
+        animalTitle: "บทอ่านที่ 1: Amazing Animals — The Emperor Penguin (ใช้ตอบข้อ 39–46)",
+        animalPassage: `The emperor penguin is the tallest and heaviest of all penguin species. It lives in Antarctica, one of the coldest places on Earth. Emperor penguins have black backs, white bellies, and a small patch of yellow and orange near their necks. Because they are birds, they have wings, but they cannot fly in the sky. Instead, their strong wings work like flippers to help them swim very fast under the icy water.
+
+Penguins eat seafood such as fish, squid, and small sea animals called krill. They have thick feathers and a layer of fat under their skin to keep them warm in freezing winds. When a mother penguin lays one egg, she gives it to the father penguin. The father keeps the egg warm on top of his feet for about two months while the mother goes to the ocean to find food. When the chick hatches, both parents take turns feeding it.`,
+        tableTitle: "บทอ่านที่ 2: Student Time Table — Ton's Weekend Activities (ใช้ตอบข้อ 47–50)",
+        tableHeaders: ["Time", "Saturday", "Sunday"],
+        tableRows: [
+          ["09:00 - 10:30", "English Club", "Swimming"],
+          ["10:30 - 12:00", "Math Tutor", "Drawing Class"],
+          ["12:00 - 13:00", "Lunch Break", "Lunch Break"],
+          ["13:00 - 14:30", "Badminton", "Read at Library"],
+          ["14:30 - 16:00", "Play Guitar", "Watch a Movie"]
+        ]
+      }
+    };
+
+    // =========================================================
+    // DATA: EXAM QUESTIONS (SET 1 = 50, SET 2 = 50)
+    // Answer indices: 0=a, 1=b, 2=c, 3=d
+    // =========================================================
+    const EXAM_DATA = {
+      1: [
+        // --- PART 1: VOCABULARY (1-12) ---
+        { id: 1, part: 1, q: "My uncle is not fat. He exercises every day, so he is very ________.", options: ["thin", "bright", "cold", "wet"], ans: 0, exp: "โจทย์บอกว่า 'ลุงไม่ใช่อ้วน เขาออกกำลังกายทุกวัน' ดังนั้นคำที่ตรงกันข้ามกับ fat และเหมาะสมคือ thin (ผอม/หุ่นดี)" },
+        { id: 2, part: 1, q: "Look at that man! He has a long gray ________ on his chin.", options: ["earrings", "glasses", "beard", "sandals"], ans: 2, exp: "สิ่งที่อยู่บนคาง (on his chin) คือ beard (หนวดเครา) ส่วน earrings (ต่างหู), glasses (แว่นตา), sandals (รองเท้าแตะ)" },
+        { id: 3, part: 1, q: "When it rains outside, my clothes get ________ if I do not carry an umbrella.", options: ["hot", "wet", "pretty", "handsome"], ans: 1, exp: "เมื่อฝนตกและไม่พกร่ม เสื้อผ้าจะ wet (เปียก) ครับ" },
+        { id: 4, part: 1, q: "My sister cannot read small words clearly, so she wears ________.", options: ["gloves", "socks", "boots", "glasses"], ans: 3, exp: "อ่านตัวหนังสือเล็กๆ ไม่ชัด ต้องสวม glasses (แว่นตา)" },
+        { id: 5, part: 1, q: "It is snowing and very cold today. You should wear a thick ________ to stay warm.", options: ["sandal", "cap", "sweater", "shirt"], ans: 2, exp: "อากาศหนาวจัดและหิมะตก ควรใส่ sweater (เสื้อกันหนาวไหมพรม)" },
+        { id: 6, part: 1, q: "Before putting on your shoes, you should wear a pair of clean ________.", options: ["socks", "hats", "jeans", "earrings"], ans: 0, exp: "ก่อนใส่รองเท้า ควรใส่ socks (ถุงเท้า) หนึ่งคู่" },
+        { id: 7, part: 1, q: "The sunlight is very ________ today. You should wear sunglasses outside.", options: ["cold", "wet", "bright", "thin"], ans: 2, exp: "แสงแดดสว่างจ้าใช้คำว่า bright จึงควรสวมแว่นกันแดด" },
+        { id: 8, part: 1, q: "My mother ________ beautiful blond hair and brown eyes.", options: ["is", "are", "have", "has"], ans: 3, exp: "จำกฎ: 'have/has + คำนาม (สิ่งที่มี)' และประธาน My mother เป็นเอกพจน์ จึงใช้ has" },
+        { id: 9, part: 1, q: "That movie star ________ very handsome in the blue suit.", options: ["is", "has", "have", "wear"], ans: 0, exp: "handsome เป็นคำคุณศัพท์ (adjective) บอกลักษณะ จึงใช้ verb to be คือ is" },
+        { id: 10, part: 1, q: "My hands are freezing in winter! I need a pair of warm ________.", options: ["boots", "gloves", "pants", "caps"], ans: 1, exp: "มือเย็นมากในฤดูหนาว ต้องใช้ gloves (ถุงมือ)" },
+        { id: 11, part: 1, q: "It is raining heavily. Please take ________ with you before leaving home.", options: ["a hat", "a beanie", "an umbrella", "a sweater"], ans: 2, exp: "ฝนตกหนักควรพก an umbrella (ร่ม) ก่อนออกจากบ้าน" },
+        { id: 12, part: 1, q: "He wears blue ________ and a white T-shirt to the park.", options: ["jeans", "beard", "earring", "umbrella"], ans: 0, exp: "กางเกงยีนส์สีฟ้าคือ blue jeans ซึ่งเข้ากับเสื้อยืดสีขาว" },
+
+        // --- PART 2: CONVERSATION (13-24) ---
+        { id: 13, part: 2, q: "A: What food do you like?<br>B: ________________________", options: ["I like playing football.", "I really like fried rice.", "I am wearing blue jeans.", "I live near the school."], ans: 1, exp: "ถามว่าชอบอาหารอะไร (What food do you like?) ต้องตอบเป็นชื่ออาหารคือ I really like fried rice." },
+        { id: 14, part: 2, q: "A: What does your new teacher look like?<br>B: ________________________", options: ["She is very kind and funny.", "She teaches Math on Mondays.", "She is thin and has glasses.", "She lives in Bangkok now."], ans: 2, exp: "ถามว่า look like? (หน้าตา/รูปร่างลักษณะภายนอกเป็นอย่างไร) ต้องตอบรูปร่างหรือสิ่งที่มีบนใบหน้าคือ She is thin and has glasses." },
+        { id: 15, part: 2, q: "A: It's raining right now!<br>B: Don't worry. ________________________", options: ["I have a warm sweater.", "I have an umbrella with me.", "I have a new yellow cap.", "I have white cotton socks."], ans: 1, exp: "เมื่อฝนตก สิ่งที่ช่วยให้ไม่ต้องกังวลว่าจะเปียกคือ I have an umbrella with me." },
+        { id: 16, part: 2, q: "A: It's so cold outside today. My ears hurt.<br>B: ________________________", options: ["You should wear this beanie.", "You should wear sunglasses.", "You should take your sandals.", "You should bring a shirt."], ans: 0, exp: "อากาศหนาวและเจ็บหู ควรแนะนำให้ใส่หมวกไหมพรม (beanie) เพื่อให้ความอบอุ่น" },
+        { id: 17, part: 2, q: "A: Who is that handsome boy over there?<br>B: ________________________", options: ["He is wearing a hat.", "He likes pizza and salad.", "He is my cousin, Tom.", "He has black hair."], ans: 2, exp: "ถามว่าเด็กผู้ชายหล่อคนนั้นคือใคร (Who) ต้องตอบระบุตัวบุคคลคือ He is my cousin, Tom." },
+        { id: 18, part: 2, q: "A: Does Fred have a beard?<br>B: ________________________", options: ["Yes, he is very tall.", "No, he doesn't have one.", "Yes, he likes noodles.", "No, he isn't wearing jeans."], ans: 1, exp: "คำถามขึ้นต้นด้วย Does ต้องตอบด้วย does/doesn't ดังนั้น No, he doesn't have one. ถูกต้องที่สุด" },
+        { id: 19, part: 2, q: "A: Why are you wearing boots today?<br>B: ________________________", options: ["Because it is very bright.", "Because the floor is wet.", "Because I am very hot.", "Because I like ice cream."], ans: 1, exp: "ถามเหตุผล (Why) ที่ใส่รองเท้าบูท คำตอบที่สมเหตุสมผลคือ Because the floor is wet. (เพราะพื้นเปียก)" },
+        { id: 20, part: 2, q: "A: What is Amanda wearing to the party?<br>B: ________________________", options: ["She wears earrings every day.", "She is pretty and smart.", "She is wearing a red dress.", "She likes eating chocolate."], ans: 2, exp: "ถามด้วย Present Continuous (What is Amanda wearing?) ต้องตอบด้วย Present Continuous เช่นกัน คือ She is wearing a red dress." },
+        { id: 21, part: 2, q: "A: How often do you eat fast food?<br>B: ________________________", options: ["I eat it with my sister.", "I sometimes eat it on Friday.", "I am eating a burger now.", "I like pizza and fries."], ans: 1, exp: "ถามความถี่ (How often) ต้องตอบด้วย Adverb of frequency เช่น I sometimes eat it on Friday." },
+        { id: 22, part: 2, q: "A: Is it sunny and hot in April?<br>B: ________________________", options: ["Yes, it is very bright.", "No, I have an umbrella.", "Yes, I wear thick gloves.", "No, she is wearing boots."], ans: 0, exp: "เดือนเมษายนในไทยแดดจ้าและร้อน จึงตอบ Yes, it is very bright." },
+        { id: 23, part: 2, q: "A: What does your brother like for breakfast?<br>B: ________________________", options: ["He usually eats eggs and toast.", "He is walking to school now.", "He has short black hair.", "He wears a blue cap."], ans: 0, exp: "ถามว่าพี่/น้องชายชอบกินอะไรเป็นอาหารเช้า ตอบเป็นกิจวัตรและอาหารคือ He usually eats eggs and toast." },
+        { id: 24, part: 2, q: "A: Are you studying English right now?<br>B: ________________________", options: ["Yes, I study every day.", "No, I am playing a game.", "Yes, I like English class.", "No, I don't have a book."], ans: 1, exp: "ถามด้วย Are you studying ... right now? ต้องตอบด้วย am/is/are + V.-ing คือ No, I am playing a game." },
+
+        // --- PART 3: GRAMMAR (25-38) ---
+        { id: 25, part: 3, q: "Sarah ________ goes to school by bus. She takes it every weekday.", options: ["never", "always", "seldom", "hardly"], ans: 1, exp: "ประโยคหลังบอกว่า 'เธอนั่งรถบัสทุกวันธรรมดา' แสดงว่าเกิดขึ้นสม่ำเสมอ 100% จึงใช้ always" },
+        { id: 26, part: 3, q: "Tom ________ late for class because he wakes up very early.", options: ["is never", "never is", "always is", "is always"], ans: 0, exp: "ตื่นเช้ามาก แปลว่า 'ไม่เคยมาสาย' (never) และต้องวางหลัง Verb to be (is) คือ is never" },
+        { id: 27, part: 3, q: "My father ________ coffee every morning before work.", options: ["drink", "drinks", "is drinking", "drinking"], ans: 1, exp: "มีคำว่า every morning (Present Simple) ประธาน My father เป็นเอกพจน์ กริยาต้องเติม -s เป็น drinks" },
+        { id: 28, part: 3, q: "Look! The students ________ basketball on the playground right now.", options: ["play", "plays", "are playing", "is playing"], ans: 2, exp: "มีคำว่า Look! และ right now (Present Continuous) ประธาน The students พหูพจน์ ใช้ are playing" },
+        { id: 29, part: 3, q: "I ________ English in my bedroom at the moment.", options: ["am studying", "study", "studies", "are studying"], ans: 0, exp: "at the moment บอกว่ากำลังเกิดขึ้นตอนนี้ ใช้ Present Continuous กับประธาน I คือ am studying" },
+        { id: 30, part: 3, q: "We ________ our homework in the evening. We do it together.", options: ["do usually", "usually do", "are usually", "usually are"], ans: 1, exp: "กริยาวิเศษณ์บอกความถี่ (usually) ต้องวางไว้หน้ากริยาแท้ (do) จึงเป็น usually do" },
+        { id: 31, part: 3, q: "________ your sister like eating spicy Thai food?", options: ["Do", "Does", "Is", "Are"], ans: 1, exp: "Present Simple ประโยคคำถามที่มีกริยาแท้ like และประธาน your sister เป็นเอกพจน์ ใช้ Does" },
+        { id: 32, part: 3, q: "You ________ a computer game loudly! Please turn down the volume.", options: ["play", "plays", "is playing", "are playing"], ans: 3, exp: "บริบทบอกว่า 'ช่วยเบาเสียงลงหน่อย' แสดงว่ากำลังเล่นอยู่ตอนนี้ กับประธาน You ใช้ are playing" },
+        { id: 33, part: 3, q: "Cats ________ like swimming in cold water.", options: ["doesn't", "don't", "isn't", "aren't"], ans: 1, exp: "Cats เป็นประธานพหูพจน์ ใน Present Simple ปฏิเสธที่มีกริยาแท้ like ใช้ don't" },
+        { id: 34, part: 3, q: "Listen! The baby ________ in the next room.", options: ["cries", "cry", "is crying", "are crying"], ans: 2, exp: "คำว่า Listen! ส่งสัญญาณว่าเหตุการณ์กำลังเกิดตอนนี้ ใช้ Present Continuous: is crying" },
+        { id: 35, part: 3, q: "Lisa ________ her teeth twice a day.", options: ["brush", "brushes", "brushing", "is brushing"], ans: 1, exp: "twice a day เป็นกิจวัตร (Present Simple) ประธาน Lisa เอกพจน์ กริยาลงท้าย -sh เติม -es เป็น brushes" },
+        { id: 36, part: 3, q: "They ________ jeans today because it is school uniform day.", options: ["aren't wearing", "don't wears", "isn't wearing", "doesn't wear"], ans: 0, exp: "มีคำว่า today และประธาน They ในสถานการณ์เฉพาะวันนี้ ใช้ Present Continuous ปฏิเสธ: aren't wearing" },
+        { id: 37, part: 3, q: "My brother ________ TV after dinner every night.", options: ["watch", "watches", "is watching", "watching"], ans: 1, exp: "every night เป็น Present Simple ประธาน My brother เอกพจน์ กริยาลงท้าย -ch เติม -es เป็น watches" },
+        { id: 38, part: 3, q: "What ________ right now? — She is reading a comic book.", options: ["does Anna do", "is Anna doing", "are Anna doing", "Anna is doing"], ans: 1, exp: "ถามด้วย right now ต้องใช้โครงสร้าง Present Continuous คำถาม: is Anna doing" },
+
+        // --- PART 4: READING (39-50) ---
+        { id: 39, part: 4, q: "What is the largest land animal in the world?", options: ["The African giraffe", "The African elephant", "The Asian tiger", "The brown bear"], ans: 1, exp: "ประโยคแรกของบทอ่านระบุชัดเจนว่า 'The African elephant is the largest land animal in the world.'" },
+        { id: 40, part: 4, q: "Where do African elephants live?", options: ["Only in icy oceans", "In high snowy mountains", "In forests, grasslands, and savannas", "Only inside big zoos"], ans: 2, exp: "บทอ่านย่อหน้าที่ 1 บอกว่า 'It lives in forests, grasslands, and savannas in Africa.'" },
+        { id: 41, part: 4, q: "How do elephants' big ears help them?", options: ["They help them fly in the sky.", "They help keep their body cool.", "They help them pick up food.", "They help them drink water."], ans: 1, exp: "บทอ่านบอกว่า 'It has two big ears that help keep its body cool when the weather is hot.'" },
+        { id: 42, part: 4, q: "What is an elephant's long nose called?", options: ["A tail", "A flipper", "A trunk", "A wing"], ans: 2, exp: "บทอ่านระบุว่า 'It also has a very long nose called a trunk.'" },
+        { id: 43, part: 4, q: "What does the word 'herbivores' mean?", options: ["Animals that only eat meat", "Animals that only eat plants", "Animals that live in water", "Animals that sleep all day"], ans: 1, exp: "ในย่อหน้าที่ 2 ให้ความหมายไว้ตรงตัวว่า 'herbivores, which means they only eat plants.'" },
+        { id: 44, part: 4, q: "About how many hours a day do elephants spend eating?", options: ["Six hours", "Ten hours", "Sixteen hours", "Twenty hours"], ans: 2, exp: "บทอ่านบอกว่า 'Every day, they spend about sixteen hours eating grass, leaves, fruits, and tree bark.'" },
+        { id: 45, part: 4, q: "Who is usually the leader of an elephant herd?", options: ["The youngest baby elephant", "The tallest male elephant", "The oldest female elephant", "The fastest runner"], ans: 2, exp: "บทอ่านระบุว่า 'The leader of a herd is usually the oldest female elephant.'" },
+        { id: 46, part: 4, q: "Why do baby elephants stay close to their mothers?", options: ["Because they need help and protection.", "Because they cannot eat leaves yet.", "Because they like swimming in rivers.", "Because they are afraid of big ears."], ans: 0, exp: "ประโยคสุดท้ายของบทอ่านระบุว่า 'because they need help and protection.'" },
+        { id: 47, part: 4, q: "From the time table, what subject does Nida study on Monday from 09:30 to 10:30?", options: ["English", "Math", "Science", "History"], ans: 1, exp: "ดูคอลัมน์ Monday แถวเวลา 09:30 - 10:30 จะตรงกับวิชา Math" },
+        { id: 48, part: 4, q: "On which days does Nida have PE class?", options: ["Monday and Friday", "Tuesday and Thursday", "Wednesday and Friday", "Tuesday and Friday"], ans: 3, exp: "กวาดสายตาหาคำว่า PE ในตาราง จะพบในคอลัมน์ Tuesday (10:30-11:30) และ Friday (12:30-13:30)" },
+        { id: 49, part: 4, q: "What time does Nida have Lunch every day?", options: ["10:30 - 11:30", "11:30 - 12:30", "12:30 - 13:30", "08:30 - 09:30"], ans: 1, exp: "แถว Lunch ของทุกวันอยู่ในช่วงเวลา 11:30 - 12:30" },
+        { id: 50, part: 4, q: "Which subject does Nida study right AFTER Science on Thursday?", options: ["Thai", "Math", "English", "Music"], ans: 2, exp: "วันพฤหัสบดี (Thursday) วิชา Science อยู่ที่ 09:30-10:30 วิชาที่เรียนถัดไปทันที (after) คือ 10:30-11:30 ได้แก่ English" }
+      ],
+
+      2: [
+        // --- PART 1: VOCABULARY (1-12) ---
+        { id: 1, part: 1, q: "The movie actor is not ugly. Many fans think he is very ________.", options: ["handsome", "cold", "wet", "fat"], ans: 0, exp: "ตรงข้ามกับ ugly (ขี้เหร่) สำหรับนักแสดงชายคือ handsome (หล่อ)" },
+        { id: 2, part: 1, q: "She wears shiny gold ________ on her ears for the party.", options: ["glasses", "earrings", "beards", "boots"], ans: 1, exp: "เครื่องประดับที่สวมบนใบหูคือ earrings (ต่างหู)" },
+        { id: 3, part: 1, q: "It is very ________ in July in Thailand when we go to the beach.", options: ["cold", "hot", "fat", "pretty"], ans: 1, exp: "สภาพอากาศเมื่อไปทะเลที่เหมาะสมในตัวเลือกนี้คือ hot (ร้อน)" },
+        { id: 4, part: 1, q: "My cousin has bright ________ hair, just like her mother from Sweden.", options: ["blond", "wet", "thin", "hot"], ans: 0, exp: "สีผมที่พบได้บ่อยในคนสวีเดนและอยู่ในหมวดคำศัพท์คือ blond hair (ผมสีบลอนด์)" },
+        { id: 5, part: 1, q: "He wears brown leather ________ when he hikes in the muddy forest.", options: ["sandals", "boots", "gloves", "caps"], ans: 1, exp: "เดินป่าที่มีโคลนควรใส่ boots (รองเท้าบูทหนัง)" },
+        { id: 6, part: 1, q: "For casual Friday, I wear a clean white ________ and dark pants.", options: ["shirt", "beard", "umbrella", "earring"], ans: 0, exp: "เสื้อที่ใส่คู่กับกางเกงขายาวในวันแต่งตัวสบายๆ คือ shirt (เสื้อเชิ้ต)" },
+        { id: 7, part: 1, q: "The boy wears a red ________ on his head to block the sun.", options: ["sock", "cap", "glove", "jean"], ans: 1, exp: "หมวกที่ใส่บังแดดบนศีรษะคือ cap (หมวกแก๊ป)" },
+        { id: 8, part: 1, q: "Jack and Mike ________ very tall and thin.", options: ["is", "am", "are", "has"], ans: 2, exp: "tall และ thin เป็นคำคุณศัพท์ และประธาน Jack and Mike เป็นพหูพจน์ ใช้ are" },
+        { id: 9, part: 1, q: "Does Emma ________ round glasses?", options: ["is", "are", "have", "has"], ans: 2, exp: "หลัง Does ต้องใช้กริยาช่องที่ 1 รูปเดิม (V.inf) คือ have" },
+        { id: 10, part: 1, q: "When we go to the beach, we usually wear ________ on our feet.", options: ["boots", "sweaters", "sandals", "beanies"], ans: 2, exp: "เมื่อไปชายหาดควรสวม sandals (รองเท้าแตะรัดส้น)" },
+        { id: 11, part: 1, q: "He puts on black ________ before wearing his school shoes.", options: ["hats", "pants", "socks", "shirts"], ans: 2, exp: "สิ่งที่ใส่ก่อนสวมรองเท้านักเรียนคือ socks (ถุงเท้า)" },
+        { id: 12, part: 1, q: "Don't forget your ________! The weather forecast says it will rain.", options: ["umbrella", "glasses", "sandals", "earrings"], ans: 0, exp: "พยากรณ์อากาศบอกว่าฝนจะตก อย่าลืมพก umbrella (ร่ม)" },
+
+        // --- PART 2: CONVERSATION (13-24) ---
+        { id: 13, part: 2, q: "A: What kind of food do you like?<br>B: ________________________", options: ["I like reading comic books.", "I like Japanese sushi and ramen.", "I am wearing a green sweater.", "I go to school at seven."], ans: 1, exp: "ถามว่าชอบอาหารประเภทไหน ต้องตอบชื่ออาหารคือ I like Japanese sushi and ramen." },
+        { id: 14, part: 2, q: "A: What does Nina look like?<br>B: ________________________", options: ["She is pretty with blond hair.", "She studies English every day.", "She likes eating strawberries.", "She is sleeping on the sofa."], ans: 0, exp: "ถามลักษณะภายนอก (look like) ตอบว่า She is pretty with blond hair." },
+        { id: 15, part: 2, q: "A: My hands are so cold today!<br>B: ________________________", options: ["Here, wear these warm gloves.", "Here, take this big umbrella.", "Here, put on these sandals.", "Here, drink some cold water."], ans: 0, exp: "มือหนาวมาก ควรยื่นถุงมืออุ่นๆ (warm gloves) ให้" },
+        { id: 16, part: 2, q: "A: It's really bright and sunny outside.<br>B: ________________________", options: ["You should carry an umbrella.", "You should wear your cap.", "You should wear a thick sweater.", "You should put on warm boots."], ans: 1, exp: "แดดแรงและสว่างจ้า ควรแนะนำให้ใส่หมวกแก๊ป (cap)" },
+        { id: 17, part: 2, q: "A: Is your father wearing a shirt today?<br>B: ________________________", options: ["Yes, he likes shirts.", "No, he is wearing a sweater.", "Yes, he has short hair.", "No, he doesn't like cold."], ans: 1, exp: "ถามด้วย Is your father wearing...? ต้องตอบด้วย is/isn't + wearing คือ No, he is wearing a sweater." },
+        { id: 18, part: 2, q: "A: Do you like hamburgers?<br>B: ________________________", options: ["Yes, I am very hungry.", "No, I don't like fast food.", "Yes, I wear jeans today.", "No, I am playing a game."], ans: 1, exp: "ถามด้วย Do you like...? ตอบด้วย do/don't คือ No, I don't like fast food." },
+        { id: 19, part: 2, q: "A: Which girl is your sister?<br>B: ________________________", options: ["The one wearing blue jeans.", "She goes to bed at nine.", "She likes apples and oranges.", "Her favorite color is pink."], ans: 0, exp: "ถามระบุตัวคน (Which girl) ต้องตอบลักษณะเด่นที่มองเห็นได้คือ The one wearing blue jeans." },
+        { id: 20, part: 2, q: "A: What are you doing right now?<br>B: ________________________", options: ["I study Math on Tuesdays.", "I am writing a letter now.", "I usually play tennis.", "I have two cute dogs."], ans: 1, exp: "ถามด้วย What are you doing right now? ต้องตอบ Present Continuous คือ I am writing a letter now." },
+        { id: 21, part: 2, q: "A: How often does Ben play video games?<br>B: ________________________", options: ["He plays games in his room.", "He is playing games right now.", "He often plays on weekends.", "He likes racing video games."], ans: 2, exp: "ถามความถี่ (How often) ตอบด้วย Adverb of frequency คือ He often plays on weekends." },
+        { id: 22, part: 2, q: "A: Oh no! My socks are all wet!<br>B: ________________________", options: ["I wear sandals when it rains.", "I always wear a beanie.", "I like eating hot noodle soup.", "My sister has gold earrings."], ans: 0, exp: "เป็นบทสนทนาตรงจากหนังสือเรียนเรื่องรองเท้าเปียกเมื่อฝนตก จึงแนะนำ I wear sandals when it rains." },
+        { id: 23, part: 2, q: "A: Does your dog have long ears?<br>B: ________________________", options: ["Yes, it is very happy.", "Yes, it has very long ears.", "No, it likes eating meat.", "No, it is sleeping now."], ans: 1, exp: "ถามว่าหมาของคุณมีหูยาวไหม (have) ตอบตรงตัวว่า Yes, it has very long ears." },
+        { id: 24, part: 2, q: "A: What does Tom want for lunch?<br>B: ________________________", options: ["He wants a bowl of noodles.", "He is walking to the shop.", "He is handsome and thin.", "He wears a white shirt."], ans: 0, exp: "ถามว่าอยากกินอะไรเป็นมื้อเที่ยง ตอบชื่ออาหารคือ He wants a bowl of noodles." },
+
+        // --- PART 3: GRAMMAR (25-38) ---
+        { id: 25, part: 3, q: "I ________ drink milk before bed because I want to be strong.", options: ["never", "always", "seldom", "rarely"], ans: 1, exp: "เพราะอยากแข็งแรง จึงดื่มนมเป็นประจำ ใช้ always (สม่ำเสมอ)" },
+        { id: 26, part: 3, q: "My classmates ________ happy when the teacher cancels the quiz.", options: ["are usually", "usually are", "is usually", "usually is"], ans: 0, exp: "ประธาน My classmates เป็นพหูพจน์ ใช้ are และวาง usually ไว้หลัง verb to be เป็น are usually" },
+        { id: 27, part: 3, q: "The sun ________ in the east every morning.", options: ["rise", "rises", "is rising", "rising"], ans: 1, exp: "ความจริงตามธรรมชาติ (Present Simple) ประธาน The sun เอกพจน์ ใช้ rises" },
+        { id: 28, part: 3, q: "Look at the sky! It ________ very hard right now.", options: ["rain", "rains", "is raining", "are raining"], ans: 2, exp: "มีคำว่า Look! และ right now ใช้ Present Continuous กับประธาน It เป็น is raining" },
+        { id: 29, part: 3, q: "Ben and I ________ soccer at the park at the moment.", options: ["play", "plays", "is playing", "are playing"], ans: 3, exp: "at the moment = ตอนนี้ ประธาน Ben and I เป็นพหูพจน์ ใช้ are playing" },
+        { id: 30, part: 3, q: "She ________ her bedroom on Sunday mornings.", options: ["cleans often", "often cleans", "is often", "often is"], ans: 1, exp: "Adverb of frequency (often) ต้องวางไว้หน้ากริยาแท้ (cleans) คือ often cleans" },
+        { id: 31, part: 3, q: "________ your parents work in a hospital?", options: ["Do", "Does", "Is", "Are"], ans: 0, exp: "ประธาน your parents (พ่อแม่) เป็นพหูพจน์ ในประโยคคำถาม Present Simple ใช้ Do" },
+        { id: 32, part: 3, q: "Quiet, please! The students ________ an English exam now.", options: ["take", "takes", "is taking", "are taking"], ans: 3, exp: "Quiet, please! และ now บอกว่ากำลังสอบอยู่ ประธานพหูพจน์ใช้ are taking" },
+        { id: 33, part: 3, q: "He ________ eat pork because he is vegetarian.", options: ["don't", "doesn't", "isn't", "aren't"], ans: 1, exp: "ประธาน He เป็นเอกพจน์ ปฏิเสธของ Present Simple ที่มีกริยาแท้ eat ใช้ doesn't" },
+        { id: 34, part: 3, q: "Wait for me! I ________ my shoes right now.", options: ["tie", "ties", "am tying", "are tying"], ans: 2, exp: "Wait for me! และ right now ใช้ Present Continuous ประธาน I ใช้ am tying" },
+        { id: 35, part: 3, q: "Emma ________ to school by bicycle every day.", options: ["go", "goes", "going", "is going"], ans: 1, exp: "every day เป็น Present Simple ประธาน Emma เอกพจน์ กริยา go เติม -es เป็น goes" },
+        { id: 36, part: 3, q: "We ________ TV right now; we are doing our homework.", options: ["aren't watching", "don't watches", "isn't watching", "doesn't watch"], ans: 0, exp: "กำลังทำการบ้านอยู่ จึงไม่ได้ดูทีวีตอนนี้ (Present Continuous ปฏิเสธ) กับ We ใช้ aren't watching" },
+        { id: 37, part: 3, q: "A bird ________ two wings to fly in the sky.", options: ["have", "has", "having", "is having"], ans: 1, exp: "ความจริงทั่วไป ประธาน A bird เอกพจน์ ใช้ has" },
+        { id: 38, part: 3, q: "Why ________ you wearing a jacket? It is very hot!", options: ["do", "does", "is", "are"], ans: 3, exp: "มี V.-ing (wearing) ตามหลัง จึงเป็น Present Continuous กับประธาน you ใช้ are" },
+
+        // --- PART 4: READING (39-50) ---
+        { id: 39, part: 4, q: "Where do emperor penguins live?", options: ["In the African savanna", "In Antarctica", "In tropical forests", "In hot deserts"], ans: 1, exp: "บทอ่านระบุชัดเจนว่า 'It lives in Antarctica, one of the coldest places on Earth.'" },
+        { id: 40, part: 4, q: "What colors are an emperor penguin's body?", options: ["Brown and gray", "Green and blue", "Black, white, yellow, and orange", "Red, pink, and purple"], ans: 2, exp: "บทอ่านระบุว่ามีหลังสีดำ ท้องสีขาว และมีแต้มสีเหลืองกับส้มบริเวณคอ" },
+        { id: 41, part: 4, q: "How do penguins use their wings?", options: ["To fly high in the sky", "To swim fast under water", "To dig holes in the snow", "To pick up heavy rocks"], ans: 1, exp: "บทอ่านบอกว่า 'their strong wings work like flippers to help them swim very fast under the icy water.'" },
+        { id: 42, part: 4, q: "What do penguins eat?", options: ["Grass, leaves, and fruit", "Fish, squid, and krill", "Apples, bananas, and nuts", "Bread, rice, and noodles"], ans: 1, exp: "ย่อหน้าที่ 2 บอกว่า 'Penguins eat seafood such as fish, squid, and small sea animals called krill.'" },
+        { id: 43, part: 4, q: "What keeps penguins warm in freezing winds?", options: ["Long legs and big ears", "A thick jacket and boots", "Thick feathers and a layer of fat", "Sitting near a warm fire"], ans: 2, exp: "บทอ่านระบุว่า 'They have thick feathers and a layer of fat under their skin to keep them warm'" },
+        { id: 44, part: 4, q: "Who keeps the egg warm for about two months?", options: ["The mother penguin", "The father penguin", "The oldest female friend", "Both parents every hour"], ans: 1, exp: "บทอ่านบอกว่า 'The father keeps the egg warm on top of his feet for about two months'" },
+        { id: 45, part: 4, q: "Where does the mother penguin go while the father keeps the egg warm?", options: ["To sleep on the ice", "To the ocean to find food", "To build a warm nest", "To fly to another country"], ans: 1, exp: "บทอ่านระบุว่า 'while the mother goes to the ocean to find food.'" },
+        { id: 46, part: 4, q: "What happens when the baby chick hatches?", options: ["Only the mother feeds it.", "Only the father feeds it.", "It swims away alone.", "Both parents take turns feeding it."], ans: 3, exp: "ประโยคสุดท้ายระบุว่า 'When the chick hatches, both parents take turns feeding it.'" },
+        { id: 47, part: 4, q: "From the time table, what does Ton do on Saturday at 09:00 - 10:30?", options: ["Swimming", "English Club", "Math Tutor", "Badminton"], ans: 1, exp: "ดูคอลัมน์ Saturday แถวเวลา 09:00 - 10:30 จะตรงกับ English Club" },
+        { id: 48, part: 4, q: "On which day does Ton go to Drawing Class?", options: ["Saturday morning", "Sunday morning", "Saturday afternoon", "Sunday afternoon"], ans: 1, exp: "Drawing Class อยู่ในคอลัมน์ Sunday เวลา 10:30 - 12:00 (เช้าวันอาทิตย์)" },
+        { id: 49, part: 4, q: "What activity does Ton do right AFTER Lunch Break on Sunday?", options: ["Badminton", "Play Guitar", "Read at Library", "Watch a Movie"], ans: 2, exp: "วันอาทิตย์ (Sunday) หลัง Lunch Break (12:00-13:00) คือช่วง 13:00-14:30 ได้แก่ Read at Library" },
+        { id: 50, part: 4, q: "What time does Ton play guitar on Saturday?", options: ["10:30 - 12:00", "12:00 - 13:00", "13:00 - 14:30", "14:30 - 16:00"], ans: 3, exp: "คอลัมน์ Saturday กิจกรรม Play Guitar อยู่ในช่วงเวลา 14:30 - 16:00" }
+      ]
+    };
+
+    const PART_META = {
+      1: { name: "Part 1: Vocabulary", thai: "คำศัพท์", color: "blue", icon: "fa-spell-check", range: "ข้อ 1–12", total: 12, tip: "ทบทวนคำศัพท์ 3 หมวด (รูปร่างลักษณะ, เครื่องแต่งกาย, สภาพอากาศ) และกฎการใช้ have/has (+คำนาม) กับ is/am/are (+คำคุณศัพท์)" },
+      2: { name: "Part 2: Conversation", thai: "บทสนทนา", color: "teal", icon: "fa-comments", range: "ข้อ 13–24", total: 12, tip: "ฝึกจับคู่คำถามขึ้นต้นด้วย What food / What does...look like / Does / Are ให้ตรงกับคำตอบ และทบทวนการแนะนำเสื้อผ้าตามอากาศ" },
+      3: { name: "Part 3: Grammar", thai: "ไวยากรณ์", color: "indigo", icon: "fa-code-branch", range: "ข้อ 25–38", total: 14, tip: "แยกให้ออกระหว่าง Present Simple (กิจวัตร/ความถี่) กับ Present Continuous (กำลังทำอยู่ตอนนี้: is/am/are + V.-ing) และตำแหน่ง Adverb of frequency" },
+      4: { name: "Part 4: Reading", thai: "การอ่านจับใจความ", color: "amber", icon: "fa-glasses", range: "ข้อ 39–50", total: 12, tip: "ฝึกเทคนิค Scanning หาคำสำคัญในบทอ่านเรื่องสัตว์ และการไล่แถว-คอลัมน์ในตารางเวลา Time table โดยระวังคำว่า before/after" }
+    };
+
+    // =========================================================
+    // APP STATE
+    // =========================================================
+    let currentSet = 1;
+    let userAnswers = {
+      1: {}, // { questionId: selectedOptionIndex }
+      2: {}
+    };
+    let guideOpen = true;
+
+    // =========================================================
+    // UI LOGIC
+    // =========================================================
+    function toggleStudyGuide() {
+      const content = document.getElementById("guide-content");
+      const icon = document.getElementById("guide-toggle-icon");
+      guideOpen = !guideOpen;
+      if (guideOpen) {
+        content.style.display = "block";
+        icon.style.transform = "rotate(0deg)";
+      } else {
+        content.style.display = "none";
+        icon.style.transform = "rotate(180deg)";
+      }
+    }
+
+    function switchSet(setNum) {
+      currentSet = setNum;
+      const b1 = document.getElementById("btn-set-1");
+      const b2 = document.getElementById("btn-set-2");
+      if (setNum === 1) {
+        b1.className = "px-3.5 py-2 rounded-lg text-sm font-heading font-medium transition-all bg-white text-[#1e3a5f] shadow";
+        b2.className = "px-3.5 py-2 rounded-lg text-sm font-heading font-medium transition-all bg-white/15 hover:bg-white/25 text-white border border-white/25";
+      } else {
+        b2.className = "px-3.5 py-2 rounded-lg text-sm font-heading font-medium transition-all bg-white text-[#1e3a5f] shadow";
+        b1.className = "px-3.5 py-2 rounded-lg text-sm font-heading font-medium transition-all bg-white/15 hover:bg-white/25 text-white border border-white/25";
+      }
+      renderExam();
+      updateDashboard();
+    }
+
+    function openResetModal() {
+      document.getElementById("reset-modal-set-name").textContent = `ชุดที่ ${currentSet}`;
+      const modal = document.getElementById("reset-modal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeResetModal() {
+      const modal = document.getElementById("reset-modal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    function confirmReset() {
+      userAnswers[currentSet] = {};
+      closeResetModal();
+      renderExam();
+      updateDashboard();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function selectAnswer(qId, optIdx) {
+      // Immediate answer locking: ignore if already answered
+      if (userAnswers[currentSet][qId] !== undefined) return;
+      userAnswers[currentSet][qId] = optIdx;
+
+      const question = EXAM_DATA[currentSet].find(q => q.id === qId);
+      const isCorrect = optIdx === question.ans;
+      const letters = ["a", "b", "c", "d"];
+
+      // Update buttons for this question without re-rendering whole page
+      letters.forEach((_, idx) => {
+        const btn = document.getElementById(`q-${qId}-opt-${idx}`);
+        if (!btn) return;
+        btn.disabled = true;
+        btn.classList.remove("hover:bg-sky-50", "hover:border-sky-300", "bg-white", "border-slate-200");
+
+        if (idx === question.ans) {
+          btn.className = "choice-btn w-full text-left px-4 py-3 rounded-xl border-2 border-emerald-500 bg-emerald-50 text-emerald-900 font-medium flex items-center gap-3 cursor-default";
+          btn.querySelector(".badge").className = "badge w-7 h-7 rounded-lg bg-emerald-500 text-white font-heading font-bold text-sm flex items-center justify-center shrink-0";
+        } else if (idx === optIdx && !isCorrect) {
+          btn.className = "choice-btn w-full text-left px-4 py-3 rounded-xl border-2 border-rose-500 bg-rose-50 text-rose-900 font-medium flex items-center gap-3 cursor-default";
+          btn.querySelector(".badge").className = "badge w-7 h-7 rounded-lg bg-rose-500 text-white font-heading font-bold text-sm flex items-center justify-center shrink-0";
+        } else {
+          btn.className = "choice-btn w-full text-left px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 text-slate-400 flex items-center gap-3 cursor-default opacity-80";
+          btn.querySelector(".badge").className = "badge w-7 h-7 rounded-lg bg-slate-200 text-slate-500 font-heading font-bold text-sm flex items-center justify-center shrink-0";
+        }
+      });
+
+      // Show explanation box immediately
+      const expBox = document.getElementById(`q-${qId}-exp`);
+      if (expBox) {
+        expBox.classList.remove("hidden");
+        expBox.className = `mt-3 p-3.5 rounded-xl border text-sm ${isCorrect ? "bg-emerald-50 border-emerald-200 text-emerald-900" : "bg-rose-50 border-rose-200 text-rose-900"}`;
+        expBox.innerHTML = `
+          <div class="font-heading font-bold mb-1 flex items-center gap-1.5">
+            <i class="fa-solid ${isCorrect ? "fa-circle-check text-emerald-600" : "fa-circle-xmark text-rose-600"}"></i>
+            ${isCorrect ? "ตอบถูกต้อง!" : `ยังไม่ถูกนะครับ (เฉลยที่ถูกต้องคือข้อ ${letters[question.ans]})`}
+          </div>
+          <p class="leading-relaxed">${question.exp}</p>
+        `;
+      }
+
+      updateDashboard();
+    }
+
+    function renderReadingBox(setNum, type) {
+      const ctx = READING_CONTEXT[setNum];
+      if (type === "animal") {
+        const paragraphs = ctx.animalPassage.split("\n\n").map(p => `<p class="mb-3 last:mb-0">${p}</p>`).join("");
+        return `
+          <div class="mb-5 p-5 rounded-2xl bg-amber-50 border border-amber-200 shadow-sm">
+            <div class="flex items-center gap-2 text-amber-900 font-heading font-bold text-base mb-3">
+              <i class="fa-solid fa-paw text-amber-600"></i> ${ctx.animalTitle}
+            </div>
+            <div class="bg-white p-4 rounded-xl border border-amber-100 text-slate-700 leading-relaxed text-sm sm:text-base">
+              ${paragraphs}
+            </div>
+          </div>
+        `;
+      } else {
+        const th = ctx.tableHeaders.map(h => `<th class="px-3 py-2.5 text-left font-heading font-semibold text-white whitespace-nowrap">${h}</th>`).join("");
+        const tr = ctx.tableRows.map((row, rIdx) => {
+          const tds = row.map((cell, cIdx) => `<td class="px-3 py-2.5 border-t border-slate-200 ${cIdx === 0 ? "font-semibold text-[#1e3a5f] bg-slate-50 whitespace-nowrap" : "text-slate-700"}">${cell}</td>`).join("");
+          return `<tr class="${rIdx % 2 === 1 ? "bg-slate-50/50" : "bg-white"}">${tds}</tr>`;
+        }).join("");
+        return `
+          <div class="mt-6 mb-5 p-5 rounded-2xl bg-sky-50 border border-sky-200 shadow-sm">
+            <div class="flex items-center gap-2 text-[#1e3a5f] font-heading font-bold text-base mb-3">
+              <i class="fa-solid fa-calendar-days text-sky-600"></i> ${ctx.tableTitle}
+            </div>
+            <div class="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+              <table class="w-full text-sm">
+                <thead class="bg-[#1e3a5f]"><tr>${th}</tr></thead>
+                <tbody>${tr}</tbody>
+              </table>
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    function renderExam() {
+      const container = document.getElementById("exam-container");
+      const questions = EXAM_DATA[currentSet];
+      const answers = userAnswers[currentSet];
+      const letters = ["a", "b", "c", "d"];
+
+      const colorMap = {
+        blue: "from-blue-600 to-blue-700",
+        teal: "from-teal-600 to-teal-700",
+        indigo: "from-indigo-600 to-indigo-700",
+        amber: "from-amber-500 to-amber-600"
+      };
+
+      let html = "";
+      [1, 2, 3, 4].forEach(partNum => {
+        const meta = PART_META[partNum];
+        const partQuestions = questions.filter(q => q.part === partNum);
+
+        html += `
+          <section id="part-${partNum}" class="space-y-4">
+            <div class="rounded-2xl bg-gradient-to-r ${colorMap[meta.color]} text-white px-5 py-4 shadow-sm flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center shrink-0">
+                  <i class="fa-solid ${meta.icon} text-lg"></i>
+                </div>
+                <div>
+                  <h2 class="font-heading font-bold text-lg">${meta.name} (${meta.thai})</h2>
+                  <p class="text-xs text-white/90">${meta.range} • จำนวน ${meta.total} ข้อ</p>
+                </div>
+              </div>
+              <span class="text-xs font-heading bg-white/20 px-3 py-1 rounded-full self-start sm:self-center">ชุดที่ ${currentSet}</span>
+            </div>
+        `;
+
+        if (partNum === 4) {
+          html += renderReadingBox(currentSet, "animal");
+        }
+
+        partQuestions.forEach(item => {
+          if (partNum === 4 && item.id === 47) {
+            html += renderReadingBox(currentSet, "table");
+          }
+
+          const chosen = answers[item.id];
+          const isAnswered = chosen !== undefined;
+          const isCorrect = isAnswered && chosen === item.ans;
+
+          const optionsHtml = item.options.map((opt, idx) => {
+            let btnClass = "choice-btn w-full text-left px-4 py-3 rounded-xl border border-slate-200 bg-white hover:bg-sky-50 hover:border-sky-300 text-slate-700 flex items-center gap-3";
+            let badgeClass = "badge w-7 h-7 rounded-lg bg-slate-100 text-slate-600 font-heading font-bold text-sm flex items-center justify-center shrink-0";
+
+            if (isAnswered) {
+              if (idx === item.ans) {
+                btnClass = "choice-btn w-full text-left px-4 py-3 rounded-xl border-2 border-emerald-500 bg-emerald-50 text-emerald-900 font-medium flex items-center gap-3 cursor-default";
+                badgeClass = "badge w-7 h-7 rounded-lg bg-emerald-500 text-white font-heading font-bold text-sm flex items-center justify-center shrink-0";
+              } else if (idx === chosen && !isCorrect) {
+                btnClass = "choice-btn w-full text-left px-4 py-3 rounded-xl border-2 border-rose-500 bg-rose-50 text-rose-900 font-medium flex items-center gap-3 cursor-default";
+                badgeClass = "badge w-7 h-7 rounded-lg bg-rose-500 text-white font-heading font-bold text-sm flex items-center justify-center shrink-0";
+              } else {
+                btnClass = "choice-btn w-full text-left px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 text-slate-400 flex items-center gap-3 cursor-default opacity-80";
+                badgeClass = "badge w-7 h-7 rounded-lg bg-slate-200 text-slate-500 font-heading font-bold text-sm flex items-center justify-center shrink-0";
+              }
+            }
+
+            return `
+              <button id="q-${item.id}-opt-${idx}" onclick="selectAnswer(${item.id}, ${idx})" ${isAnswered ? "disabled" : ""} class="${btnClass}">
+                <span class="${badgeClass}">${letters[idx]}</span>
+                <span class="text-sm sm:text-base">${opt}</span>
+              </button>
+            `;
+          }).join("");
+
+          const expHtml = isAnswered
+            ? `<div id="q-${item.id}-exp" class="mt-3 p-3.5 rounded-xl border text-sm ${isCorrect ? "bg-emerald-50 border-emerald-200 text-emerald-900" : "bg-rose-50 border-rose-200 text-rose-900"}">
+                 <div class="font-heading font-bold mb-1 flex items-center gap-1.5">
+                   <i class="fa-solid ${isCorrect ? "fa-circle-check text-emerald-600" : "fa-circle-xmark text-rose-600"}"></i>
+                   ${isCorrect ? "ตอบถูกต้อง!" : `ยังไม่ถูกนะครับ (เฉลยที่ถูกต้องคือข้อ ${letters[item.ans]})`}
+                 </div>
+                 <p class="leading-relaxed">${item.exp}</p>
+               </div>`
+            : `<div id="q-${item.id}-exp" class="hidden"></div>`;
+
+          html += `
+            <article class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
+              <div class="flex items-start gap-3 mb-4">
+                <span class="w-8 h-8 rounded-lg bg-sky-100 text-[#1e3a5f] font-heading font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">${item.id}</span>
+                <div class="text-slate-800 font-medium text-base leading-relaxed">${item.q}</div>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                ${optionsHtml}
+              </div>
+              ${expHtml}
+            </article>
+          `;
+        });
+
+        html += `</section>`;
+      });
+
+      container.innerHTML = html;
+    }
+
+    function updateDashboard() {
+      const questions = EXAM_DATA[currentSet];
+      const answers = userAnswers[currentSet];
+      const answeredCount = Object.keys(answers).length;
+
+      let totalCorrect = 0;
+      const partStats = {
+        1: { correct: 0, answered: 0, total: PART_META[1].total },
+        2: { correct: 0, answered: 0, total: PART_META[2].total },
+        3: { correct: 0, answered: 0, total: PART_META[3].total },
+        4: { correct: 0, answered: 0, total: PART_META[4].total }
+      };
+
+      questions.forEach(q => {
+        if (answers[q.id] !== undefined) {
+          partStats[q.part].answered++;
+          if (answers[q.id] === q.ans) {
+            totalCorrect++;
+            partStats[q.part].correct++;
+          }
+        }
+      });
+
+      const pct = Math.round((totalCorrect / 50) * 100);
+      const progressPct = Math.round((answeredCount / 50) * 100);
+
+      // Update Sticky Header
+      document.getElementById("progress-text").textContent = `${answeredCount} / 50 ข้อ`;
+      document.getElementById("score-text").textContent = `${totalCorrect} คะแนน`;
+      document.getElementById("progress-bar").style.width = `${progressPct}%`;
+
+      // Update Result Section
+      document.getElementById("result-set-label").textContent = `ชุดที่ ${currentSet}`;
+      document.getElementById("total-score-val").textContent = totalCorrect;
+      document.getElementById("total-percent-val").textContent = `${pct}%`;
+
+      // Incomplete Banner
+      const banner = document.getElementById("incomplete-banner");
+      const incompleteText = document.getElementById("incomplete-text");
+      if (answeredCount < 50) {
+        banner.className = "p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-sm flex items-center gap-2.5";
+        incompleteText.textContent = `คุณทำไปแล้ว ${answeredCount} จาก 50 ข้อ กรุณาทำข้อสอบให้ครบเพื่อดูเกรดและการวิเคราะห์ที่แม่นยำที่สุด (สามารถดูผลเบื้องต้นได้ตลอดเวลา)`;
+      } else {
+        banner.className = "p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm flex items-center gap-2.5";
+        incompleteText.textContent = `ยอดเยี่ยม! คุณทำข้อสอบชุดที่ ${currentSet} ครบทั้ง 50 ข้อเรียบร้อยแล้ว ดูผลวิเคราะห์ด้านล่างได้เลยครับ`;
+      }
+
+      // Grade & Tutor Message
+      let grade = "-";
+      let gradeLabel = "กำลังรอการทำข้อสอบ";
+      let tutorMsg = "เริ่มต้นทำข้อสอบได้เลยครับ! อ่านโจทย์ให้ละเอียดและใช้เทคนิคจาก Study Guide ด้านบนมาช่วยวิเคราะห์นะครับ";
+
+      if (answeredCount > 0) {
+        if (pct >= 80) {
+          grade = "A (4.0)";
+          gradeLabel = "ดีเยี่ยม (Excellent)";
+          tutorMsg = "เก่งมากครับ! พื้นฐานภาษาอังกฤษของคุณแข็งแรงมาก พร้อมสำหรับการสอบกลางภาคแน่นอน รักษาความสม่ำเสมอไว้นะครับ";
+        } else if (pct >= 70) {
+          grade = "B (3.0)";
+          gradeLabel = "ดี (Good)";
+          tutorMsg = "ทำได้ดีมากครับ! มีความเข้าใจเนื้อหาส่วนใหญ่แล้ว เหลือเก็บรายละเอียดเล็กๆ น้อยๆ ในพาร์ทที่ยังพลาดอีกนิดเดียวจะได้เต็มครับ";
+        } else if (pct >= 60) {
+          grade = "C (2.0)";
+          gradeLabel = "ปานกลาง (Fair)";
+          tutorMsg = "มาถูกทางแล้วครับ! ลองดูบทวิเคราะห์จุดอ่อนด้านล่างแล้วกลับไปทบทวน Study Guide เฉพาะพาร์ทที่ยังได้ไม่ถึง 70% นะครับ";
+        } else if (pct >= 50) {
+          grade = "D (1.0)";
+          gradeLabel = "พอใช้ (Needs Practice)";
+          tutorMsg = "สู้ๆ นะครับ! เริ่มต้นได้ดีแล้ว แนะนำให้อ่านเฉลยทีละข้ออย่างตั้งใจ และลองทำชุดที่ 2 เพื่อฝึกความชำนาญเพิ่มครับ";
+        } else {
+          grade = "ต้องปรับปรุง";
+          gradeLabel = "ควรทบทวนเพิ่มเติม";
+          tutorMsg = "ไม่ต้องกังวลนะครับ การฝึกซ้อมคือจุดเริ่มต้นของความเก่ง ลองเปิดอ่าน Study Guide ด้านบนอีกครั้งแล้วค่อยๆ ทบทวนคำศัพท์และโครงสร้างทีละพาร์ทครับ";
+        }
+      }
+
+      document.getElementById("grade-val").textContent = grade;
+      document.getElementById("grade-label").textContent = gradeLabel;
+      document.getElementById("tutor-message").textContent = tutorMsg;
+
+      // Render Part Breakdown Bars
+      const barsContainer = document.getElementById("part-bars");
+      let barsHtml = "";
+      const weakParts = [];
+
+      [1, 2, 3, 4].forEach(p => {
+        const meta = PART_META[p];
+        const st = partStats[p];
+        const partPct = Math.round((st.correct / st.total) * 100);
+        const isWeak = st.answered > 0 && partPct < 70;
+        if (isWeak) weakParts.push({ meta, partPct, st });
+
+        const barColor = partPct >= 70 ? "bg-emerald-500" : partPct >= 50 ? "bg-amber-500" : "bg-rose-500";
+        const badgeHtml = st.answered === 0
+          ? `<span class="text-xs px-2 py-0.5 rounded-full bg-slate-100 text-slate-500">ยังไม่เริ่ม</span>`
+          : isWeak
+            ? `<span class="text-xs px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 font-semibold">ควรทบทวน (&lt;70%)</span>`
+            : `<span class="text-xs px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-semibold">ผ่านเกณฑ์ดี</span>`;
+
+        barsHtml += `
+          <div class="p-3.5 rounded-xl border ${isWeak ? "border-rose-200 bg-rose-50/40" : "border-slate-200 bg-slate-50/40"}">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2 text-sm">
+              <div class="font-heading font-semibold text-slate-800 flex items-center gap-2">
+                <i class="fa-solid ${meta.icon} text-sky-600"></i>
+                ${meta.name} (${meta.thai})
+                ${badgeHtml}
+              </div>
+              <div class="font-heading font-bold text-[#1e3a5f]">
+                ${st.correct} / ${st.total} <span class="text-slate-500 font-normal">(${partPct}%)</span>
+              </div>
+            </div>
+            <div class="w-full h-3 bg-slate-200 rounded-full overflow-hidden">
+              <div class="${barColor} h-3 rounded-full transition-all duration-500" style="width: ${partPct}%"></div>
+            </div>
+          </div>
+        `;
+      });
+      barsContainer.innerHTML = barsHtml;
+
+      // Render Weakness Analysis
+      const weaknessBox = document.getElementById("weakness-box");
+      const weaknessContent = document.getElementById("weakness-content");
+
+      if (answeredCount === 0) {
+        weaknessBox.className = "p-5 rounded-2xl bg-slate-50 border border-slate-200";
+        weaknessContent.innerHTML = `<p>ทำข้อสอบให้ครบทุกพาร์ท ระบบจะไฮไลต์หัวข้อที่ได้คะแนนต่ำกว่า 70% พร้อมคำแนะนำการทบทวนเฉพาะจุดให้ทันทีครับ</p>`;
+      } else if (weakParts.length === 0) {
+        weaknessBox.className = "p-5 rounded-2xl bg-emerald-50 border border-emerald-200";
+        weaknessContent.innerHTML = `<p class="text-emerald-800 font-medium"><i class="fa-solid fa-trophy text-amber-500 mr-1.5"></i>ยอดเยี่ยมมาก! ยังไม่พบจุดอ่อนที่ต่ำกว่าเกณฑ์ 70% ในพาร์ทที่คุณทำไปแล้ว ลองสลับไปทำข้อสอบอีกชุดเพื่อเพิ่มความมั่นใจก่อนสอบจริงได้เลยครับ</p>`;
+      } else {
+        weaknessBox.className = "p-5 rounded-2xl bg-rose-50 border border-rose-200";
+        const items = weakParts.map(w => `
+          <li class="p-3 rounded-xl bg-white border border-rose-200">
+            <div class="font-heading font-bold text-rose-700 mb-1">
+              <i class="fa-solid fa-circle-exclamation mr-1"></i> ${w.meta.name} (${w.meta.thai}) — ได้ ${w.st.correct}/${w.st.total} (${w.partPct}%)
+            </div>
+            <p class="text-slate-700 text-sm"><strong>คำแนะนำ:</strong> ${w.meta.tip}</p>
+          </li>
+        `).join("");
+        weaknessContent.innerHTML = `
+          <p class="text-rose-800 font-medium mb-2">พบหัวข้อที่ควรทบทวนเพิ่มเติม (คะแนนต่ำกว่า 70%):</p>
+          <ul class="space-y-2.5">${items}</ul>
+        `;
+      }
+    }
+
+    function scrollToAnalysis(highlight = false) {
+      updateDashboard();
+      const el = document.getElementById("result-section");
+      el.scrollIntoView({ behavior: "smooth" });
+      if (highlight) {
+        el.classList.add("ring-4", "ring-sky-300");
+        setTimeout(() => el.classList.remove("ring-4", "ring-sky-300"), 1200);
+      }
+    }
+
+    // Initialize on Load
+    window.addEventListener("DOMContentLoaded", () => {
+      renderExam();
+      updateDashboard();
+    });
+  </script>
+</body>
+</html>
