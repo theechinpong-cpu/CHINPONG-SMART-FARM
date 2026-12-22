@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ข้อสอบวิทยาศาสตร์ ป.4 กลางเทอม 2 - พระจอมเกล้าติวเตอร์</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --card: #ffffff;
+      --primary: #1d4ed8;
+      --primary-dark: #1e3a8a;
+      --accent: #0ea5e9;
+      --ok-bg: #ecfdf5;
+      --ok-bd: #10b981;
+      --bad-bg: #fef2f2;
+      --bad-bd: #ef4444;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Sarabun", "Noto Sans Thai", system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+    }
+    header {
+      background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+      color: #fff;
+      padding: 28px 20px;
+      text-align: center;
+    }
+    header h1 { margin: 0 0 6px; font-size: 1.75rem; }
+    header p { margin: 0; opacity: 0.92; }
+    .container {
+      max-width: 960px;
+      margin: 24px auto 60px;
+      padding: 0 16px;
+    }
+    .status-bar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(255,255,255,0.96);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      box-shadow: 0 4px 14px rgba(15,23,42,0.06);
+    }
+    .btn {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 8px;
+      font-size: 0.98rem;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .btn:hover { background: var(--primary-dark); }
+    .btn-secondary {
+      background: #e2e8f0;
+      color: var(--text);
+    }
+    .q-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      margin-bottom: 16px;
+      box-shadow: 0 2px 8px rgba(15,23,42,0.04);
+    }
+    .q-meta {
+      display: inline-block;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--primary-dark);
+      background: #dbeafe;
+      padding: 2px 10px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+    .q-text { font-size: 1.06rem; font-weight: 600; margin-bottom: 12px; }
+    .choices { display: grid; gap: 8px; }
+    .choice-btn {
+      text-align: left;
+      background: #f8fafc;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 0.98rem;
+      cursor: pointer;
+      transition: 0.15s ease;
+    }
+    .choice-btn:hover { border-color: var(--primary); background: #eff6ff; }
+    .choice-btn.correct { background: var(--ok-bg); border-color: var(--ok-bd); font-weight: 700; }
+    .choice-btn.wrong { background: var(--bad-bg); border-color: var(--bad-bd); }
+    .explanation {
+      display: none;
+      margin-top: 12px;
+      padding: 14px;
+      border-radius: 10px;
+      background: #f1f5f9;
+      border-left: 4px solid var(--accent);
+      font-size: 0.95rem;
+    }
+    #summary-panel {
+      display: none;
+      background: var(--card);
+      border: 2px solid var(--primary);
+      border-radius: 16px;
+      padding: 24px;
+      margin-top: 28px;
+    }
+    .topic-row { margin: 10px 0; }
+    .bar-bg {
+      height: 12px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 4px;
+    }
+    .bar-fill {
+      height: 100%;
+      background: var(--primary);
+      width: 0%;
+      transition: width 0.4s ease;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>พระจอมเกล้าติวเตอร์ — ข้อสอบกลางภาคเรียนที่ 2</h1>
+    <p>วิชาวิทยาศาสตร์ ชั้นประถมศึกษาปีที่ 4 | จำนวน 40 ข้อ | เฉลยและวิเคราะห์จุดอ่อนทันที</p>
+  </header>
+
+  <div class="container">
+    <div class="status-bar">
+      <div>
+        ทำแล้ว: <strong id="answered-count">0</strong> / 40 ข้อ &nbsp;|&nbsp;
+        คะแนนสะสม: <strong id="score-count">0</strong> / 40
+      </div>
+      <div>
+        <button class="btn" id="finish-btn" onclick="showSummary(true)">สรุปผลและวิเคราะห์จุดอ่อน</button>
+        <button class="btn btn-secondary" onclick="resetExam()">เริ่มทำใหม่</button>
+      </div>
+    </div>
+
+    <div id="exam-container"></div>
+
+    <div id="summary-panel">
+      <h2>ผลการสอบและการวิเคราะห์จุดอ่อนรายด้าน</h2>
+      <p id="overall-result"></p>
+      <div id="topic-breakdown"></div>
+      <div id="weak-advice" style="margin-top:16px;"></div>
+    </div>
+  </div>
+
+  <script>
+    const TOPICS = {
+      matter: "สสารและการเปลี่ยนสถานะ",
+      astro: "ระบบสุริยะและอวกาศ",
+      force: "แรงโน้มถ่วงและแรงลัพธ์"
+    };
+
+    const QUESTIONS = [
+      // 1-14: สสารและการเปลี่ยนสถานะ
+      { topic: "matter", q: "ข้อใดอธิบายสมบัติของ 'ของเหลว' ได้ถูกต้องที่สุด", choices: ["มีรูปร่างและปริมาตรคงที่", "มีรูปร่างเปลี่ยนไปตามภาชนะ แต่ปริมาตรคงที่", "มีรูปร่างและปริมาตรเปลี่ยนไปตามภาชนะ", "ฟุ้งกระจายเต็มภาชนะได้เสมอ"], ans: 1, exp: "ของเหลวมีแรงยึดเหนี่ยวระหว่างอนุภาคน้อยกว่าของแข็ง จึงเปลี่ยนรูปร่างตามภาชนะได้ แต่ปริมาตรยังคงเดิม" },
+      { topic: "matter", q: "เมื่อนำน้ำแข็งก้อนออกจากช่องแช่แข็งวางไว้ที่อุณหภูมิห้อง เกิดการเปลี่ยนแปลงใด", choices: ["การแข็งตัว", "การหลอมเหลว", "การควบแน่น", "การระเหิด"], ans: 1, exp: "น้ำแข็งได้รับความร้อนจากสิ่งแวดล้อมจึงเปลี่ยนจากสถานะของแข็งเป็นของเหลว เรียกว่า การหลอมเหลว" },
+      { topic: "matter", q: "ไอน้ำที่เกาะอยู่รอบแก้วน้ำเย็นเกิดจากกระบวนการใด", choices: ["การระเหย", "การหลอมเหลว", "การควบแน่น", "การแข็งตัว"], ans: 2, exp: "ไอน้ำในอากาศสูญเสียความร้อนเมื่อสัมผัสแก้วเย็น จึงเปลี่ยนจากแก๊สเป็นของเหลว เรียกว่า การควบแน่น" },
+      { topic: "matter", q: "ข้อใดจัดเป็น 'แก๊ส' ทั้งหมด", choices: ["อากาศ ไอน้ำ น้ำมันพืช", "ออกซิเจน คาร์บอนไดออกไซด์ ควันธูป", "น้ำแข็ง แอลกอฮอล์ ก๊าซหุงต้ม", "ปรอท น้ำเชื่อม ไอน้ำ"], ans: 1, exp: "ออกซิเจน คาร์บอนไดออกไซด์ และควันธูป (แก๊สและอนุภาคแขวนลอยในอากาศ) อยู่ในสถานะแก๊ส ส่วนปรอทเป็นของเหลว" },
+      { topic: "matter", q: "การต้มน้ำจนเดือดและมีฟองแก๊สผุดขึ้นคือการเปลี่ยนสถานะแบบใด", choices: ["การกลายเป็นไอ", "การแข็งตัว", "การระเหิดกลับ", "การละลาย"], ans: 0, exp: "การเดือดเป็นการกลายเป็นไออย่างรวดเร็วทั่วทั้งของเหลวเมื่อได้รับความร้อนถึงจุดเดือด" },
+      { topic: "matter", q: "ลูกเหม็นในตู้เสื้อผ้ามีขนาดเล็กลงเรื่อย ๆ โดยไม่ทิ้งคราบน้ำไว้ เป็นตัวอย่างของปรากฏการณ์ใด", choices: ["การหลอมเหลว", "การควบแน่น", "การระเหิด", "การตกตะกอน"], ans: 2, exp: "การระเหิดคือการที่ของแข็งเปลี่ยนเป็นแก๊สโดยตรงโดยไม่ผ่านสถานะของเหลว" },
+      { topic: "matter", q: "ข้อใดกล่าวถูกต้องเกี่ยวกับการเปลี่ยนสถานะของสสาร", choices: ["ต้องใช้ความร้อนเสมอ", "เกิดจากการเพิ่มหรือลดความร้อน", "ทำให้มวลของสสารหายไป", "เปลี่ยนเฉพาะสีและกลิ่น"], ans: 1, exp: "สสารเปลี่ยนสถานะเมื่อได้รับความร้อนหรือสูญเสียความร้อน โดยมวลรวมในระบบปิดยังคงเดิม" },
+      { topic: "matter", q: "หากนำเทียนไขไปเผาจนหลอมเหลว แล้วปล่อยให้เย็นลง จะเกิดอะไรขึ้น", choices: ["เกิดสารใหม่ที่ไม่สามารถกลับคืนได้", "แข็งตัวกลับเป็นเทียนไขอีกครั้ง", "ระเหิดกลายเป็นควันทั้งหมด", "ปริมาตรเพิ่มขึ้นเป็นสองเท่า"], ans: 1, exp: "การหลอมเหลวและการแข็งตัวเป็นการเปลี่ยนแปลงทางกายภาพ สามารถย้อนกลับได้" },
+      { topic: "matter", q: "เครื่องมือใดใช้วัดอุณหภูมิของสสารได้เหมาะสมที่สุด", choices: ["ไม้บรรทัด", "เครื่องชั่งสปริง", "เทอร์มอมิเตอร์", "กระบอกตวง"], ans: 2, exp: "เทอร์มอมิเตอร์ใช้วัดอุณหภูมิ ส่วนกระบอกตวงใช้วัดปริมาตรของเหลว" },
+      { topic: "matter", q: "เมื่อสูบลมเข้าลูกโป่งจนขยายใหญ่ขึ้น แสดงสมบัติใดของแก๊ส", choices: ["มีปริมาตรคงที่", "มีรูปร่างคงที่", "สามารถแทรกและบรรจุเต็มภาชนะได้", "มีมวลน้อยกว่า 0"], ans: 2, exp: "แก๊สเคลื่อนที่อิสระและกระจายตัวเต็มภาชนะที่บรรจุ" },
+      { topic: "matter", q: "น้ำในถาดทำน้ำแข็งเมื่อถูกแช่ในช่องฟรีซจะเกิดการเปลี่ยนแปลงใด", choices: ["แข็งตัว", "ระเหิด", "กลั่นตัว", "ละลาย"], ans: 0, exp: "น้ำสูญเสียความร้อนจนเปลี่ยนจากของเหลวเป็นของแข็ง เรียกว่า การแข็งตัว" },
+      { topic: "matter", q: "ข้อใดเป็นการเปรียบเทียบปริมาตรของของแข็งและของเหลวได้ถูกต้อง", choices: ["ของแข็งเปลี่ยนปริมาตรง่ายกว่าของเหลว", "ของเหลวมีปริมาตรคงที่เมื่อเปลี่ยนภาชนะ", "ของแข็งไม่มีปริมาตร", "ของเหลวมีปริมาตรไม่แน่นอนเสมอ"], ans: 1, exp: "ของเหลวมีปริมาตรคงที่แม้เปลี่ยนรูปร่างตามภาชนะ" },
+      { topic: "matter", q: "เพราะเหตุใดจึงไม่ควรเติมน้ำเต็มขวดแก้วจนสนิทแล้วนำไปแช่แข็ง", choices: ["น้ำจะระเหยจนขวดแตก", "เมื่อน้ำแข็งตัวอาจขยายตัวดันขวดแตกได้", "แก้วจะละลายในน้ำแข็ง", "อุณหภูมิจะสูงขึ้น"], ans: 1, exp: "น้ำมีสมบัติพิเศษเมื่อกลายเป็นน้ำแข็งจะขยายตัวเล็กน้อย จึงอาจทำให้ภาชนะปิดแตกได้" },
+      { topic: "matter", q: "การเกิดน้ำค้างบนยอดหญ้าตอนเช้าสัมพันธ์กับข้อใด", choices: ["การแข็งตัวของน้ำค้าง", "การควบแน่นของไอน้ำในอากาศ", "การระเหิดของน้ำแข็ง", "การเผาไหม้"], ans: 1, exp: "อากาศชื้นกระทบความเย็นในตอนเช้าทำให้ไอน้ำควบแน่นเป็นหยดน้ำค้าง" },
+
+      // 15-27: ระบบสุริยะและอวกาศ
+      { topic: "astro", q: "วัตถุท้องฟ้าใดเป็น 'ดาวฤกษ์' ในระบบสุริยะของเรา", choices: ["โลก", "ดวงจันทร์", "ดวงอาทิตย์", "ดาวศุกร์"], ans: 2, exp: "ดวงอาทิตย์เป็นดาวฤกษ์เพียงดวงเดียวในระบบสุริยะที่มีแสงสว่างและพลังงานความร้อนในตัวเอง" },
+      { topic: "astro", q: "ดาวเคราะห์ดวงใดอยู่ใกล้ดวงอาทิตย์มากที่สุด", choices: ["ดาวศุกร์", "ดาวพุธ", "ดาวอังคาร", "ดาวเนปจูน"], ans: 1, exp: "ลำดับดาวเคราะห์จากใกล้ไปไกลดวงอาทิตย์คือ พุธ ศุกร์ โลก อังคาร พฤหัสบดี เสาร์ ยูเรนัส เนปจูน" },
+      { topic: "astro", q: "ข้อใดอธิบายเหตุผลที่ดาวศุกร์ร้อนที่สุดในระบบสุริยะได้ถูกต้อง", choices: ["อยู่ใกล้ดวงอาทิตย์ที่สุด", "มีชั้นบรรยากาศหนาแน่นกักเก็บความร้อน", "หมุนรอบตัวเองเร็วที่สุด", "มีดวงจันทร์บริวารมากที่สุด"], ans: 1, exp: "แม้ดาวพุธอยู่ใกล้กว่า แต่ดาวศุกร์มีชั้นบรรยากาศคาร์บอนไดออกไซด์หนาแน่นจึงเกิดภาวะเรือนกระจกอย่างรุนแรง" },
+      { topic: "astro", q: "ปรากฏการณ์ 'กลางวันและกลางคืน' เกิดจากสาเหตุใด", choices: ["โลกโคจรรอบดวงอาทิตย์", "โลกหมุนรอบตัวเอง", "ดวงจันทร์โคจรรอบโลก", "ดวงอาทิตย์หมุนรอบโลก"], ans: 1, exp: "โลกหมุนรอบตัวเอง 1 รอบ (ประมาณ 24 ชั่วโมง) ทำให้ด้านที่หันรับแสงอาทิตย์เป็นกลางวัน และด้านตรงข้ามเป็นกลางคืน" },
+      { topic: "astro", q: "ดาวเคราะห์ดวงใดมีวงแหวนที่สวยงามและเด่นชัดที่สุดเมื่อสังเกตจากกล้องโทรทรรศน์", choices: ["ดาวพฤหัสบดี", "ดาวเสาร์", "ดาวยูเรนัส", "ดาวอังคาร"], ans: 1, exp: "ดาวเสาร์มีระบบวงแหวนขนาดใหญ่ที่ประกอบด้วยน้ำแข็งและเศษหิน" },
+      { topic: "astro", q: "ดาวเคราะห์ดวงใดได้รับฉายาว่า 'ดาวเคราะห์สีแดง'", choices: ["ดาวอังคาร", "ดาวศุกร์", "ดาวพุธ", "ดาวเนปจูน"], ans: 0, exp: "พื้นผิวดาวอังคารมีออกไซด์ของเหล็ก (สนิมเหล็ก) ปกคลุมจำนวนมากจึงมองเห็นเป็นสีแดง" },
+      { topic: "astro", q: "ดาวเคราะห์ดวงใดมีขนาดใหญ่ที่สุดในระบบสุริยะ", choices: ["ดาวเสาร์", "โลก", "ดาวพฤหัสบดี", "ดาวยูเรนัส"], ans: 2, exp: "ดาวพฤหัสบดีเป็นดาวเคราะห์แก๊สยักษ์ที่มีขนาดและมวลใหญ่ที่สุด" },
+      { topic: "astro", q: "ข้อใดกล่าวถูกต้องเกี่ยวกับ 'ดวงจันทร์'", choices: ["เป็นดาวฤกษ์", "เป็นดาวเคราะห์", "เป็นดาวเคราะห์แคระ", "เป็นบริวารของโลกและไม่มีแสงสว่างในตัวเอง"], ans: 3, exp: "ดวงจันทร์เป็นดาวบริวารของโลก สะท้อนแสงจากดวงอาทิตย์มายังโลก" },
+      { topic: "astro", q: "การโคจรของโลกครบรอบดวงอาทิตย์ใช้เวลาประมาณเท่าใด", choices: ["24 ชั่วโมง", "29.5 วัน", "365.25 วัน", "10 ปี"], ans: 2, exp: "โลกใช้เวลาโคจรรอบดวงอาทิตย์ 1 รอบประมาณ 1 ปี (365.25 วัน)" },
+      { topic: "astro", q: "ดาวเคราะห์วงนอกกลุ่มใดเป็นดาวเคราะห์แก๊สขนาดใหญ่", choices: ["พุธ ศุกร์", "โลก อังคาร", "พฤหัสบดี เสาร์", "พุธ อังคาร"], ans: 2, exp: "ดาวพฤหัสบดีและดาวเสาร์เป็นดาวเคราะห์แก๊สขนาดใหญ่ ไม่มีพื้นผิวแข็งให้ยืนได้เหมือนโลก" },
+      { topic: "astro", q: "เพราะเหตุใดเราจึงมองเห็นดาวเคราะห์สว่างบนท้องฟ้าได้", choices: ["ดาวเคราะห์ผลิตแสงได้เอง", "ดาวเคราะห์สะท้อนแสงจากดวงอาทิตย์", "ดาวเคราะห์เผาไหม้ออกซิเจน", "ดาวเคราะห์ปล่อยรังสีความร้อนสูง"], ans: 1, exp: "ดาวเคราะห์ไม่มีแสงสว่างในตัวเอง แต่สะท้อนแสงอาทิตย์มายังผู้สังเกต" },
+      { topic: "astro", q: "ข้อใดเรียงลำดับดาวเคราะห์จากไกลดวงอาทิตย์ไปใกล้ดวงอาทิตย์ได้ถูกต้อง", choices: ["เนปจูน ยูเรนัส เสาร์ พฤหัสบดี", "พฤหัสบดี เสาร์ ยูเรนัส เนปจูน", "โลก ศุกร์ อังคาร พุธ", "เสาร์ พฤหัสบดี โลก ศุกร์"], ans: 0, exp: "จากไกลไปใกล้คือ เนปจูน -> ยูเรนัส -> เสาร์ -> พฤหัสบดี -> อังคาร -> โลก -> ศุกร์ -> พุธ" },
+      { topic: "astro", q: "องค์ประกอบหลักของระบบสุริยะคือข้อใด", choices: ["ดวงอาทิตย์ ดาวเคราะห์ และบริวาร", "ดวงอาทิตย์และกาแล็กซีทั้งหมด", "เฉพาะโลกและดวงจันทร์", "ดาวฤกษ์ทุกดวงบนท้องฟ้า"], ans: 0, exp: "ระบบสุริยะประกอบด้วยดวงอาทิตย์เป็นศูนย์กลาง พร้อมดาวเคราะห์ ดวงจันทร์บริวาร ดาวเคราะห์น้อย และวัตถุอื่น ๆ ที่โคจรอยู่ภายใต้แรงโน้มถ่วง" },
+
+      // 28-40: แรงโน้มถ่วงและแรงลัพธ์
+      { topic: "force", q: "แรงโน้มถ่วงของโลกมีทิศทางอย่างไร", choices: ["พุ่งขึ้นสู่ท้องฟ้า", "ดึงเข้าสู่ศูนย์กลางของโลก", "เคลื่อนที่ในแนวระดับ", "เปลี่ยนแปลงตามลม"], ans: 1, exp: "แรงโน้มถ่วงของโลกดึงวัตถุเข้าสู่ศูนย์กลางของโลกเสมอ" },
+      { topic: "force", q: "เครื่องมือใดใช้วัดขนาดของแรงหรือน้ำหนักของวัตถุ", choices: ["ไม้บรรทัด", "นาฬิกาจับเวลา", "เครื่องชั่งสปริง", "บีกเกอร์"], ans: 2, exp: "เครื่องชั่งสปริงใช้วัดแรงและน้ำหนัก โดยมีหน่วยเป็นนิวตัน (N)" },
+      { topic: "force", q: "หน่วยมาตรฐานของแรงในระบบสากลคือข้อใด", choices: ["กิโลกรัม", "เมตร", "นิวตัน", "องศาเซลเซียส"], ans: 2, exp: "แรงและน้ำหนักมีหน่วยเป็นนิวตัน (N)" },
+      { topic: "force", q: "ข้อใดกล่าวถูกต้องเกี่ยวกับ 'มวล' และ 'น้ำหนัก'", choices: ["มวลเปลี่ยนตามสถานที่ แต่น้ำหนักคงที่", "มวลคงที่ แต่น้ำหนักขึ้นกับแรงโน้มถ่วง", "มวลและน้ำหนักมีหน่วยเดียวกัน", "น้ำหนักไม่มีทิศทาง"], ans: 1, exp: "มวลคือปริมาณเนื้อสาร (หน่วย กก.) คงที่เสมอ ส่วนน้ำหนักคือแรงดึงดูดของโลก (หน่วย N) แปรผันตามแรงโน้มถ่วง" },
+      { topic: "force", q: "ออกแรงผลักกล่องไปทางขวา $15\text{ N}$ และมีแรงเสียดทานต้านไปทางซ้าย $5\text{ N}$ แรงลัพธ์เป็นเท่าใด", choices: ["$20\text{ N}$ ไปทางขวา", "$10\text{ N}$ ไปทางขวา", "$10\text{ N}$ ไปทางซ้าย", "$0\text{ N}$"], ans: 1, exp: "แรงมีทิศตรงข้ามกัน ให้นำมาลบกัน: $15 - 5 = 10\text{ N}$ ตามทิศแรงมากกว่า (ไปทางขวา)" },
+      { topic: "force", q: "นักเรียนสองคนช่วยกันลากโต๊ะไปทางทิศเหนือด้วยแรง $12\text{ N}$ และ $18\text{ N}$ แรงลัพธ์คือข้อใด", choices: ["$6\text{ N}$", "$30\text{ N}$", "$15\text{ N}$", "$0\text{ N}$"], ans: 1, exp: "แรงมีทิศทางเดียวกัน ให้นำมาบวกกัน: $12 + 18 = 30\text{ N}$ ไปทางทิศเหนือ" },
+      { topic: "force", q: "หากชักเย่อกันด้วยแรง $40\text{ N}$ ทั้งสองฝั่ง ผลที่เกิดขึ้นคือข้อใด", choices: ["เชือกขาดทันที", "แรงลัพธ์เท่ากับ $0\text{ N}$ เชือกสมดุล", "ฝั่งซ้ายชนะ", "ฝั่งขวาชนะ"], ans: 1, exp: "แรงเท่ากันและตรงข้ามกันทำให้แรงลัพธ์เป็น $0\text{ N}$ วัตถุอยู่ในภาวะสมดุล" },
+      { topic: "force", q: "ผลของแรงโน้มถ่วงต่อชีวิตประจำวันข้อใดถูกต้องที่สุด", choices: ["ทำให้น้ำฝนตกลงสู่พื้น", "ทำให้จรวดลอยพ้นโลกโดยไม่ต้องใช้เชื้อเพลิง", "ทำให้เมฆลอยอยู่บนฟ้าโดยไม่มีมวล", "ทำให้เงาหายไปตอนเที่ยง"], ans: 0, exp: "แรงโน้มถ่วงดึงหยดน้ำฝนให้ตกลงสู่พื้นโลก" },
+      { topic: "force", q: "ถ้าโยนลูกบอลขึ้นในแนวดิ่ง ลูกบอลจะช้าลงจนหยุดชั่วคราวแล้วตกลงมาเพราะเหตุใด", choices: ["แรงเสียดทานของอากาศเพียงอย่างเดียว", "แรงโน้มถ่วงของโลกดึงลงมา", "ลูกบอลหมดพลังงานความร้อน", "สนามแม่เหล็กโลกผลัก"], ans: 1, exp: "แรงโน้มถ่วงของโลกมีทิศลง จึงต้านการเคลื่อนที่ขึ้นและดึงลูกบอลกลับลงมา" },
+      { topic: "force", q: "นักบินอวกาศไปอยู่บนดวงจันทร์ซึ่งมีแรงโน้มถ่วงน้อยกว่าโลกประมาณ $\frac{1}{6}$ เท่า ข้อใดถูกต้อง", choices: ["มวลลดลงเหลือ $\frac{1}{6}$", "น้ำหนักลดลงเหลือ $\frac{1}{6}$", "มวลเพิ่มขึ้น 6 เท่า", "ไม่มีทั้งมวลและน้ำหนัก"], ans: 1, exp: "มวลคงที่เท่าเดิม แต่น้ำหนักลดลงเหลือประมาณ $\frac{1}{6}$ ของน้ำหนักบนโลก" },
+      { topic: "force", q: "ผลของแรงที่กระทำต่อวัตถุข้อใด 'ไม่ถูกต้อง'", choices: ["ทำให้วัตถุที่อยู่นิ่งเริ่มเคลื่อนที่", "เปลี่ยนทิศทางการเคลื่อนที่", "เปลี่ยนรูปร่างของวัตถุ", "ทำให้มวลของวัตถุเปลี่ยนไป"], ans: 3, exp: "แรงสามารถเปลี่ยนสภาพการเคลื่อนที่หรือรูปร่างของวัตถุได้ แต่ไม่ได้เปลี่ยนมวลของวัตถุ" },
+      { topic: "force", q: "กล่องใบหนึ่งถูกดึงไปทางซ้าย $25\text{ N}$ และดึงไปทางขวา $25\text{ N}$ แรงลัพธ์มีค่าเท่าใด", choices: ["$50\text{ N}$", "$25\text{ N}$", "$0\text{ N}$", "$12.5\text{ N}$"], ans: 2, exp: "แรงขนาดเท่ากันในทิศตรงข้ามหักล้างกันพอดี แรงลัพธ์จึงเท่ากับ $0\text{ N}$" },
+      { topic: "force", q: "เหตุใดการถือถุงส้ม $5\text{ กิโลกรัม}$ จึงรู้สึกหนักกว่าถุงแอปเปิล $1\text{ กิโลกรัม}$", choices: ["เพราะสีของส้มเข้มกว่า", "เพราะแรงโน้มถ่วงดึงมวลที่มากกว่าด้วยแรงที่มากกว่า", "เพราะถุงส้มใหญ่กว่าในทุกกรณี", "เพราะอากาศกดทับถุงแอปเปิล"], ans: 1, exp: "ภายใต้แรงโน้มถ่วงเดียวกัน วัตถุที่มีมวลมากกว่าจะมีน้ำหนักมากกว่า" }
+    ];
+
+    const state = {
+      answers: Array(QUESTIONS.length).fill(null)
+    };
+
+    function renderExam() {
+      const container = document.getElementById("exam-container");
+      container.innerHTML = "";
+      const labels = ["ก.", "ข.", "ค.", "ง."];
+
+      QUESTIONS.forEach((item, idx) => {
+        const card = document.createElement("div");
+        card.className = "q-card";
+        card.innerHTML = `
+          <div class="q-meta">${TOPICS[item.topic]}</div>
+          <div class="q-text">ข้อ ${idx + 1}. ${item.q}</div>
+          <div class="choices" id="choices-${idx}">
+            ${item.choices.map((c, cIdx) => `
+              <button class="choice-btn" id="btn-${idx}-${cIdx}" onclick="selectAnswer(${idx}, ${cIdx})">
+                ${labels[cIdx]} ${c}
+              </button>
+            `).join("")}
+          </div>
+          <div class="explanation" id="exp-${idx}"></div>
+        `;
+        container.appendChild(card);
+      });
+      updateStatus();
+    }
+
+    function selectAnswer(qIdx, cIdx) {
+      state.answers[qIdx] = cIdx;
+      const item = QUESTIONS[qIdx];
+      const labels = ["ก.", "ข.", "ค.", "ง."];
+
+      for (let i = 0; i < 4; i++) {
+        const btn = document.getElementById(`btn-${qIdx}-${i}`);
+        btn.classList.remove("correct", "wrong");
+        if (i === item.ans) btn.classList.add("correct");
+        else if (i === cIdx) btn.classList.add("wrong");
+      }
+
+      const expBox = document.getElementById(`exp-${qIdx}`);
+      const isRight = cIdx === item.ans;
+      expBox.style.display = "block";
+      expBox.innerHTML = `
+        <strong>${isRight ? "ถูกต้อง!" : "ยังไม่ถูก"}</strong> เฉลย: <strong>${labels[item.ans]} ${item.choices[item.ans]}</strong><br/>
+        <span>คำอธิบาย: ${item.exp}</span>
+      `;
+      updateStatus();
+    }
+
+    function updateStatus() {
+      let answered = 0;
+      let score = 0;
+      state.answers.forEach((a, idx) => {
+        if (a !== null) {
+          answered++;
+          if (a === QUESTIONS[idx].ans) score++;
+        }
+      });
+      document.getElementById("answered-count").textContent = answered;
+      document.getElementById("score-count").textContent = score;
+    }
+
+    function showSummary(scrollToPanel = false) {
+      const stats = {
+        matter: { right: 0, total: 0 },
+        astro: { right: 0, total: 0 },
+        force: { right: 0, total: 0 }
+      };
+      let totalRight = 0;
+
+      QUESTIONS.forEach((item, idx) => {
+        stats[item.topic].total++;
+        if (state.answers[idx] === item.ans) {
+          stats[item.topic].right++;
+          totalRight++;
+        }
+      });
+
+      const pct = Math.round((totalRight / QUESTIONS.length) * 100);
+      document.getElementById("overall-result").innerHTML =
+        `คะแนนรวม: <strong>${totalRight} / ${QUESTIONS.length} คะแนน (${pct}%)</strong>`;
+
+      const breakdown = document.getElementById("topic-breakdown");
+      const weakTopics = [];
+      breakdown.innerHTML = Object.keys(stats).map(key => {
+        const { right, total } = stats[key];
+        const p = Math.round((right / total) * 100);
+        if (p < 70) weakTopics.push(TOPICS[key]);
+        return `
+          <div class="topic-row">
+            <div><strong>${TOPICS[key]}</strong>: ${right}/${total} (${p}%)</div>
+            <div class="bar-bg"><div class="bar-fill" style="width:${p}%"></div></div>
+          </div>
+        `;
+      }).join("");
+
+      const advice = document.getElementById("weak-advice");
+      if (weakTopics.length === 0) {
+        advice.innerHTML = "<strong>วิเคราะห์จุดอ่อน:</strong> ยอดเยี่ยมมาก! ทำคะแนนได้เกินเกณฑ์ 70% ทุกหัวข้อ";
+      } else {
+        advice.innerHTML = `<strong>หัวข้อที่ควรทบทวนเพิ่มเติม (ต่ำกว่า 70%):</strong> ${weakTopics.join(", ")}`;
+      }
+
+      const panel = document.getElementById("summary-panel");
+      panel.style.display = "block";
+      if (scrollToPanel) panel.scrollIntoView({ behavior: "smooth" });
+    }
+
+    function resetExam() {
+      state.answers = Array(QUESTIONS.length).fill(null);
+      document.getElementById("summary-panel").style.display = "none";
+      renderExam();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    renderExam();
+  </script>
+</body>
+</html>
