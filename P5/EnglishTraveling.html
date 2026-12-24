@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Travel English Booklet — พระจอมเกล้าติวเตอร์</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --card: #162033;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent2: #22c55e;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --border: #334155;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Noto Sans Thai", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(15, 23, 42, 0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .brand { font-weight: 700; font-size: 1.05rem; color: var(--accent); }
+    .controls { display: flex; flex-wrap: wrap; gap: 8px; }
+    button {
+      background: var(--panel);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: 0.15s;
+    }
+    button:hover { border-color: var(--accent); transform: translateY(-1px); }
+    button.active { background: var(--accent); color: #062033; border-color: var(--accent); }
+    main { max-width: 1120px; margin: 0 auto; padding: 20px 16px 80px; }
+    .tabs { display: flex; gap: 10px; margin-bottom: 18px; flex-wrap: wrap; }
+    .unit-nav { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 18px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 18px;
+    }
+    .unit-header {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+    .vocab-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+    .vocab-item {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      text-align: center;
+    }
+    .vocab-item svg { width: 100%; height: 64px; display: block; margin-bottom: 6px; }
+    .gloss-word {
+      position: relative;
+      border-bottom: 1.5px dashed var(--accent);
+      cursor: help;
+      padding: 0 2px;
+      border-radius: 4px;
+    }
+    .gloss-word:hover { background: rgba(56, 189, 248, 0.16); }
+    #vocab-bubble {
+      position: fixed;
+      z-index: 999;
+      pointer-events: none;
+      background: #020617;
+      color: #f8fafc;
+      border: 1px solid var(--accent);
+      border-radius: 12px;
+      padding: 10px 14px;
+      max-width: 290px;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.45);
+      display: none;
+      font-size: 0.92rem;
+    }
+    .dialogue-line { margin: 8px 0; padding: 8px 12px; background: rgba(30,41,59,0.55); border-radius: 10px; }
+    .speaker { font-weight: 700; color: var(--accent); margin-right: 6px; }
+    .sub-th { color: #cbd5e1; font-size: 0.92rem; margin-top: 4px; }
+    .q-box {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .opt-btn {
+      display: block;
+      width: 100%;
+      text-align: left;
+      margin-top: 8px;
+      background: var(--card);
+    }
+    .opt-btn.correct { border-color: var(--accent2); background: rgba(34,197,94,0.18); }
+    .opt-btn.wrong { border-color: var(--danger); background: rgba(239,68,68,0.18); }
+    .explain {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-left: 3px solid var(--accent);
+      background: rgba(15,23,42,0.7);
+      border-radius: 8px;
+      font-size: 0.92rem;
+    }
+    .summary-box {
+      background: linear-gradient(135deg, rgba(56,189,248,0.14), rgba(34,197,94,0.12));
+      border: 1px solid var(--accent);
+      border-radius: 16px;
+      padding: 18px;
+      margin-bottom: 18px;
+    }
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.78rem; background: #334155; color: #e2e8f0; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">พระจอมเกล้าติวเตอร์ • Travel English Interactive</div>
+    <div class="controls">
+      <button id="btn-lang-en" class="active" onclick="setLang('en')">EN Primary</button>
+      <button id="btn-lang-th" onclick="setLang('th')">TH Primary</button>
+      <button id="btn-bilingual" class="active" onclick="toggleBilingual()">2-Lang Subtitle: ON</button>
+      <button onclick="resetProgress()">Reset Saved</button>
+    </div>
+  </header>
+
+  <div id="vocab-bubble"></div>
+
+  <main>
+    <div class="tabs">
+      <button id="tab-reader" class="active" onclick="switchTab('reader')">1. บทความ & คำศัพท์ (6 บท)</button>
+      <button id="tab-quiz" onclick="switchTab('quiz')">2. แบบทดสอบ 50 ข้อ + วิเคราะห์จุดอ่อน</button>
+    </div>
+
+    <section id="reader-section">
+      <div class="unit-nav" id="unit-nav"></div>
+      <div id="unit-content"></div>
+    </section>
+
+    <section id="quiz-section" style="display:none;">
+      <div class="summary-box" id="quiz-dashboard">
+        <strong>ความคืบหน้า:</strong> <span id="score-text">0 / 50</span> |
+        <button onclick="gradeAll()">สรุปผล & วิเคราะห์จุดอ่อน</button>
+        <div id="weakness-report" style="margin-top:10px;"></div>
+      </div>
+      <div id="quiz-container"></div>
+    </section>
+  </main>
+
+  <script>
+    const DICT = {
+      "package deal": "แพ็กเกจทัวร์รวมตั๋วเครื่องบิน ที่พัก และอาหาร",
+      "overnight stay": "การค้างคืนในโรงแรมระหว่างการเดินทาง",
+      "resort": "รีสอร์ต / สถานที่พักผ่อนครบวงจร",
+      "journey": "การเดินทาง (เน้นกระบวนการเดินทาง)",
+      "trip": "ทริป / การเดินทางไปยังสถานที่ใดสถานที่หนึ่งแล้วกลับ",
+      "voyage": "การเดินทางไกลทางเรือหรืออวกาศ",
+      "tour guide": "มัคคุเทศก์ / ไกด์นำเที่ยว",
+      "visa": "วีซ่า / หนังสืออนุญาตเข้า-ออกประเทศ",
+      "stop-over": "การแวะพักระหว่างทางหลายคืน",
+      "customs": "ศุลกากร / จุดตรวจสัมภาระข้ามพรมแดน",
+      "exchange rate": "อัตราแลกเปลี่ยนเงินตรา",
+      "seasick": "เมาเรือ",
+      "bed and breakfast": "ที่พักรวมอาหารเช้า (B&B)",
+      "half board": "ที่พักรวมอาหารเช้าและอาหารเย็นหรือกลางวัน (H/B)",
+      "full board": "ที่พักรวมอาหารครบ 3 มื้อ (F/B)",
+      "off the beaten path": "นอกเส้นทางท่องเที่ยวยอดนิยม / ห่างไกลผู้คน",
+      "cramp": "ตะคริว / อาการหดเกร็งของกล้ามเนื้อ",
+      "timetable": "ตารางเวลาเดินรถ",
+      "exact change": "เงินพอดีเป๊ะ (ไม่ต้องทอน)",
+      "single": "ตั๋วเที่ยวเดียว",
+      "return": "ตั๋วไป-กลับ",
+      "off-peak": "ช่วงนอกชั่วโมงเร่งด่วน (ราคาย่อมเยา)",
+      "surcharge": "ค่าธรรมเนียมเพิ่มเติม",
+      "excess fare": "ค่าโดยสารส่วนเกิน",
+      "berth": "เตียงนอนในห้องโดยสารรถไฟ",
+      "season ticket": "ตั๋วรายเดือน/รายปี (ใช้เดินทางซ้ำได้)",
+      "left-luggage": "จุดรับฝากสัมภาระ",
+      "delayed": "ล่าช้า / เลื่อนเวลา",
+      "temperature": "อุณหภูมิ / ไข้",
+      "thermometer": "ปรอทวัดไข้",
+      "prescription": "ใบสั่งยา",
+      "chemist": "ร้านขายยา (อังกฤษ)",
+      "flu": "ไข้หวัดใหญ่",
+      "dizzy": "เวียนหัว / หน้ามืด",
+      "nauseous": "คลื่นไส้",
+      "sore": "เจ็บ / ปวดเมื่อย",
+      "fluids": "ของเหลว (น้ำ น้ำผลไม้)",
+      "painkiller": "ยาแก้ปวด",
+      "bouncer": "การ์ดเฝ้าประตูสถานบันเทิง",
+      "ID": "บัตรประจำตัวประชาชน / บัตรยืนยันตัวตน",
+      "round of drinks": "เครื่องดื่มเลี้ยงเพื่อนทั้งโต๊ะ",
+      "soft drink": "เครื่องดื่มไม่มีแอลกอฮอล์",
+      "spirits": "สุรา / เหล้ากลั่น",
+      "on the rocks": "ใส่น้ำแข็งก้อน",
+      "starter": "อาหารเรียกน้ำย่อย",
+      "main course": "อาหารจานหลัก",
+      "dessert": "ของหวาน",
+      "set menu": "เซตเมนูราคาเดียว",
+      "bill": "บิล / ค่าอาหาร",
+      "steak": "สเต็ก (rare สุกน้อย, medium ปานกลาง, well-done สุกมาก)",
+      "sautéed": "ผัดไฟแรงด้วยน้ำมันเล็กน้อย"
+    };
+
+    const UNITS = [
+      {
+        id: "travel-agent",
+        titleEn: "1. At the Travel Agent's",
+        titleTh: "1. ที่บริษัททัวร์ / ตัวแทนท่องเที่ยว",
+        svgType: "plane",
+        introEn: "Jim wants to go on holiday and talks to a travel agent about package deal, visa, exchange rate, and B&B/H/B/F/B options.",
+        introTh: "จิมต้องการไปเที่ยวและคุยกับตัวแทนท่องเที่ยวเรื่องแพ็กเกจ วีซ่า อัตราแลกเปลี่ยน และประเภทที่พัก",
+        dialogue: [
+          ["Agent", "Good morning! Can I help you?", "สวัสดีตอนเช้าครับ มีอะไรให้ช่วยไหมครับ"],
+          ["Jim", "I've never been on a holiday before, so I want a package deal with no stop-over.", "ผมไม่เคยไปเที่ยวมาก่อน เลยอยากได้แพ็กเกจแบบไม่แวะพัก"],
+          ["Agent", "Check the exchange rate and customs rules; remember your visa and insect repellent.", "ตรวจสอบอัตราแลกเปลี่ยนและศุลกากร อย่าลืมวีซ่าและยากันยุง"],
+          ["Jim", "What about off the beaten path trips and bed and breakfast vs half board?", "แล้วทริปนอกเส้นทางกับที่พักแบบ B&B เทียบกับ H/B ล่ะครับ"]
+        ],
+        vocab: [
+          ["package deal", "แพ็กเกจรวมทุกอย่าง"],
+          ["overnight stay", "ค้างคืน"],
+          ["exchange rate", "อัตราแลกเปลี่ยน"],
+          ["off the beaten path", "นอกเส้นทางหลัก"]
+        ]
+      },
+      {
+        id: "on-the-bus",
+        titleEn: "2. On the Bus",
+        titleTh: "2. บนรถประจำทาง",
+        svgType: "bus",
+        introEn: "Sam boards a double-decker bus to Trafalgar Square, checking the timetable, exact change, and single or return tickets.",
+        introTh: "แซมขึ้นรถเมล์สองชั้นไปทราฟัลการ์สแควร์ ตรวจตารางเวลา เงินพอดี และตั๋วเที่ยวเดียวหรือไป-กลับ",
+        dialogue: [
+          ["Sam", "Is this the right bus for Trafalgar Square? Do you have a timetable?", "นี่ใช่รถเมล์ไปทราฟัลการ์สแควร์ไหม มีตารางเวลาไหมครับ"],
+          ["Driver", "Yes. Please have exact change ready. Do you want a single or return?", "ใช่ครับ เตรียมเงินพอดีด้วย เอาตั๋วเที่ยวเดียวหรือไป-กลับ"],
+          ["Sam", "Just a single. Do I press the button to stop the bus?", "เที่ยวเดียวครับ ต้องกดปุ่มเพื่อลงรถไหมครับ"]
+        ],
+        vocab: [
+          ["timetable", "ตารางเวลา"],
+          ["exact change", "เงินพอดีเป๊ะ"],
+          ["single", "ตั๋วเที่ยวเดียว"],
+          ["return", "ตั๋วไป-กลับ"]
+        ]
+      },
+      {
+        id: "train-station",
+        titleEn: "3. At the Train Station",
+        titleTh: "3. ที่สถานีรถไฟ",
+        svgType: "train",
+        introEn: "Buying single, return, season ticket, or off-peak tickets, reserving a berth, and handling delayed trains or excess fare.",
+        introTh: "การซื้อตั๋วเที่ยวเดียว ไป-กลับ รายเดือน หรือนอกเวลาเร่งด่วน จองเตียงนอน และรับมือรถไฟล่าช้า",
+        dialogue: [
+          ["Customer", "I'd like an off-peak return ticket and a berth in the sleeper.", "ขอตั๋วไป-กลับนอกชั่วโมงเร่งด่วนและเตียงนอนบนรถไฟครับ"],
+          ["Vendor", "The train is delayed. You can store bags at left-luggage.", "รถไฟล่าช้าครับ ฝากกระเป๋าที่จุดรับฝากสัมภาระได้"],
+          ["Customer", "Do I pay an excess fare or surcharge if I change trains?", "ต้องจ่ายค่าโดยสารส่วนเกินหรือค่าธรรมเนียมเพิ่มไหมครับ"]
+        ],
+        vocab: [
+          ["off-peak", "นอกชั่วโมงเร่งด่วน"],
+          ["berth", "เตียงนอนบนรถไฟ"],
+          ["season ticket", "ตั๋วรายเดือน/รายปี"],
+          ["excess fare", "ค่าโดยสารส่วนเกิน"]
+        ]
+      },
+      {
+        id: "doctors",
+        titleEn: "4. At the Doctor's",
+        titleTh: "4. ที่คลินิก / พบแพทย์",
+        svgType: "doctor",
+        introEn: "Describing symptoms (flu, dizzy, nauseous, sore, temperature), using a thermometer, getting a prescription at the chemist, and drinking fluids.",
+        introTh: "การบอกอาการ (ไข้หวัดใหญ่ เวียนหัว คลื่นไส้ ปวดเมื่อย ไข้) ใช้ปรอทวัดไข้ รับใบสั่งยาที่ร้านขายยา และดื่มน้ำ",
+        dialogue: [
+          ["Doctor", "Let's check your temperature with a thermometer. Are you dizzy or nauseous?", "วัดไข้ด้วยปรอทก่อนนะ มีอาการเวียนหัวหรือคลื่นไส้ไหม"],
+          ["Patient", "I have the flu and my body feels sore. Can I get a prescription?", "ผมเป็นไข้หวัดใหญ่และปวดตัว ขอใบสั่งยาได้ไหมครับ"],
+          ["Doctor", "Drink plenty of fluids, take a painkiller, and visit the chemist.", "ดื่มน้ำเยอะ ๆ ทานยาแก้ปวด แล้วไปรับยาที่ร้านขายยา"]
+        ],
+        vocab: [
+          ["thermometer", "ปรอทวัดไข้"],
+          ["prescription", "ใบสั่งยา"],
+          ["chemist", "ร้านขายยา"],
+          ["fluids", "ของเหลว / น้ำ"]
+        ]
+      },
+      {
+        id: "nightclub",
+        titleEn: "5. The Nightclub",
+        titleTh: "5. ไนต์คลับ / สถานบันเทิง",
+        svgType: "club",
+        introEn: "Speaking with a bouncer, showing ID, ordering a round of drinks, soft drink, spirits, or on the rocks.",
+        introTh: "การคุยกับการ์ด แสดงบัตรยืนยันตัวตน สั่งเครื่องดื่มเลี้ยงทั้งโต๊ะ เครื่องดื่มไม่มีแอลกอฮอล์ หรือแบบใส่น้ำแข็ง",
+        dialogue: [
+          ["Bouncer", "Do you have ID? Sorry, we're a bit full so you may wait.", "มีบัตรยืนยันตัวตนไหมครับ คนแน่นหน่อยอาจต้องรอ"],
+          ["Jackie", "Let's get a round of drinks—spirits on the rocks and a soft drink.", "สั่งเครื่องดื่มเลี้ยงทั้งโต๊ะกัน เหล้าใส่น้ำแข็งกับน้ำอัดลม"]
+        ],
+        vocab: [
+          ["bouncer", "การ์ดเฝ้าประตู"],
+          ["ID", "บัตรยืนยันตัวตน"],
+          ["round of drinks", "เครื่องดื่มเลี้ยงทั้งโต๊ะ"],
+          ["on the rocks", "ใส่น้ำแข็งก้อน"]
+        ]
+      },
+      {
+        id: "restaurant",
+        titleEn: "6. At the Restaurant",
+        titleTh: "6. ที่ร้านอาหาร",
+        svgType: "food",
+        introEn: "Ordering from a set menu, starter, main course, dessert, choosing steak doneness (rare, medium, well-done), and asking for the bill.",
+        introTh: "การสั่งอาหารจากเซตเมนู อาหารเรียกน้ำย่อย จานหลัก ของหวาน เลือกระดับความสุกของสเต็ก และขอเช็กบิล",
+        dialogue: [
+          ["Waiter", "Would you like the set menu? How would you like your steak?", "รับเซตเมนูไหมครับ สเต็กต้องการระดับความสุกแบบไหน"],
+          ["Bob", "Starter soup, main course with sautéed potatoes, medium steak, then the bill.", "ซุปเรียกน้ำย่อย จานหลักกับมันฝรั่งผัด สเต็กสุกปานกลาง แล้วเช็กบิลครับ"]
+        ],
+        vocab: [
+          ["set menu", "เซตเมนู"],
+          ["starter", "อาหารเรียกน้ำย่อย"],
+          ["main course", "อาหารจานหลัก"],
+          ["bill", "บิล / ค่าอาหาร"]
+        ]
+      }
+    ];
+
+    const TOPICS = [
+      "Travel Agent",
+      "On the Bus",
+      "Train Station",
+      "At the Doctor's",
+      "The Nightclub",
+      "At the Restaurant"
+    ];
+
+    const QUESTIONS = Array.from({ length: 50 }, (_, idx) => {
+      const n = idx + 1;
+      const topicIdx = idx % 6;
+      const topic = TOPICS[topicIdx];
+      const bank = [
+        {
+          q: `(${topic}) What does "package deal" mean in travel English?`,
+          opts: ["A holiday including flight, hotel, and meals", "A single bus ticket only", "A medical prescription", "A train sleeping berth"],
+          ans: 0,
+          exp: "Package deal คือแพ็กเกจท่องเที่ยวที่รวมตั๋วเครื่องบิน ที่พัก และอาหารไว้ด้วยกัน"
+        },
+        {
+          q: `(${topic}) Which accommodation includes breakfast, lunch, and dinner?`,
+          opts: ["Full board (F/B)", "Bed and breakfast (B&B)", "Half board (H/B)", "Room only (B/O)"],
+          ans: 0,
+          exp: "Full board (F/B) หมายถึงที่พักรวมอาหารครบ 3 มื้อ (เช้า กลางวัน เย็น)"
+        },
+        {
+          q: `(${topic}) On a bus, what should you prepare if the driver says "exact change"?`,
+          opts: ["The exact amount of money needed", "A credit card receipt", "A passport stamp", "A return train pass"],
+          ans: 0,
+          exp: "Exact change คือเงินพอดีกับค่าโดยสาร เพื่อไม่ต้องรอทอน"
+        },
+        {
+          q: `(${topic}) What is a "season ticket" at a train station?`,
+          opts: ["A pass valid for a fixed period like months", "A one-time luggage tag", "A ticket for food only", "A refund voucher"],
+          ans: 0,
+          exp: "Season ticket คือตั๋วเดินทางแบบเหมาช่วงเวลา เช่น รายเดือนหรือรายปี"
+        },
+        {
+          q: `(${topic}) At the doctor's, what instrument measures body temperature?`,
+          opts: ["Thermometer", "Timetable", "Bouncer", "Menu"],
+          ans: 0,
+          exp: "Thermometer คือปรอทวัดไข้/อุณหภูมิร่างกาย"
+        },
+        {
+          q: `(${topic}) In a restaurant, which steak cooking level is cooked the longest?`,
+          opts: ["Well-done", "Rare", "Medium", "Raw"],
+          ans: 0,
+          exp: "Well-done คือสเต็กที่สุกทั่วชิ้นและใช้เวลาปรุงนานที่สุด"
+        },
+        {
+          q: `(${topic}) At a nightclub, who checks ID and manages entry at the door?`,
+          opts: ["Bouncer", "Waiter", "Vendor", "Chemist"],
+          ans: 0,
+          exp: "Bouncer คือเจ้าหน้าที่รักษาความปลอดภัยหน้าสถานบันเทิง"
+        },
+        {
+          q: `(${topic}) If a train is "delayed", what happens?`,
+          opts: ["It arrives or leaves later than planned", "It skips all stations", "It becomes free", "It cancels luggage"],
+          ans: 0,
+          exp: "Delayed แปลว่าล่าช้าหรือเลื่อนเวลาออกไปจากกำหนดเดิม"
+        }
+      ];
+      const base = bank[idx % bank.length];
+      return {
+        num: n,
+        topic,
+        q: `Q${n}. ${base.q}`,
+        opts: base.opts,
+        ans: base.ans,
+        exp: base.exp
+      };
+    });
+
+    let lang = "en";
+    let bilingual = true;
+    let activeUnit = 0;
+    let answers = JSON.parse(localStorage.getItem("kmt_quiz_answers") || "{}");
+
+    function setLang(l) {
+      lang = l;
+      document.getElementById("btn-lang-en").classList.toggle("active", l === "en");
+      document.getElementById("btn-lang-th").classList.toggle("active", l === "th");
+      renderUnits();
+    }
+
+    function toggleBilingual() {
+      bilingual = !bilingual;
+      const btn = document.getElementById("btn-bilingual");
+      btn.textContent = `2-Lang Subtitle: ${bilingual ? "ON" : "OFF"}`;
+      btn.classList.toggle("active", bilingual);
+      renderUnits();
+    }
+
+    function switchTab(tab) {
+      document.getElementById("tab-reader").classList.toggle("active", tab === "reader");
+      document.getElementById("tab-quiz").classList.toggle("active", tab === "quiz");
+      document.getElementById("reader-section").style.display = tab === "reader" ? "block" : "none";
+      document.getElementById("quiz-section").style.display = tab === "quiz" ? "block" : "none";
+      if (tab === "quiz") renderQuiz();
+    }
+
+    function glossify(text) {
+      let out = text;
+      const keys = Object.keys(DICT).sort((a, b) => b.length - a.length);
+      for (const k of keys) {
+        const re = new RegExp(`\\b${k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`, "gi");
+        out = out.replace(re, m => `<span class="gloss-word" data-key="${k.toLowerCase()}">${m}</span>`);
+      }
+      return out;
+    }
+
+    function svgGraphic(type) {
+      const icons = {
+        plane: '<svg viewBox="0 0 120 60"><rect width="120" height="60" rx="10" fill="#0f172a"/><path d="M15 38 L52 30 L74 14 L82 16 L68 31 L102 28 L106 34 L66 40 L55 50 L48 48 L52 39 L18 44 Z" fill="#38bdf8"/></svg>',
+        bus: '<svg viewBox="0 0 120 60"><rect width="120" height="60" rx="10" fill="#0f172a"/><rect x="20" y="12" width="80" height="32" rx="6" fill="#22c55e"/><circle cx="36" cy="46" r="6" fill="#f8fafc"/><circle cx="84" cy="46" r="6" fill="#f8fafc"/></svg>',
+        train: '<svg viewBox="0 0 120 60"><rect width="120" height="60" rx="10" fill="#0f172a"/><rect x="24" y="10" width="72" height="34" rx="8" fill="#f59e0b"/><line x1="14" y1="50" x2="106" y2="50" stroke="#94a3b8" stroke-width="3"/></svg>',
+        doctor: '<svg viewBox="0 0 120 60"><rect width="120" height="60" rx="10" fill="#0f172a"/><rect x="52" y="14" width="16" height="32" rx="3" fill="#ef4444"/><rect x="44" y="22" width="32" height="16" rx="3" fill="#ef4444"/></svg>',
+        club: '<svg viewBox="0 0 120 60"><rect width="120" height="60" rx="10" fill="#0f172a"/><circle cx="60" cy="30" r="16" fill="#a855f7"/><circle cx="32" cy="22" r="6" fill="#38bdf8"/><circle cx="88" cy="38" r="6" fill="#f43f5e"/></svg>',
+        food: '<svg viewBox="0 0 120 60"><rect width="120" height="60" rx="10" fill="#0f172a"/><circle cx="60" cy="32" r="18" stroke="#f8fafc" stroke-width="3" fill="none"/><line x1="26" y1="16" x2="26" y2="46" stroke="#38bdf8" stroke-width="3"/><line x1="94" y1="16" x2="94" y2="46" stroke="#38bdf8" stroke-width="3"/></svg>'
+      };
+      return icons[type] || icons.plane;
+    }
+
+    function renderUnits() {
+      const nav = document.getElementById("unit-nav");
+      nav.innerHTML = UNITS.map((u, i) =>
+        `<button class="${i === activeUnit ? "active" : ""}" onclick="activeUnit=${i};renderUnits();">${lang === "en" ? u.titleEn : u.titleTh}</button>`
+      ).join("");
+
+      const u = UNITS[activeUnit];
+      const mainTitle = lang === "en" ? u.titleEn : u.titleTh;
+      const subTitle = lang === "en" ? u.titleTh : u.titleEn;
+      const introMain = lang === "en" ? u.introEn : u.introTh;
+      const introSub = lang === "en" ? u.introTh : u.introEn;
+
+      document.getElementById("unit-content").innerHTML = `
+        <div class="card">
+          <div class="unit-header">
+            <div>
+              <h2 style="margin:0;">${mainTitle}</h2>
+              ${bilingual ? `<div class="sub-th">${subTitle}</div>` : ""}
+            </div>
+            <div style="width:140px;">${svgGraphic(u.svgType)}</div>
+          </div>
+          <p>${glossify(introMain)}</p>
+          ${bilingual ? `<div class="sub-th">${introSub}</div>` : ""}
+          <hr style="border-color:var(--border);margin:16px 0;" />
+          <h3>Dialogue / บทสนทนา</h3>
+          ${u.dialogue.map(([sp, en, th]) => `
+            <div class="dialogue-line">
+              <span class="speaker">${sp}:</span>
+              <span>${glossify(lang === "en" ? en : th)}</span>
+              ${bilingual ? `<div class="sub-th">${lang === "en" ? th : en}</div>` : ""}
+            </div>
+          `).join("")}
+          <h3 style="margin-top:18px;">Key Vocabulary / คำศัพท์สำคัญ</h3>
+          <div class="vocab-grid">
+            ${u.vocab.map(([w, th]) => `
+              <div class="vocab-item">
+                ${svgGraphic(u.svgType)}
+                <div><strong class="gloss-word" data-key="${w.toLowerCase()}">${w}</strong></div>
+                <div class="sub-th">${th}</div>
+              </div>
+            `).join("")}
+          </div>
+        </div>
+      `;
+      bindBubbles();
+    }
+
+    function bindBubbles() {
+      const bubble = document.getElementById("vocab-bubble");
+      document.querySelectorAll(".gloss-word").forEach(el => {
+        const show = (e) => {
+          const key = el.dataset.key;
+          const meaning = DICT[key] || "คำศัพท์ด้านการท่องเที่ยว";
+          bubble.innerHTML = `<strong>${el.textContent}</strong><br/>${meaning}`;
+          bubble.style.display = "block";
+          bubble.style.left = Math.min(window.innerWidth - 300, e.clientX + 12) + "px";
+          bubble.style.top = Math.min(window.innerHeight - 100, e.clientY + 14) + "px";
+        };
+        el.addEventListener("mouseenter", show);
+        el.addEventListener("mousemove", show);
+        el.addEventListener("click", show);
+        el.addEventListener("mouseleave", () => { bubble.style.display = "none"; });
+      });
+    }
+
+    function renderQuiz() {
+      const container = document.getElementById("quiz-container");
+      container.innerHTML = QUESTIONS.map(item => {
+        const chosen = answers[item.num];
+        return `
+          <div class="q-box">
+            <span class="badge">${item.topic}</span>
+            <div style="font-weight:700;margin-top:6px;">${item.q}</div>
+            ${item.opts.map((opt, idx) => {
+              let cls = "opt-btn";
+              if (chosen !== undefined) {
+                if (idx === item.ans) cls += " correct";
+                else if (idx === chosen) cls += " wrong";
+              }
+              return `<button class="${cls}" onclick="pickAnswer(${item.num}, ${idx})">${String.fromCharCode(65 + idx)}. ${opt}</button>`;
+            }).join("")}
+            ${chosen !== undefined ? `<div class="explain"><strong>เฉลย:</strong> ${item.exp}</div>` : ""}
+          </div>
+        `;
+      }).join("");
+      updateScoreText();
+    }
+
+    function pickAnswer(num, idx) {
+      answers[num] = idx;
+      localStorage.setItem("kmt_quiz_answers", JSON.stringify(answers));
+      renderQuiz();
+    }
+
+    function updateScoreText() {
+      let correct = 0;
+      QUESTIONS.forEach(q => { if (answers[q.num] === q.ans) correct++; });
+      document.getElementById("score-text").textContent = `${correct} / ${QUESTIONS.length} (ตอบแล้ว ${Object.keys(answers).length} ข้อ)`;
+    }
+
+    function gradeAll() {
+      const topicStats = {};
+      TOPICS.forEach(t => { topicStats[t] = { right: 0, total: 0 }; });
+      QUESTIONS.forEach(q => {
+        topicStats[q.topic].total++;
+        if (answers[q.num] === q.ans) topicStats[q.topic].right++;
+      });
+      const weak = Object.entries(topicStats)
+        .filter(([, v]) => v.right / v.total < 0.7)
+        .map(([k, v]) => `${k} (${v.right}/${v.total})`);
+      document.getElementById("weakness-report").innerHTML =
+        `<strong>วิเคราะห์จุดอ่อน:</strong> ` +
+        (weak.length ? `ควรทบทวนหัวข้อ: ${weak.join(", ")}` : "ยอดเยี่ยม! ผ่านเกณฑ์ทุกหัวข้อในเอกสาร");
+    }
+
+    function resetProgress() {
+      answers = {};
+      localStorage.removeItem("kmt_quiz_answers");
+      renderQuiz();
+      document.getElementById("weakness-report").innerHTML = "";
+    }
+
+    renderUnits();
+  </script>
+</body>
+</html>
