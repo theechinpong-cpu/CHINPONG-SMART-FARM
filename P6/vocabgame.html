@@ -1,0 +1,926 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VOCAB SHOWDOWN! เกมทายคำศัพท์สอบเข้า ม.1</title>
+<style>
+  @import url('https://googleapis.com');
+
+  :root {
+    --bg-dark: #0f0728;
+    --bg-stage: #1d0e4a;
+    --gold: #ffd700;
+    --gold-glow: #ffaa00;
+    --neon-pink: #ff2a85;
+    --neon-blue: #00f0ff;
+    --neon-green: #00e676;
+    --neon-red: #ff3d00;
+    --card-back: linear-gradient(135deg, #2b156b 0%, #4b1d95 100%);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Kanit', sans-serif;
+    background: radial-gradient(circle at top, #2e146e 0%, var(--bg-dark) 75%);
+    color: #fff;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 16px;
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  /* แสงไฟสปอตไลท์พื้นหลัง */
+  .spotlight {
+    position: fixed;
+    top: -100px;
+    width: 300px;
+    height: 120vh;
+    background: linear-gradient(180deg, rgba(255, 215, 0, 0.12) 0%, rgba(0, 240, 255, 0) 80%);
+    pointer-events: none;
+    z-index: 0;
+  }
+  .spot-left { left: 10%; transform: rotate(-18deg); }
+  .spot-right { right: 10%; transform: rotate(18deg); }
+
+  .container {
+    width: 100%;
+    max-width: 920px;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  /* ส่วนหัวสไตล์เกมโชว์ */
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: rgba(15, 7, 40, 0.85);
+    border: 3px solid var(--gold);
+    border-radius: 20px;
+    padding: 12px 24px;
+    box-shadow: 0 0 20px rgba(255, 215, 0, 0.4), inset 0 0 15px rgba(255, 215, 0, 0.2);
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .show-title {
+    font-family: 'Poppins', 'Kanit', sans-serif;
+    font-size: 1.6rem;
+    font-weight: 900;
+    background: linear-gradient(to bottom, #fff7b2, var(--gold), #ff8c00);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    text-shadow: 0 2px 10px rgba(255, 170, 0, 0.4);
+    letter-spacing: 1px;
+  }
+
+  .stats-bar {
+    display: flex;
+    gap: 14px;
+    align-items: center;
+  }
+
+  .badge {
+    background: #140936;
+    border: 2px solid var(--neon-blue);
+    border-radius: 14px;
+    padding: 6px 16px;
+    text-align: center;
+    box-shadow: 0 0 12px rgba(0, 240, 255, 0.35);
+  }
+
+  .badge-label {
+    font-size: 0.75rem;
+    color: var(--neon-blue);
+    display: block;
+    text-transform: uppercase;
+  }
+
+  .badge-value {
+    font-size: 1.3rem;
+    font-weight: 800;
+    color: #fff;
+  }
+
+  .badge.score-box {
+    border-color: var(--gold);
+    box-shadow: 0 0 12px rgba(255, 215, 0, 0.35);
+  }
+  .badge.score-box .badge-label { color: var(--gold); }
+
+  /* ป้ายคำศัพท์หลัก */
+  .stage-board {
+    background: linear-gradient(180deg, #25115e 0%, #16093b 100%);
+    border: 4px solid var(--neon-pink);
+    border-radius: 26px;
+    padding: 28px 20px;
+    text-align: center;
+    position: relative;
+    box-shadow: 0 0 30px rgba(255, 42, 133, 0.45), inset 0 0 25px rgba(255, 42, 133, 0.25);
+  }
+
+  .pos-tag {
+    display: inline-block;
+    background: var(--neon-pink);
+    color: #fff;
+    font-size: 0.9rem;
+    font-weight: 600;
+    padding: 3px 14px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+    box-shadow: 0 0 10px var(--neon-pink);
+  }
+
+  .word-display {
+    font-family: 'Poppins', sans-serif;
+    font-size: clamp(2.4rem, 6vw, 4rem);
+    font-weight: 900;
+    color: #fff;
+    text-shadow: 0 0 15px rgba(255, 255, 255, 0.7), 0 4px 0 #4a0e78;
+    letter-spacing: 1px;
+    margin: 6px 0;
+  }
+
+  .round-score-pill {
+    display: inline-block;
+    margin-top: 8px;
+    background: rgba(0, 0, 0, 0.45);
+    border: 1.5px solid var(--gold);
+    color: var(--gold);
+    padding: 4px 16px;
+    border-radius: 999px;
+    font-size: 0.95rem;
+    font-weight: 600;
+  }
+
+  /* ปุ่มแอบดูเฉลยสำหรับครู (เล็ก ๆ มุมขวาบนของเวที) */
+  .teacher-peek-btn {
+    position: absolute;
+    top: 12px;
+    right: 14px;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    color: rgba(255, 255, 255, 0.65);
+    font-family: 'Kanit', sans-serif;
+    font-size: 0.75rem;
+    padding: 4px 10px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .teacher-peek-btn:hover {
+    background: rgba(255, 215, 0, 0.2);
+    color: var(--gold);
+    border-color: var(--gold);
+  }
+
+  .teacher-peek-box {
+    margin-top: 10px;
+    background: rgba(0, 0, 0, 0.65);
+    border: 1px dashed var(--gold);
+    border-radius: 10px;
+    padding: 8px 14px;
+    font-size: 0.9rem;
+    color: #ffe57f;
+    display: none;
+  }
+  .teacher-peek-box.visible { display: inline-block; }
+
+  /* ตารางแผ่นป้ายตัวเลือก 4 ใบ */
+  .choices-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+  }
+
+  @media (max-width: 600px) {
+    .choices-grid { grid-template-columns: 1fr; }
+  }
+
+  .choice-card {
+    min-height: 96px;
+    border-radius: 18px;
+    border: 3px solid var(--gold);
+    background: var(--card-back);
+    box-shadow: 0 6px 0 #180942, 0 0 18px rgba(255, 215, 0, 0.25);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px 20px;
+    position: relative;
+    transition: transform 0.15s, box-shadow 0.2s, background 0.3s;
+    user-select: none;
+  }
+
+  .choice-card:hover:not(.disabled) {
+    transform: translateY(-3px);
+    box-shadow: 0 9px 0 #180942, 0 0 25px rgba(255, 215, 0, 0.55);
+  }
+
+  .choice-card:active:not(.disabled) {
+    transform: translateY(3px);
+    box-shadow: 0 3px 0 #180942;
+  }
+
+  /* สถานะคว่ำป้าย */
+  .card-hidden-content {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .panel-number {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--gold), #ff8c00);
+    color: #1d0e4a;
+    font-family: 'Poppins', sans-serif;
+    font-size: 1.4rem;
+    font-weight: 900;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 0 12px rgba(255, 215, 0, 0.7);
+  }
+
+  .panel-hint {
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: #f3e8ff;
+  }
+
+  /* สถานะเปิดป้ายแล้ว */
+  .choice-card.revealed {
+    background: linear-gradient(135deg, #1b2856 0%, #243b7a 100%);
+    border-color: var(--neon-blue);
+    box-shadow: 0 6px 0 #0d1738, 0 0 18px rgba(0, 240, 255, 0.4);
+  }
+
+  .choice-card.wrong-pick {
+    background: linear-gradient(135deg, #4a0e17 0%, #7a1626 100%);
+    border-color: var(--neon-red);
+    box-shadow: 0 4px 0 #2b060c, 0 0 18px rgba(255, 61, 0, 0.5);
+    animation: shake 0.4s;
+  }
+
+  .choice-card.correct-pick {
+    background: linear-gradient(135deg, #064e2b 0%, #0b874b 100%);
+    border-color: var(--neon-green);
+    box-shadow: 0 6px 0 #032b17, 0 0 28px rgba(0, 230, 118, 0.75);
+    animation: pop 0.45s;
+  }
+
+  .choice-text {
+    font-size: 1.25rem;
+    font-weight: 700;
+    text-align: center;
+    color: #fff;
+  }
+
+  .choice-badge {
+    position: absolute;
+    top: 8px;
+    left: 12px;
+    font-size: 0.75rem;
+    font-weight: 800;
+    padding: 2px 8px;
+    border-radius: 6px;
+    background: rgba(0, 0, 0, 0.4);
+    color: var(--neon-blue);
+  }
+
+  /* แผงควบคุมของครู */
+  .teacher-controls {
+    display: flex;
+    justify-content: center;
+    gap: 14px;
+    flex-wrap: wrap;
+    background: rgba(15, 7, 40, 0.75);
+    border: 2px solid rgba(255, 255, 255, 0.15);
+    border-radius: 20px;
+    padding: 14px;
+  }
+
+  .btn {
+    font-family: 'Kanit', sans-serif;
+    font-size: 1.05rem;
+    font-weight: 700;
+    border: none;
+    border-radius: 14px;
+    padding: 12px 22px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: transform 0.15s, filter 0.2s;
+  }
+
+  .btn:hover:not(:disabled) {
+    transform: translateY(-2px);
+    filter: brightness(1.1);
+  }
+  .btn:active:not(:disabled) { transform: translateY(2px); }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+  .btn-correct {
+    background: linear-gradient(180deg, #00e676 0%, #00a152 100%);
+    color: #042914;
+    box-shadow: 0 4px 0 #006633, 0 0 16px rgba(0, 230, 118, 0.45);
+  }
+
+  .btn-wrong {
+    background: linear-gradient(180deg, #ff5252 0%, #c62828 100%);
+    color: #fff;
+    box-shadow: 0 4px 0 #7f0000, 0 0 16px rgba(255, 82, 82, 0.4);
+  }
+
+  .btn-next {
+    background: linear-gradient(180deg, var(--gold) 0%, #ff9800 100%);
+    color: #261200;
+    box-shadow: 0 4px 0 #b26a00, 0 0 18px rgba(255, 215, 0, 0.5);
+  }
+
+  /* กล่องอธิบายวิธีการใช้งานเมื่อเฉลย */
+  .explanation-box {
+    display: none;
+    background: linear-gradient(135deg, #102a43 0%, #1c3d5a 100%);
+    border: 3px solid var(--neon-green);
+    border-radius: 20px;
+    padding: 20px;
+    box-shadow: 0 0 25px rgba(0, 230, 118, 0.35);
+    animation: fadeIn 0.35s ease-out;
+  }
+
+  .explanation-box.show { display: block; }
+
+  .exp-header {
+    font-size: 1.25rem;
+    font-weight: 800;
+    color: var(--neon-green);
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .exp-meaning {
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--gold);
+    margin-bottom: 6px;
+  }
+
+  .exp-usage {
+    font-size: 1rem;
+    color: #e2e8f0;
+    line-height: 1.55;
+    margin-bottom: 8px;
+  }
+
+  .exp-example {
+    background: rgba(0, 0, 0, 0.35);
+    border-left: 4px solid var(--neon-blue);
+    padding: 8px 14px;
+    border-radius: 8px;
+    font-size: 0.95rem;
+    color: #bae6fd;
+  }
+
+  /* หน้าจอจบเกม */
+  .end-screen {
+    display: none;
+    text-align: center;
+    background: linear-gradient(180deg, #25115e 0%, #16093b 100%);
+    border: 4px solid var(--gold);
+    border-radius: 26px;
+    padding: 40px 24px;
+    box-shadow: 0 0 40px rgba(255, 215, 0, 0.5);
+  }
+
+  .end-screen.show { display: block; }
+
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    20% { transform: translateX(-8px); }
+    40% { transform: translateX(8px); }
+    60% { transform: translateX(-6px); }
+    80% { transform: translateX(6px); }
+  }
+
+  @keyframes pop {
+    0% { transform: scale(0.95); }
+    50% { transform: scale(1.04); }
+    100% { transform: scale(1); }
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* เอฟเฟกต์พลุกระดาษ */
+  .confetti {
+    position: fixed;
+    width: 10px;
+    height: 10px;
+    top: -10px;
+    z-index: 999;
+    pointer-events: none;
+    animation: fall linear forwards;
+  }
+
+  @keyframes fall {
+    to {
+      transform: translateY(105vh) rotate(720deg);
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="spotlight spot-left"></div>
+<div class="spotlight spot-right"></div>
+
+<div class="container">
+  <header>
+    <div class="show-title">★ VOCAB SHOWDOWN ม.1 ★</div>
+    <div class="stats-bar">
+      <div class="badge">
+        <span class="badge-label">คำศัพท์ที่</span>
+        <span class="badge-value" id="progressText">1 / 52</span>
+      </div>
+      <div class="badge score-box">
+        <span class="badge-label">คะแนนรวม</span>
+        <span class="badge-value" id="totalScoreText">0.00</span>
+      </div>
+    </div>
+  </header>
+
+  <main id="gameArea">
+    <div class="stage-board">
+      <button class="teacher-peek-btn" id="peekBtn" onclick="togglePeek()">👁️ แอบดูเฉลย (ครู)</button>
+      <div class="pos-tag" id="posTag">noun</div>
+      <div class="word-display" id="wordDisplay">passage</div>
+      <div class="round-score-pill">คะแนนข้อนี้: <span id="roundScoreText">1.00</span> คะแนน</div>
+      <div>
+        <div class="teacher-peek-box" id="peekBox"></div>
+      </div>
+    </div>
+
+    <div class="choices-grid" id="choicesGrid" style="margin-top: 16px;"></div>
+
+    <div class="teacher-controls" style="margin-top: 16px;">
+      <button class="btn btn-correct" id="btnCorrect" onclick="teacherMarkCorrect()">
+        ✅ เด็กตอบถูก (+<span id="btnRewardScore">1.00</span> คะแนน)
+      </button>
+      <button class="btn btn-wrong" id="btnWrong" onclick="teacherMarkWrong()">
+        ❌ ทายปากเปล่าผิด (-0.25)
+      </button>
+      <button class="btn btn-next" id="btnNext" onclick="nextQuestion()" style="display: none;">
+        คำศัพท์ถัดไป ➡️
+      </button>
+    </div>
+
+    <div class="explanation-box" id="explanationBox" style="margin-top: 16px;">
+      <div class="exp-header">🎉 ยอดเยี่ยม! เฉลยและวิธีการใช้งาน</div>
+      <div class="exp-meaning" id="expMeaning"></div>
+      <div class="exp-usage" id="expUsage"></div>
+      <div class="exp-example" id="expExample"></div>
+    </div>
+  </main>
+
+  <section class="end-screen" id="endScreen">
+    <h1 style="font-size: 2.4rem; color: var(--gold); margin-bottom: 12px;">🏆 จบการแข่งขัน! 🏆</h1>
+    <p style="font-size: 1.3rem; margin-bottom: 20px;">ทายคำศัพท์ครบทั้งหมด <span id="finalTotalWords">52</span> คำแล้ว</p>
+    <div style="font-size: 3rem; font-weight: 900; color: var(--neon-green); margin-bottom: 28px;">
+      คะแนนรวม: <span id="finalScore">0.00</span> คะแนน
+    </div>
+    <button class="btn btn-next" onclick="restartGame()" style="font-size: 1.2rem; padding: 14px 32px;">
+      🔄 เล่นใหม่อีกครั้ง (สุ่มลำดับใหม่)
+    </button>
+  </section>
+</div>
+
+<script>
+const VOCAB_BANK = [
+  { word: "passage", pos: "n.", meaning: "บทความ / เนื้อเรื่องสั้น ๆ", usage: "ใช้เรียกเนื้อเรื่องที่ยกมาให้อ่านในข้อสอบ Reading เช่น Read the passage below.", example: "Read the passage carefully before answering the questions." },
+  { word: "paragraph", pos: "n.", meaning: "ย่อหน้า", usage: "ใช้อ้างถึงย่อหน้าที่ 1, 2, 3 ในบทความ เช่น In paragraph 2...", example: "The main idea is usually found in the first paragraph." },
+  { word: "main idea", pos: "n.", meaning: "ใจความสำคัญ", usage: "คำยอดฮิตในคำถามที่ให้หาแก่นหลักหรือประเด็นสำคัญของทั้งเรื่อง", example: "What is the main idea of this story?" },
+  { word: "title", pos: "n.", meaning: "ชื่อเรื่อง / หัวเรื่อง", usage: "ใช้ถามหาชื่อเรื่องที่เหมาะสมที่สุดกับบทความที่อ่าน", example: "What is the best title for this passage?" },
+  { word: "purpose", pos: "n.", meaning: "จุดประสงค์ / เป้าหมาย", usage: "ใช้ถามเจตนาของผู้เขียนว่าเขียนเรื่องนี้เพื่ออะไร (เช่น เพื่อให้ความรู้ แนะนำ หรือให้ความบันเทิง)", example: "The author's purpose is to inform readers about global warming." },
+  { word: "author", pos: "n.", meaning: "ผู้เขียน / ผู้แต่ง", usage: "ใช้อ้างถึงคนเขียนบทความ มักคู่กับคำถามว่าผู้เขียนรู้สึกหรือคิดอย่างไร", example: "According to the author, exercise is essential for health." },
+  { word: "reader", pos: "n.", meaning: "ผู้อ่าน", usage: "ใช้กล่าวถึงคนที่กำลังอ่านบทความนี้", example: "The writer wants the reader to save water." },
+  { word: "detail", pos: "n.", meaning: "รายละเอียด", usage: "ใช้เรียกข้อมูลย่อย ๆ ที่ขยายความใจความสำคัญในเนื้อเรื่อง", example: "Please pay attention to every detail in the text." },
+  { word: "fact", pos: "n.", meaning: "ข้อเท็จจริง", usage: "ใช้แยกแยะสิ่งที่พิสูจน์ได้ว่าเป็นจริง ออกจากความคิดเห็นส่วนตัว", example: "It is a scientific fact that the Earth orbits the Sun." },
+  { word: "opinion", pos: "n.", meaning: "ความคิดเห็น", usage: "ใช้ระบุความรู้สึกหรือมุมมองส่วนตัวของผู้เขียน มักมีคำว่า think, believe", example: "In my opinion, this book is very interesting." },
+  { word: "reason", pos: "n.", meaning: "เหตุผล", usage: "ใช้ถามหาสาเหตุว่าทำไมเหตุการณ์ในเรื่องจึงเกิดขึ้น", example: "What is the reason for her absence?" },
+  { word: "result", pos: "n.", meaning: "ผลลัพธ์", usage: "ใช้บอกผลที่ตามมาจากเหตุการณ์ก่อนหน้า", example: "The heavy rain was the result of a tropical storm." },
+  { word: "conclusion", pos: "n.", meaning: "ข้อสรุป / บทสรุป", usage: "ใช้กล่าวถึงตอนจบหรือสิ่งที่สรุปได้จากเนื้อเรื่องทั้งหมด", example: "In conclusion, we should protect wild animals." },
+  { word: "evidence", pos: "n.", meaning: "หลักฐาน / ข้อมูลอ้างอิง", usage: "ใช้บอกข้อมูลที่สนับสนุนคำตอบหรือข้อสันนิษฐานในเรื่อง", example: "Scientists found evidence of water on Mars." },
+  { word: "meaning", pos: "n.", meaning: "ความหมาย", usage: "ใช้ถามความหมายของคำศัพท์หรือสำนวนที่ขีดเส้นใต้ในบทความ", example: "What is the meaning of the underlined word?" },
+  { word: "synonym", pos: "n.", meaning: "คำที่มีความหมายเหมือนกัน (คำพ้องความหมาย)", usage: "ใช้หาคำศัพท์ที่มีความหมายใกล้เคียงกับคำที่โจทย์กำหนด", example: "'Big' is a synonym for 'large'." },
+  { word: "antonym", pos: "n.", meaning: "คำที่มีความหมายตรงข้าม", usage: "ใช้หาคำศัพท์ที่มีความหมายตรงข้ามกับคำที่โจทย์กำหนด", example: "'Hot' is an antonym of 'cold'." },
+  { word: "refer to", pos: "v.", meaning: "อ้างถึง / หมายถึง", usage: "ใช้ถามว่าคำสรรพนาม (เช่น it, they, this) ในบรรทัดนั้นหมายถึงคำนามใด", example: "The word 'it' in line 4 refers to the dolphin." },
+  { word: "mention", pos: "v.", meaning: "กล่าวถึง / พูดถึง", usage: "ใช้เช็กว่าสิ่งใดถูกพูดถึงหรือไม่ได้ถูกพูดถึงในบทความ", example: "Which of the following is NOT mentioned in the passage?" },
+  { word: "describe", pos: "v.", meaning: "บรรยาย / อธิบายลักษณะ", usage: "ใช้บอกการเล่าถึงรูปร่าง ลักษณะ หรือเหตุการณ์อย่างละเอียด", example: "Can you describe what the animal looks like?" },
+  { word: "explain", pos: "v.", meaning: "อธิบาย", usage: "ใช้บอกการชี้แจงเหตุผลหรือวิธีการให้เข้าใจชัดเจน", example: "The teacher explained how plants make food." },
+  { word: "suggest", pos: "v.", meaning: "แนะนำ / เสนอแนะ", usage: "ใช้บอกข้อเสนอแนะหรือสิ่งที่ผู้เขียนบอกเป็นนัย", example: "The doctor suggests drinking eight glasses of water a day." },
+  { word: "infer", pos: "v.", meaning: "อนุมาน / สรุปความจากข้อมูลที่มี", usage: "ใช้ถามสิ่งที่ไม่ได้เขียนบอกตรง ๆ แต่ผู้อ่านสามารถตีความได้จากเนื้อเรื่อง", example: "What can we infer from the last sentence?" },
+  { word: "true", pos: "adj.", meaning: "จริง / ถูกต้อง", usage: "ใช้หาตัวเลือกที่กล่าวได้สอดคล้องกับเนื้อเรื่อง", example: "Which statement is true according to the story?" },
+  { word: "false", pos: "adj.", meaning: "เท็จ / ไม่จริง", usage: "ใช้หาตัวเลือกที่กล่าวผิดไปจากเนื้อเรื่อง", example: "Decide whether each sentence is true or false." },
+  { word: "except", pos: "prep.", meaning: "ยกเว้น", usage: "ระวังคำนี้ในโจทย์! แปลว่าให้เลือกข้อที่ไม่เข้าพวกหรือผิดจากเรื่อง", example: "All of the following are fruits EXCEPT carrots." },
+  { word: "according to", pos: "prep.", meaning: "ตามที่...กล่าวไว้ / อ้างอิงจาก", usage: "ใช้นำหน้าแหล่งข้อมูลเพื่อบอกว่าคำตอบต้องยึดตามเนื้อเรื่องเท่านั้น", example: "According to the passage, pandas eat bamboo." },
+  { word: "however", pos: "adv.", meaning: "อย่างไรก็ตาม", usage: "คำเชื่อมแสดงความขัดแย้ง ประโยคหลัง however มักเป็นประเด็นสำคัญที่ออกสอบ", example: "It was raining heavily. However, they still played football." },
+  { word: "although", pos: "conj.", meaning: "ถึงแม้ว่า", usage: "ใช้นำหน้าประโยคที่ขัดแย้งกัน ตามด้วย ประธาน + กริยา", example: "Although he was tired, he finished his homework." },
+  { word: "despite", pos: "prep.", meaning: "ทั้ง ๆ ที่ / แม้ว่า", usage: "ความหมายเหมือน although แต่ตามด้วยคำนามหรือ V.ing เท่านั้น", example: "Despite the bad weather, the plane took off on time." },
+  { word: "on the other hand", pos: "idiom", meaning: "ในทางกลับกัน / ในอีกด้านหนึ่ง", usage: "ใช้เปรียบเทียบข้อดี-ข้อเสีย หรือมุมมองที่ตรงข้ามกัน", example: "City life is convenient. On the other hand, it is very noisy." },
+  { word: "instead", pos: "adv.", meaning: "แทนที่จะ / กลับ...", usage: "ใช้บอกการเลือกทำอีกอย่างหนึ่งแทนสิ่งเดิม", example: "She didn't take a bus; she walked instead." },
+  { word: "therefore", pos: "adv.", meaning: "ดังนั้น / เพราะฉะนั้น", usage: "คำเชื่อมบอกผลลัพธ์ มักวางไว้หน้าประโยคสรุปผล", example: "He studied hard; therefore, he passed the exam." },
+  { word: "as a result", pos: "idiom", meaning: "ผลลัพธ์คือ / ด้วยเหตุนี้", usage: "ใช้เชื่อมเหตุการณ์ที่เป็นผลตามมาจากสาเหตุก่อนหน้า", example: "Many trees were cut down. As a result, floods occurred." },
+  { word: "moreover", pos: "adv.", meaning: "ยิ่งไปกว่านั้น / นอกจากนี้", usage: "ใช้เพิ่มข้อมูลหรือเหตุผลที่สนับสนุนไปในทิศทางเดียวกัน", example: "Solar energy is clean. Moreover, it is renewable." },
+  { word: "in addition", pos: "idiom", meaning: "นอกจากนั้น / เพิ่มเติม", usage: "ใช้เสริมรายละเอียดเพิ่มเติมจากสิ่งที่กล่าวไปแล้ว", example: "In addition to English, she can speak Japanese." },
+  { word: "for example", pos: "idiom", meaning: "ตัวอย่างเช่น", usage: "ใช้นำหน้าตัวอย่างเพื่ออธิบายคำศัพท์ยาก ๆ ให้ชัดเจนขึ้น", example: "Many animals, for example lions and tigers, eat meat." },
+  { word: "finally", pos: "adv.", meaning: "ในที่สุด / สุดท้าย", usage: "ใช้บอกลำดับขั้นตอนสุดท้ายหรือตอนจบของเรื่อง", example: "After hours of climbing, we finally reached the top." },
+  { word: "meanwhile", pos: "adv.", meaning: "ในขณะเดียวกัน", usage: "ใช้บอกเหตุการณ์สองอย่างที่เกิดขึ้นพร้อมกันในเวลาเดียวกัน", example: "Mom was cooking dinner. Meanwhile, Dad was washing the car." },
+  { word: "unless", pos: "conj.", meaning: "เว้นแต่ว่า / ถ้าไม่", usage: "มีความหมายเชิงปฏิเสธเท่ากับ if...not มักออกสอบแนวเงื่อนไข", example: "You will miss the train unless you hurry up." },
+  { word: "climate", pos: "n.", meaning: "สภาพภูมิอากาศ", usage: "พบบ่อยในบทความวิทยาศาสตร์ เรื่องภาวะโลกร้อน (climate change)", example: "Polar bears are threatened by climate change." },
+  { word: "habitat", pos: "n.", meaning: "ถิ่นที่อยู่อาศัยตามธรรมชาติ", usage: "ใช้เรียกบ้านหรือแหล่งที่อยู่ของสัตว์ป่าและพืช", example: "Deforestation destroys the natural habitat of wild animals." },
+  { word: "species", pos: "n.", meaning: "สายพันธุ์สิ่งมีชีวิต", usage: "ใช้ทั้งเอกพจน์และพหูพจน์ มักคู่กับคำว่า endangered (ใกล้สูญพันธุ์)", example: "Many species of birds live in this rainforest." },
+  { word: "vanish", pos: "v.", meaning: "อันตรธาน / หายสาบสูญไป", usage: "ความหมายเหมือน disappear ใช้เล่าเรื่องสิ่งมีชีวิตหรือสิ่งที่หายไปอย่างรวดเร็ว", example: "Dinosaurs vanished from the Earth millions of years ago." },
+  { word: "absorb", pos: "v.", meaning: "ดูดซึม / ซึมซับ", usage: "พบบ่อยในเรื่องพืชดูดน้ำ หรือบรรยากาศดูดซับความร้อน", example: "Trees absorb carbon dioxide and release oxygen." },
+  { word: "enormous", pos: "adj.", meaning: "ใหญ่โตมโหฬาร", usage: "คำพ้องความหมายของ huge หรือ very large", example: "The blue whale is an enormous sea creature." },
+  { word: "anxious", pos: "adj.", meaning: "รู้สึกกังวล / กระวนกระวายใจ", usage: "ใช้บรรยายอารมณ์ตัวละครที่ตื่นเต้นหรือเป็นห่วงเหตุการณ์บางอย่าง", example: "Students often feel anxious before a big exam." },
+  { word: "declare", pos: "v.", meaning: "ประกาศอย่างเป็นทางการ", usage: "ใช้ในบทความข่าว ประวัติศาสตร์ หรือป้ายประกาศสำคัญ", example: "The government declared a national holiday." },
+  { word: "barrier", pos: "n.", meaning: "สิ่งกีดขวาง / อุปสรรค", usage: "ใช้ได้ทั้งสิ่งกีดขวางทางกายภาพและอุปสรรคในการสื่อสาร", example: "Language is not a barrier when people want to help each other." },
+  { word: "benefit", pos: "n.", meaning: "ผลประโยชน์ / ข้อดี", usage: "ใช้กล่าวถึงข้อดีของการออกกำลังกาย เทคโนโลยี หรือการอนุรักษ์", example: "Reading books every day has many benefits for your brain." }
+];
+
+// ระบบสร้างเสียงเอฟเฟกต์ด้วย Web Audio API (ไม่ต้องใช้ไฟล์เสียงภายนอก)
+const AudioCtx = window.AudioContext || window.webkitAudioContext;
+let audioCtx = null;
+
+function ensureAudio() {
+  if (!audioCtx) audioCtx = new AudioCtx();
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+}
+
+// เสียงเปิดป้ายตัวเลือก
+function playFlipSound() {
+  ensureAudio();
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  osc.type = 'triangle';
+  osc.frequency.setValueAtTime(320, audioCtx.currentTime);
+  osc.frequency.exponentialRampToValueAtTime(640, audioCtx.currentTime + 0.12);
+  gain.gain.setValueAtTime(0.25, audioCtx.currentTime);
+  gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.14);
+  osc.connect(gain);
+  gain.connect(audioCtx.destination);
+  osc.start();
+  osc.stop(audioCtx.currentTime + 0.14);
+}
+
+// เสียงปรบมือ + เสียงกรี๊ดแสดงความยินดี
+function playWinSound() {
+  ensureAudio();
+  const now = audioCtx.currentTime;
+
+  // 1. เสียงแตรแฟนแฟร์ผู้ชนะ
+  const notes = [523.25, 659.25, 783.99, 1046.50];
+  notes.forEach((freq, i) => {
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = 'sawtooth';
+    osc.frequency.setValueAtTime(freq, now + i * 0.1);
+    gain.gain.setValueAtTime(0.18, now + i * 0.1);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.1 + 0.45);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start(now + i * 0.1);
+    osc.stop(now + i * 0.1 + 0.45);
+  });
+
+  // 2. เสียงกรี๊ดดีใจ (โทนสูงไล่ระดับ)
+  [880, 1174, 1318].forEach((freq, idx) => {
+    const cheer = audioCtx.createOscillator();
+    const cGain = audioCtx.createGain();
+    cheer.type = 'sine';
+    cheer.frequency.setValueAtTime(freq, now + 0.15 + idx * 0.05);
+    cheer.frequency.exponentialRampToValueAtTime(freq * 1.25, now + 0.75);
+    cGain.gain.setValueAtTime(0.001, now + 0.15);
+    cGain.gain.linearRampToValueAtTime(0.12, now + 0.3);
+    cGain.gain.exponentialRampToValueAtTime(0.001, now + 0.95);
+    cheer.connect(cGain);
+    cGain.connect(audioCtx.destination);
+    cheer.start(now + 0.15);
+    cheer.stop(now + 0.95);
+  });
+
+  // 3. เสียงปรบมือ (จังหวะสั้น ๆ ถี่ ๆ จาก White Noise)
+  const bufferSize = audioCtx.sampleRate * 1.4;
+  const noiseBuffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+  const output = noiseBuffer.getChannelData(0);
+  for (let i = 0; i < bufferSize; i++) {
+    // สร้างจังหวะตบมือเป็นระลอก
+    const envelope = Math.sin(i / 450) > 0.2 ? 1 : 0.25;
+    output[i] = (Math.random() * 2 - 1) * envelope;
+  }
+
+  const whiteNoise = audioCtx.createBufferSource();
+  whiteNoise.buffer = noiseBuffer;
+
+  const filter = audioCtx.createBiquadFilter();
+  filter.type = 'bandpass';
+  filter.frequency.value = 1200;
+
+  const nGain = audioCtx.createGain();
+  nGain.gain.setValueAtTime(0.35, now);
+  nGain.gain.exponentialRampToValueAtTime(0.01, now + 1.4);
+
+  whiteNoise.connect(filter);
+  filter.connect(nGain);
+  nGain.connect(audioCtx.destination);
+  whiteNoise.start(now);
+}
+
+// เสียงโห่ไล่แบบขำ ๆ + เสียงหัวเราะฮ่า ๆ
+function playBooLaughSound() {
+  ensureAudio();
+  const now = audioCtx.currentTime;
+
+  // 1. เสียงแตรตลก "แบร่~ วืด~" (Buzzer + Slide down)
+  const boo = audioCtx.createOscillator();
+  const bGain = audioCtx.createGain();
+  boo.type = 'sawtooth';
+  boo.frequency.setValueAtTime(220, now);
+  boo.frequency.linearRampToValueAtTime(110, now + 0.55);
+  bGain.gain.setValueAtTime(0.22, now);
+  bGain.gain.exponentialRampToValueAtTime(0.01, now + 0.6);
+  boo.connect(bGain);
+  bGain.connect(audioCtx.destination);
+  boo.start(now);
+  boo.stop(now + 0.6);
+
+  // 2. เสียงหัวเราะขำ ๆ "ฮ่า-ฮ่า-ฮ่า-ฮ่า"
+  const laughTimes = [0.45, 0.62, 0.79, 0.96, 1.13];
+  laughTimes.forEach((t, idx) => {
+    const lOsc = audioCtx.createOscillator();
+    const lGain = audioCtx.createGain();
+    lOsc.type = 'triangle';
+    const baseFreq = 420 - idx * 25;
+    lOsc.frequency.setValueAtTime(baseFreq, now + t);
+    lOsc.frequency.exponentialRampToValueAtTime(baseFreq * 0.7, now + t + 0.12);
+
+    lGain.gain.setValueAtTime(0.22, now + t);
+    lGain.gain.exponentialRampToValueAtTime(0.001, now + t + 0.13);
+
+    lOsc.connect(lGain);
+    lGain.connect(audioCtx.destination);
+    lOsc.start(now + t);
+    lOsc.stop(now + t + 0.13);
+  });
+}
+
+// ตัวแปรสถานะเกม
+let shuffledDeck = [];
+let currentIndex = 0;
+let totalScore = 0;
+let roundScore = 1.0;
+let isSolved = false;
+let currentChoices = [];
+
+function shuffleArray(arr) {
+  const copy = [...arr];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
+function initGame() {
+  shuffledDeck = shuffleArray(VOCAB_BANK);
+  currentIndex = 0;
+  totalScore = 0;
+  document.getElementById('endScreen').classList.remove('show');
+  document.getElementById('gameArea').style.display = 'block';
+  loadQuestion();
+}
+
+function loadQuestion() {
+  if (currentIndex >= shuffledDeck.length) {
+    showEndScreen();
+    return;
+  }
+
+  isSolved = false;
+  roundScore = 1.0;
+  const item = shuffledDeck[currentIndex];
+
+  // อัปเดต UI ด้านบน
+  document.getElementById('progressText').textContent = `${currentIndex + 1} / ${shuffledDeck.length}`;
+  document.getElementById('totalScoreText').textContent = totalScore.toFixed(2);
+  document.getElementById('posTag').textContent = item.pos;
+  document.getElementById('wordDisplay').textContent = item.word;
+  updateRoundScoreUI();
+
+  // รีเซ็ตกล่องแอบดูเฉลยของครู
+  const peekBox = document.getElementById('peekBox');
+  peekBox.classList.remove('visible');
+  peekBox.textContent = `เฉลย: ${item.meaning}`;
+
+  // รีเซ็ตปุ่มควบคุมและกล่องอธิบาย
+  document.getElementById('btnCorrect').disabled = false;
+  document.getElementById('btnWrong').disabled = false;
+  document.getElementById('btnNext').style.display = 'none';
+  document.getElementById('explanationBox').classList.remove('show');
+
+  // สร้างตัวเลือก 4 ข้อ (1 ข้อถูก + 3 ข้อหลอกแบบสุ่ม)
+  const distractors = shuffleArray(
+    VOCAB_BANK.filter(v => v.word !== item.word)
+  ).slice(0, 3).map(v => ({
+    meaning: v.meaning,
+    isCorrect: false,
+    revealed: false,
+    pickedWrong: false
+  }));
+
+  currentChoices = shuffleArray([
+    { meaning: item.meaning, isCorrect: true, revealed: false, pickedWrong: false },
+    ...distractors
+  ]);
+
+  renderChoices();
+}
+
+function updateRoundScoreUI() {
+  document.getElementById('roundScoreText').textContent = roundScore.toFixed(2);
+  document.getElementById('btnRewardScore').textContent = roundScore.toFixed(2);
+}
+
+function renderChoices() {
+  const grid = document.getElementById('choicesGrid');
+  grid.innerHTML = '';
+
+  const labels = ['A', 'B', 'C', 'D'];
+
+  currentChoices.forEach((choice, idx) => {
+    const card = document.createElement('div');
+    card.className = 'choice-card';
+
+    if (isSolved) card.classList.add('disabled');
+
+    if (!choice.revealed) {
+      // แสดงเป็นป้ายปิดหมายเลข 1-4 สไตล์เกมโชว์
+      card.innerHTML = `
+        <div class="card-hidden-content">
+          <div class="panel-number">${idx + 1}</div>
+          <div class="panel-hint">ป้ายตัวเลือกที่ ${idx + 1} (คลิกเพื่อเปิด)</div>
+        </div>
+      `;
+      card.onclick = () => handleRevealCard(idx);
+    } else {
+      card.classList.add('revealed');
+      if (choice.pickedWrong) card.classList.add('wrong-pick');
+      if (isSolved && choice.isCorrect) card.classList.add('correct-pick');
+
+      card.innerHTML = `
+        <span class="choice-badge">ตัวเลือก ${labels[idx]}</span>
+        <div class="choice-text">${choice.meaning}</div>
+      `;
+
+      // ถ้าเปิดป้ายแล้วแต่ยังไม่เฉลย เด็กสามารถเลือกตอบช้อยส์นี้ได้
+      if (!isSolved && !choice.pickedWrong) {
+        card.onclick = () => handleGuessChoice(idx);
+      } else {
+        card.classList.add('disabled');
+      }
+    }
+
+    grid.appendChild(card);
+  });
+}
+
+// ครูคลิกเปิดป้ายตัวเลือกตามที่นักเรียนสั่ง
+function handleRevealCard(idx) {
+  if (isSolved) return;
+  const choice = currentChoices[idx];
+  if (choice.revealed) return;
+
+  choice.revealed = true;
+  playFlipSound();
+
+  // เปิดป้ายตัวเลือก 1 ป้าย หัก 0.25 คะแนน (ต่ำสุด 0)
+  roundScore = Math.max(0, roundScore - 0.25);
+  updateRoundScoreUI();
+  renderChoices();
+}
+
+// นักเรียนเลือกตอบจากป้ายตัวเลือกที่เปิดอยู่
+function handleGuessChoice(idx) {
+  if (isSolved) return;
+  const choice = currentChoices[idx];
+
+  if (choice.isCorrect) {
+    completeQuestion(true);
+  } else {
+    choice.pickedWrong = true;
+    playBooLaughSound();
+    roundScore = Math.max(0, roundScore - 0.25);
+    updateRoundScoreUI();
+    renderChoices();
+  }
+}
+
+// ครูคลิกปุ่ม "เด็กตอบถูก" (เช่น เด็กตอบปากเปล่าถูกตั้งแต่ยังไม่เปิดป้าย หรือตอบถูกหลังเปิดป้าย)
+function teacherMarkCorrect() {
+  if (isSolved) return;
+  completeQuestion(true);
+}
+
+// ครูคลิกปุ่ม "ทายปากเปล่าผิด"
+function teacherMarkWrong() {
+  if (isSolved) return;
+  playBooLaughSound();
+  roundScore = Math.max(0, roundScore - 0.25);
+  updateRoundScoreUI();
+}
+
+function completeQuestion(won) {
+  isSolved = true;
+  if (won) {
+    totalScore += roundScore;
+    playWinSound();
+    launchConfetti();
+  }
+
+  // เปิดเผยทุกป้ายให้เห็นคำตอบทั้งหมด
+  currentChoices.forEach(c => c.revealed = true);
+  renderChoices();
+
+  document.getElementById('totalScoreText').textContent = totalScore.toFixed(2);
+  document.getElementById('btnCorrect').disabled = true;
+  document.getElementById('btnWrong').disabled = true;
+  document.getElementById('btnNext').style.display = 'inline-flex';
+
+  // แสดงกล่องวิธีการใช้งานคำศัพท์
+  const item = shuffledDeck[currentIndex];
+  document.getElementById('expMeaning').textContent = `คำศัพท์: ${item.word} (${item.pos}) = ${item.meaning}`;
+  document.getElementById('expUsage').textContent = `💡 วิธีใช้ในข้อสอบ: ${item.usage}`;
+  document.getElementById('expExample').textContent = `📝 ตัวอย่างประโยค: "${item.example}"`;
+  document.getElementById('explanationBox').classList.add('show');
+}
+
+function nextQuestion() {
+  currentIndex++;
+  loadQuestion();
+}
+
+function togglePeek() {
+  const box = document.getElementById('peekBox');
+  box.classList.toggle('visible');
+}
+
+function showEndScreen() {
+  document.getElementById('gameArea').style.display = 'none';
+  document.getElementById('endScreen').classList.add('show');
+  document.getElementById('finalTotalWords').textContent = shuffledDeck.length;
+  document.getElementById('finalScore').textContent = totalScore.toFixed(2);
+  playWinSound();
+  launchConfetti();
+}
+
+function restartGame() {
+  initGame();
+}
+
+// เอฟเฟกต์พลุกระดาษฉลอง
+function launchConfetti() {
+  const colors = ['#ffd700', '#ff2a85', '#00f0ff', '#00e676', '#ffffff'];
+  for (let i = 0; i < 45; i++) {
+    const conf = document.createElement('div');
+    conf.className = 'confetti';
+    conf.style.left = Math.random() * 100 + 'vw';
+    conf.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+    conf.style.animationDuration = (Math.random() * 1.5 + 1.2) + 's';
+    conf.style.width = (Math.random() * 8 + 6) + 'px';
+    conf.style.height = (Math.random() * 8 + 6) + 'px';
+    document.body.appendChild(conf);
+    setTimeout(() => conf.remove(), 2800);
+  }
+}
+
+// เริ่มเกมทันทีที่โหลดหน้าเว็บ
+initGame();
+</script>
+</body>
+</html>
