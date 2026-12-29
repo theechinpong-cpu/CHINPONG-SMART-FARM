@@ -1,0 +1,666 @@
+@import url('googleapis.com');
+:root {
+--bg-dark: #09031a; --gold: #ffd700; --pink: #ff1e8a; --cyan: #00f2ff; --green: #00e676; --red: #ff3d00;
+}
+• { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+font-family: 'Kanit', sans-serif;
+background: radial-gradient(circle at top, #2d116b 0%, var(--bg-dark) 80%);
+color: #fff; min-height: 100vh; padding: 14px; display: flex; flex-direction: column; align-items: center; overflow-x: hidden;
+}
+.spot { position: fixed; top: -80px; width: 280px; height: 120vh; background: linear-gradient(180deg, rgba(255,215,0,0.13) 0%, transparent 80%); pointer-events: none; z-index: 0; }
+.spot-l { left: 8%; transform: rotate(-18deg); } .spot-r { right: 8%; transform: rotate(18deg); }
+.wrap { width: 100%; max-width: 980px; z-index: 1; display: flex; flex-direction: column; gap: 14px; }
+.tabs { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; }
+.tab {
+font-family: 'Kanit', sans-serif; font-size: 0.95rem; font-weight: 700; padding: 9px 16px; border-radius: 999px;
+border: 2px solid var(--gold); background: rgba(15,6,42,0.9); color: var(--gold); cursor: pointer; transition: 0.2s;
+}
+.tab.active { background: linear-gradient(180deg, #fff176, var(--gold), #ff8f00); color: #1a083d; box-shadow: 0 0 18px rgba(255,215,0,0.7); }
+.marquee { display: flex; justify-content: space-around; padding: 6px 10px; background: #140736; border-radius: 999px; border: 2px solid var(--pink); box-shadow: 0 0 15px rgba(255,30,138,0.4); }
+.bulb { width: 10px; height: 10px; border-radius: 50%; background: var(--gold); box-shadow: 0 0 8px var(--gold); animation: blink 1s infinite alternate; }
+.bulb:nth-child(even) { background: var(--cyan); box-shadow: 0 0 8px var(--cyan); animation-delay: 0.5s; }
+@keyframes blink { from { opacity: 0.35; transform: scale(0.85); } to { opacity: 1; transform: scale(1.15); } }
+header {
+display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+background: linear-gradient(90deg, #1b0b47, #2b106e, #1b0b47); border: 3px solid var(--gold); border-radius: 20px; padding: 12px 20px;
+box-shadow: 0 0 24px rgba(255,215,0,0.45);
+}
+.logo { font-family: 'Poppins', 'Kanit', sans-serif; font-size: 1.5rem; font-weight: 900; background: linear-gradient(to bottom, #fff, var(--gold), #ff8c00); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+.stats { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.stat-box { background: #0f052b; border: 2px solid var(--cyan); border-radius: 12px; padding: 4px 14px; text-align: center; }
+.stat-box.gold { border-color: var(--gold); }
+.stat-lbl { font-size: 0.72rem; color: var(--cyan); display: block; }
+.stat-box.gold .stat-lbl { color: var(--gold); }
+.stat-val { font-size: 1.25rem; font-weight: 800; }
+.set-bar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; background: rgba(20,8,54,0.85); border: 2px solid rgba(0,242,255,0.4); border-radius: 16px; padding: 10px 16px; }
+select { font-family: 'Kanit', sans-serif; font-size: 0.95rem; font-weight: 700; padding: 7px 14px; border-radius: 10px; border: 2px solid var(--gold); background: #140736; color: #fff; cursor: pointer; }
+.stage {
+background: radial-gradient(circle, #351485 0%, #170842 100%); border: 4px solid var(--pink); border-radius: 24px;
+padding: 24px 18px; text-align: center; position: relative; box-shadow: 0 0 30px rgba(255,30,138,0.5), inset 0 0 25px rgba(255,30,138,0.3);
+}
+.peek-btn { position: absolute; top: 10px; right: 12px; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.3); color: #ddd; font-family: 'Kanit', sans-serif; font-size: 0.75rem; padding: 4px 10px; border-radius: 8px; cursor: pointer; }
+.peek-box { display: none; margin-top: 8px; background: rgba(0,0,0,0.7); border: 1px dashed var(--gold); color: var(--gold); padding: 6px 14px; border-radius: 8px; font-size: 0.95rem; }
+.peek-box.show { display: inline-block; }
+.pos-pill { display: inline-block; background: var(--pink); padding: 3px 14px; border-radius: 999px; font-size: 0.88rem; font-weight: 700; box-shadow: 0 0 10px var(--pink); }
+.word-big { font-family: 'Poppins', sans-serif; font-size: clamp(2.2rem, 6vw, 3.8rem); font-weight: 900; margin: 6px 0; text-shadow: 0 0 18px rgba(255,255,255,0.7), 0 4px 0 #3a0866; }
+.pts-pill { display: inline-block; background: rgba(0,0,0,0.5); border: 1.5px solid var(--gold); color: var(--gold); padding: 4px 16px; border-radius: 999px; font-weight: 700; font-size: 0.95rem; }
+.grid-4 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; margin-top: 14px; }
+@media (max-width: 600px) { .grid-4 { grid-template-columns: 1fr; } }
+.panel {
+min-height: 92px; border-radius: 18px; border: 3px solid var(--gold);
+background: linear-gradient(135deg, #2e1475 0%, #581c87 100%); box-shadow: 0 6px 0 #16073d, 0 0 16px rgba(255,215,0,0.3);
+display: flex; align-items: center; justify-content: center; padding: 14px 18px; cursor: pointer; position: relative; transition: 0.15s; user-select: none;
+}
+.panel:hover:not(.disabled) { transform: translateY(-3px); box-shadow: 0 9px 0 #16073d, 0 0 24px rgba(255,215,0,0.65); }
+.panel-num { width: 42px; height: 42px; border-radius: 50%; background: linear-gradient(135deg, var(--gold), #ff8f00); color: #1a083d; font-family: 'Poppins', sans-serif; font-size: 1.35rem; font-weight: 900; display: flex; align-items: center; justify-content: center; margin-right: 12px; flex-shrink: 0; }
+.panel.open { background: linear-gradient(135deg, #16295c, #1e40af); border-color: var(--cyan); box-shadow: 0 6px 0 #0b1536, 0 0 16px rgba(0,242,255,0.45); }
+.panel.wrong { background: linear-gradient(135deg, #5c0b18, #991b1b); border-color: var(--red); animation: shake 0.4s; }
+.panel.right { background: linear-gradient(135deg, #064e2b, #059669); border-color: var(--green); box-shadow: 0 6px 0 #022c17, 0 0 26px rgba(0,230,118,0.8); animation: pop 0.4s; }
+.panel-tag { position: absolute; top: 7px; left: 11px; font-size: 0.72rem; font-weight: 800; color: var(--cyan); background: rgba(0,0,0,0.45); padding: 2px 7px; border-radius: 6px; }
+.panel-txt { font-size: 1.2rem; font-weight: 700; text-align: center; }
+.controls { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; background: rgba(15,6,42,0.85); border: 2px solid rgba(255,255,255,0.15); border-radius: 18px; padding: 12px; margin-top: 14px; }
+.btn { font-family: 'Kanit', sans-serif; font-size: 0.98rem; font-weight: 700; border: none; border-radius: 12px; padding: 10px 18px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: 0.15s; }
+.btn:hover:not(:disabled) { transform: translateY(-2px); filter: brightness(1.1); }
+.btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.btn-green { background: linear-gradient(180deg, #00e676, #00a152); color: #032612; box-shadow: 0 4px 0 #005c2e; }
+.btn-red { background: linear-gradient(180deg, #ff5252, #c62828); color: #fff; box-shadow: 0 4px 0 #7f0000; }
+.btn-gold { background: linear-gradient(180deg, var(--gold), #ff9800); color: #241100; box-shadow: 0 4px 0 #9e5d00; }
+.btn-cyan { background: linear-gradient(180deg, var(--cyan), #0091ea); color: #031c2e; box-shadow: 0 4px 0 #005394; }
+.btn-pink { background: linear-gradient(180deg, #ff4081, #c51162); color: #fff; box-shadow: 0 4px 0 #7a0038; }
+.exp-box { display: none; margin-top: 14px; background: #0f2942; border: 3px solid var(--green); border-radius: 18px; padding: 18px; box-shadow: 0 0 20px rgba(0,230,118,0.35); }
+.exp-box.show { display: block; }
+.sec-card { background: rgba(16,8,46,0.94); border: 3px solid var(--cyan); border-radius: 22px; padding: 20px; display: flex; flex-direction: column; gap: 14px; }
+.guide-box { background: rgba(255,215,0,0.1); border: 2px dashed var(--gold); border-radius: 16px; padding: 16px; line-height: 1.7; }
+.guide-box h3 { color: var(--gold); margin-bottom: 6px; }
+.passage { background: #110730; border: 1.5px solid rgba(255,255,255,0.18); border-radius: 16px; padding: 20px; font-family: 'Poppins', 'Kanit', sans-serif; font-size: 1.05rem; line-height: 1.95; }
+.passage h4 { text-align: center; color: var(--gold); font-size: 1.35rem; margin-bottom: 12px; }
+.passage p { margin-bottom: 14px; text-indent: 1.8em; }
+.hl-on .sk-main { background: rgba(255,215,0,0.28); border-bottom: 2px solid var(--gold); padding: 1px 4px; border-radius: 4px; }
+.hl-on .sk-sig { background: rgba(255,30,138,0.32); border: 1px solid var(--pink); padding: 1px 6px; border-radius: 6px; font-weight: 700; }
+.hl-on .sc-key { background: rgba(0,242,255,0.28); border: 1.5px solid var(--cyan); color: #fff; padding: 1px 6px; border-radius: 6px; font-weight: 700; }
+.hl-on .st-s { background: rgba(0,230,118,0.25); border-bottom: 2px solid var(--green); padding: 1px 4px; }
+.hl-on .st-v { background: rgba(255,30,138,0.28); border-bottom: 2px solid var(--pink); padding: 1px 4px; }
+.hl-on .st-c { background: rgba(255,215,0,0.28); border: 1px dashed var(--gold); padding: 1px 5px; border-radius: 5px; }
+.q-item { background: #160a3d; border: 1.5px solid rgba(255,255,255,0.2); border-radius: 14px; padding: 16px; }
+.q-opts { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 10px; }
+@media (max-width: 620px) { .q-opts { grid-template-columns: 1fr; } }
+.q-btn { font-family: 'Poppins', 'Kanit', sans-serif; text-align: left; padding: 9px 12px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.25); background: rgba(255,255,255,0.06); color: #fff; cursor: pointer; font-size: 0.95rem; }
+.q-btn:hover:not(:disabled) { border-color: var(--cyan); background: rgba(0,242,255,0.15); }
+.q-btn.ok { background: rgba(0,230,118,0.28); border-color: var(--green); font-weight: 700; }
+.q-btn.no { background: rgba(255,61,0,0.28); border-color: var(--red); }
+.q-fb { margin-top: 8px; font-size: 0.92rem; color: var(--gold); display: none; }
+.star-row { display: flex; gap: 6px; margin: 8px 0; }
+.star { font-size: 2rem; background: none; border: none; color: rgba(255,255,255,0.25); cursor: pointer; }
+.star.on { color: var(--gold); text-shadow: 0 0 10px var(--gold); }
+.chip-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+.chip { padding: 5px 12px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.3); background: rgba(255,255,255,0.08); font-size: 0.88rem; cursor: pointer; }
+.chip.on { background: rgba(0,242,255,0.25); border-color: var(--cyan); font-weight: 700; }
+.inp { width: 100%; font-family: 'Kanit', sans-serif; padding: 10px 14px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.3); background: rgba(0,0,0,0.45); color: #fff; margin-bottom: 10px; }
+.rev-card { background: #140938; border: 1px solid rgba(255,255,255,0.15); border-radius: 14px; padding: 14px; margin-top: 10px; }
+@keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-7px)} 75%{transform:translateX(7px)} }
+@keyframes pop { 0%{transform:scale(0.95)} 50%{transform:scale(1.04)} 100%{transform:scale(1)} }
+.confetti { position: fixed; width: 9px; height: 9px; top: -10px; z-index: 999; pointer-events: none; animation: fall linear forwards; }
+@keyframes fall { to { transform: translateY(105vh) rotate(720deg); } }
+🎮 1. เกมโชว์ศัพท์ (150 คำ)
+📖 2. สอน Skimming
+🔍 3. สอน Scanning (15 ข้อ)
+🧩 4. วิเคราะห์ประโยค (15 ข้อ)
+⭐ 5. รีวิว App
+★ ENGLISH SUPER SHOW ม.1 ★
+ข้อที่1 / 30
+คะแนนรวม0.00
+เลือกชุดข้อสอบ:
+ชุดที่ 1: ศัพท์คำถาม & คำเชื่อม Reading (30 คำ)
+ชุดที่ 2: วิทยาศาสตร์ & สิ่งแวดล้อม (30 คำ)
+ชุดที่ 3: กริยา & คุณศัพท์บอกอารมณ์ (30 คำ)
+ชุดที่ 4: ชีวิตประจำวัน & ป้ายประกาศ (30 คำ)
+ชุดที่ 5: ศัพท์ระดับยาก Gifted / EP (30 คำ)
+🎵 เปิดดนตรีลุ้นระทึก
+👁️ เปิดโชว์ 4 ช้อยส์ทันที
+👁️ แอบดูเฉลย (ครู)
+n.
+passage
+คะแนนข้อนี้: 1.00 คะแนน
+✅ เด็กตอบถูก (+1.00)
+❌ ทายปากเปล่าผิด (-0.25)
+คำศัพท์ถัดไป ➡️
+🎉 เฉลยและวิธีการใช้งาน
+🏆 จบชุดข้อสอบนี้แล้ว! 🏆
+คะแนนรวม: 0.00 / 30.00
+🔄 เล่นชุดนี้อีกครั้ง
+📖 การอ่านแบบ Skimming คืออะไร และอ่านเพื่ออะไร?
+Skimming คือ การอ่านกวาดสายตาอย่างรวดเร็วโดย ไม่อ่านทุกคำ เพื่อจับภาพรวมของเรื่อง ใช้ตอบคำถามแนว Title (ชื่อเรื่อง), Main Idea (ใจความสำคัญ) และ Author's Purpose (จุดประสงค์ผู้เขียน)
+เทคนิค 3 ขั้นตอน: 1) อ่านชื่อเรื่อง → 2) อ่านประโยคแรกและประโยคสุดท้ายของแต่ละย่อหน้า (สีเหลือง) → 3) สังเกตคำเชื่อมบอกทิศทาง (สีชมพู)
+บทความฝึกปฏิบัติ (Protecting Our Planet)
+🔦 เปิด/ปิด ไฮไลต์จุด Skimming
+📝 แบบทดสอบความเข้าใจ Skimming (หลักการ + ฝึกใช้จริง)
+🔍 การอ่านแบบ Scanning คืออะไร และต่างจาก Skimming อย่างไร?
+Scanning คือ การกวาดสายตาหา "ข้อมูลเฉพาะเจาะจง" (เช่น ชื่อเฉพาะ สถานที่ สาเหตุ ตัวอย่าง คำศัพท์) โดยไม่อ่านทั้งเรื่อง ต่างจาก Skimming ที่ดูภาพรวม
+เทคนิคทำข้อสอบ: อ่านโจทย์เพื่อจับ Keyword (คำค้นหา) → กวาดสายตาหาคำนั้นในบทความ (สีฟ้า) → อ่านประโยครอบ ๆ คำนั้นเพื่อตอบ
+บทความเดิมสำหรับฝึก Scanning (คะแนน: 0 / 15)
+🔦 เปิด/ปิด ไฮไลต์ Keyword
+📝 แบบฝึกหัด Scanning 15 ข้อ
+🧩 การอ่านแบบวิเคราะห์โครงสร้างประโยค (Sentence Structure Analysis)
+เมื่อเจอประโยคยาวในข้อสอบเข้า ม.1 ให้แยกส่วนประกอบหลักออกเป็น 3 ส่วน: 1) ประธานหลัก (Subject) + 2) กริยาแท้ (Main Verb) + 3) คำเชื่อม/อนุประโยคขยาย (Conjunction & Clause)
+บทความเดิมพร้อมวิเคราะห์โครงสร้าง (คะแนน: 0 / 15)
+🔦 เปิด/ปิด ไฮไลต์ S / V / Clause
+📝 แบบฝึกหัดวิเคราะห์โครงสร้างประโยค 15 ข้อ
+⭐ รีวิว & ประเมินความพึงพอใจ Appคะแนนเฉลี่ย 5.0 / 5.0★
+★
+★
+★★
+🎮 เกมโชว์สนุกมาก
+🔊 เสียงเอฟเฟกต์ฮาสุด ๆ
+🧠 จำศัพท์ 150 คำแม่นขึ้น
+📖 เข้าใจ Skimming & Scanning
+🚀 ส่งรีวิว
+const mq = document.getElementById('marqueeBar');
+for(let i=0;i<22;i++){ const b=document.createElement('div'); b.className='bulb'; mq.appendChild(b); }
+const SETS = [
+[
+["passage","n.","บทความ / เนื้อเรื่อง","ใช้เรียกเนื้อเรื่องที่ยกมาให้อ่านในข้อสอบ","Read the passage carefully."],
+["paragraph","n.","ย่อหน้า","ใช้อ้างถึงย่อหน้าที่ 1, 2, 3 ในบทความ","Look at paragraph 2."],
+["main idea","n.","ใจความสำคัญ","ถามหาแก่นหลักของเรื่องทั้งหมด","What is the main idea?"],
+["title","n.","ชื่อเรื่อง","ถามหาชื่อเรื่องที่เหมาะสมที่สุด","Choose the best title."],
+["purpose","n.","จุดประสงค์","ถามเจตนาของผู้เขียนเรื่องนี้","What is the author's purpose?"],
+["author","n.","ผู้เขียน","ใช้อ้างถึงคนเขียนบทความ","According to the author..."],
+["reader","n.","ผู้อ่าน","ใช้กล่าวถึงคนที่กำลังอ่านเรื่อง","The writer informs the reader."],
+["detail","n.","รายละเอียด","ข้อมูลย่อยที่ขยายใจความสำคัญ","Check every detail in the text."],
+["fact","n.","ข้อเท็จจริง","สิ่งที่พิสูจน์ได้ว่าเป็นความจริง","It is a scientific fact."],
+["opinion","n.","ความคิดเห็น","มุมมองส่วนตัวของผู้เขียน","In my opinion, it is great."],
+["reason","n.","เหตุผล","ถามหาสาเหตุของเหตุการณ์","What is the reason for this?"],
+["result","n.","ผลลัพธ์","ผลที่ตามมาจากเหตุการณ์ก่อนหน้า","Flooding was the result."],
+["conclusion","n.","ข้อสรุป","ตอนจบหรือสิ่งที่สรุปได้จากเรื่อง","In conclusion, we must act."],
+["evidence","n.","หลักฐาน","ข้อมูลอ้างอิงที่สนับสนุนคำตอบ","Scientists found new evidence."],
+["meaning","n.","ความหมาย","ถามความหมายของคำที่ขีดเส้นใต้","What is the meaning of it?"],
+["synonym","n.","คำพ้องความหมาย","คำที่มีความหมายเหมือนกัน","Big is a synonym for large."],
+["antonym","n.","คำตรงข้าม","คำที่มีความหมายตรงข้ามกัน","Hot is an antonym of cold."],
+["refer to","v.","อ้างถึง / หมายถึง","ถามว่าคำสรรพนามหมายถึงคำนามใด","'It' in line 2 refers to Earth."],
+["mention","v.","กล่าวถึง","เช็กว่าสิ่งใดถูกพูดถึงในเรื่อง","Which is NOT mentioned?"],
+["describe","v.","บรรยายลักษณะ","เล่าถึงรูปร่างหรือเหตุการณ์ละเอียด","Describe the main character."],
+["explain","v.","อธิบาย","ชี้แจงเหตุผลให้เข้าใจชัดเจน","He explained the problem."],
+["suggest","v.","แนะนำ / เสนอแนะ","บอกข้อเสนอแนะในบทความ","Experts suggest saving water."],
+["infer","v.","อนุมาน / ตีความ","สรุปความจากข้อมูลที่ไม่ได้บอกตรง ๆ","What can we infer from this?"],
+["except","prep.","ยกเว้น","ให้เลือกข้อที่ไม่เข้าพวกหรือผิดจากเรื่อง","All are true EXCEPT A."],
+["according to","prep.","ตามที่...กล่าวไว้","ยึดตามข้อมูลในบทความเท่านั้น","According to the text..."],
+["however","adv.","อย่างไรก็ตาม","คำเชื่อมบอกความขัดแย้ง","It rained. However, we played."],
+["although","conj.","ถึงแม้ว่า","นำหน้าประโยคขัดแย้ง (ตามด้วย S+V)","Although he was tired, he ran."],
+["despite","prep.","ทั้ง ๆ ที่","ความหมายเหมือน although ตามด้วยนาม","Despite the rain, we went out."],
+["therefore","adv.","ดังนั้น","คำเชื่อมบอกผลลัพธ์สรุป","He studied; therefore, he passed."],
+["moreover","adv.","ยิ่งไปกว่านั้น","ใช้เพิ่มข้อมูลที่สนับสนุนกัน","It is cheap. Moreover, it's good."]
+],
+[
+["climate","n.","สภาพภูมิอากาศ","พบบ่อยในเรื่องภาวะโลกร้อน","Climate change affects us all."],
+["habitat","n.","ถิ่นที่อยู่อาศัยของสัตว์","แหล่งที่อยู่ตามธรรมชาติของสิ่งมีชีวิต","Forests are animal habitats."],
+["species","n.","สายพันธุ์สิ่งมีชีวิต","มักคู่กับคำว่า endangered","Many bird species live here."],
+["vanish","v.","อันตรธาน / หายสาบสูญ","ความหมายเหมือน disappear","Dinosaurs vanished long ago."],
+["absorb","v.","ดูดซึม / ซึมซับ","เช่น พืชดูดซับก๊าซคาร์บอนไดออกไซด์","Trees absorb carbon dioxide."],
+["pollution","n.","มลพิษ","เช่น air pollution, water pollution","Reduce plastic pollution."],
+["environment","n.","สิ่งแวดล้อม","ธรรมชาติและสิ่งที่อยู่รอบตัวเรา","Protect our environment."],
+["recycle","v.","นำกลับมาแปรรูปใช้ใหม่","การจัดการขยะเพื่อลดมลพิษ","We should recycle paper."],
+["conserve","v.","อนุรักษ์ / ประหยัด","ใช้กับทรัพยากรธรรมชาติและพลังงาน","Conserve water at home."],
+["extinct","adj.","สูญพันธุ์","สิ่งมีชีวิตที่หมดไปจากโลกแล้ว","Tigers could become extinct."],
+["endangered","adj.","ใกล้สูญพันธุ์","สัตว์หรือพืชที่เสี่ยงต่อการสูญพันธุ์","Pandas are endangered animals."],
+["deforestation","n.","การตัดไม้ทำลายป่า","สาเหตุหลักที่ทำให้สัตว์ไร้ที่อยู่","Deforestation causes floods."],
+["global warming","n.","ภาวะโลกร้อน","อุณหภูมิเฉลี่ยของโลกสูงขึ้น","Global warming melts ice."],
+["atmosphere","n.","ชั้นบรรยากาศ","ก๊าซที่ห่อหุ้มโลกไว้","The atmosphere traps heat."],
+["oxygen","n.","ก๊าซออกซิเจน","ก๊าซที่สิ่งมีชีวิตใช้หายใจ","Plants produce oxygen."],
+["gravity","n.","แรงโน้มถ่วง","แรงดึงดูดของโลกหรือดวงดาว","Moon has less gravity."],
+["orbit","v./n.","โคจรรอบ / วงโคจร","การเคลื่อนที่รอบดาวฤกษ์หรือดาวเคราะห์","Earth orbits the Sun."],
+["experiment","n.","การทดลองวิทยาศาสตร์","การทดสอบเพื่อพิสูจน์สมมติฐาน","Do a science experiment."],
+["temperature","n.","อุณหภูมิ","ระดับความร้อนหรือความหนาว","The temperature is rising."],
+["renewable","adj.","ที่หมุนเวียนใช้ใหม่ได้","เช่น พลังงานแสงอาทิตย์ พลังงานลม","Solar is renewable energy."],
+["fossil fuel","n.","เชื้อเพลิงฟอสซิล","เช่น ถ่านหิน น้ำมัน ก๊าซธรรมชาติ","Stop burning fossil fuels."],
+["drought","n.","ภัยแล้ง","ภาวะฝนแล้งขาดแคลนน้ำเป็นเวลานาน","Drought destroys crops."],
+["flood","n.","น้ำท่วม","ภาวะน้ำเอ่อล้นเข้าท่วมพื้นที่","Heavy rain caused a flood."],
+["earthquake","n.","แผ่นดินไหว","การสั่นสะเทือนของเปลือกโลก","The earthquake shook buildings."],
+["ecosystem","n.","ระบบนิเวศ","ความสัมพันธ์ของสิ่งมีชีวิตกับสิ่งแวดล้อม","Protect the ocean ecosystem."],
+["predator","n.","สัตว์ผู้ล่า","สัตว์ที่ล่าสัตว์อื่นเป็นอาหาร","Lions are top predators."],
+["prey","n.","เหยื่อ","สัตว์ที่ถูกล่าเป็นอาหาร","Rabbits are prey for foxes."],
+["survive","v.","เอาชีวิตรอด","การมีชีวิตอยู่รอดในสภาพแวดล้อมต่าง ๆ","Camels survive in deserts."],
+["evaporate","v.","ระเหย","การเปลี่ยนสถานะจากของเหลวเป็นไอ","Water evaporates in heat."],
+["satellite","n.","ดาวเทียม / ดวงจันทร์บริวาร","วัตถุที่โคจรรอบโลกหรือดาวเคราะห์","Weather satellites track storms."]
+],
+[
+["enormous","adj.","ใหญ่โตมโหฬาร","คำพ้องความหมายของ huge","Whales are enormous animals."],
+["tiny","adj.","เล็กจิ๋ว","คำตรงข้ามของ enormous","Ants are tiny insects."],
+["anxious","adj.","รู้สึกกังวลใจ","อารมณ์ตื่นเต้นหรือไม่สบายใจ","She felt anxious before exams."],
+["confident","adj.","มั่นใจในตนเอง","เชื่อมั่นในความสามารถของตัวเอง","Be confident when speaking."],
+["curious","adj.","อยากรู้อยากเห็น","สนใจใคร่รู้ในสิ่งแปลกใหม่","Children are very curious."],
+["generous","adj.","ใจกว้าง / เอื้อเฟื้อเผื่อแผ่","ชอบแบ่งปันและช่วยเหลือผู้อื่น","He is a generous man."],
+["stubborn","adj.","ดื้อรั้น","ไม่ยอมฟังเหตุผลของคนอื่น","Don't be so stubborn."],
+["exhausted","adj.","เหนื่อยล้าหมดแรง","เหนื่อยมาก ๆ หลังทำกิจกรรมหนัก","They were exhausted after running."],
+["furious","adj.","โกรธจัด","โกรธมากกว่า angry หลายเท่า","Mom was furious at the mess."],
+["delighted","adj.","ยินดีปรีดา / ดีใจมาก","มีความสุขและพอใจอย่างยิ่ง","I am delighted to meet you."],
+["discover","v.","ค้นพบ","พบสิ่งที่มีอยู่แล้วแต่ไม่มีใครรู้","Columbus discovered America."],
+["invent","v.","ประดิษฐ์คิดค้น","สร้างสิ่งใหม่ที่ไม่เคยมีมาก่อน","Bell invented the telephone."],
+["improve","v.","ปรับปรุง / พัฒนาให้ดีขึ้น","ทำให้เก่งขึ้นหรือมีคุณภาพดีขึ้น","Read more to improve English."],
+["encourage","v.","ให้กำลังใจ / สนับสนุน","กระตุ้นให้เกิดความกล้าและความมั่นใจ","Teachers encourage students."],
+["prevent","v.","ป้องกัน / ขัดขวาง","ไม่ให้เหตุการณ์ไม่ดีเกิดขึ้น","Wash hands to prevent illness."],
+["reduce","v.","ลดลง","ทำให้จำนวนหรือปริมาณน้อยลง","Reduce your screen time."],
+["increase","v.","เพิ่มขึ้น","ทำให้จำนวนหรือปริมาณมากขึ้น","Prices increase every year."],
+["achieve","v.","บรรลุผลสำเร็จ","ทำเป้าหมายที่ตั้งไว้ได้สำเร็จ","You can achieve your dream."],
+["hesitate","v.","ลังเลใจ","หยุดชะงักไม่แน่ใจที่จะตัดสินใจ","Don't hesitate to ask."],
+["ignore","v.","เพิกเฉย / ไม่สนใจ","แกล้งทำเป็นไม่รู้ไม่เห็น","Never ignore safety rules."],
+["admire","v.","ชื่นชม / นับถือ","ยกย่องในความดีหรือความสามารถ","I admire her bravery."],
+["complain","v.","บ่น / ร้องเรียน","แสดงความไม่พอใจออกมา","He always complains about heat."],
+["apologize","v.","ขอโทษ","กล่าวคำขอโทษเมื่อทำผิด","You should apologize to him."],
+["forgive","v.","ให้อภัย","ยกโทษให้ไม่ถือสาความผิด","Please forgive my mistake."],
+["warn","v.","ตักเตือน","บอกให้ระวังอันตรายล่วงหน้า","Signs warn drivers of curves."],
+["promise","v.","สัญญา","รับปากว่าจะทำสิ่งใดสิ่งหนึ่ง","I promise to study hard."],
+["avoid","v.","หลีกเลี่ยง","ออกห่างจากสิ่งที่ไม่ดีหรืออันตราย","Avoid eating junk food."],
+["concentrate","v.","มีสมาธิ / จดจ่อ","ตั้งใจทำสิ่งใดสิ่งหนึ่งอย่างเต็มที่","Concentrate on your test."],
+["rapid","adj.","รวดเร็ว","เกิดขึ้นหรือเคลื่อนที่อย่างไว","Rapid changes in technology."],
+["ancient","adj.","โบราณ / เก่าแก่มาก","มีอายุยาวนานหลายร้อยหลายพันปี","Egypt has ancient pyramids."]
+],
+[
+["declare","v.","ประกาศอย่างเป็นทางการ","ใช้ในข่าวหรือประกาศสำคัญ","They declared a holiday."],
+["barrier","n.","สิ่งกีดขวาง / อุปสรรค","สิ่งที่กั้นขวางทางหรือความสำเร็จ","Language is not a barrier."],
+["benefit","n.","ผลประโยชน์ / ข้อดี","สิ่งที่เป็นคุณค่าหรือส่งผลดี","Exercise has many benefits."],
+["compulsory","adj.","ภาคบังคับ / ที่ต้องทำ","กฎระเบียบที่ทุกคนต้องปฏิบัติตาม","Uniforms are compulsory here."],
+["prohibit","v.","ห้าม","คำสั่งห้ามทำในสถานที่สาธารณะ","Smoking is prohibited here."],
+["permission","n.","การอนุญาต","การยินยอมให้ทำสิ่งใดสิ่งหนึ่ง","Ask permission before leaving."],
+["available","adj.","ว่าง / พร้อมให้บริการ","มีอยู่หรือสามารถใช้งานได้","Are these seats available?"],
+["destination","n.","จุดหมายปลายทาง","สถานที่ที่กำลังเดินทางไปถึง","Bangkok is our destination."],
+["departure","n.","การออกเดินทาง","เวลาที่รถไฟหรือเครื่องบินออก","Check the departure time."],
+["arrival","n.","การมาถึง","เวลาที่เดินทางมาถึงจุดหมาย","Wait at the arrival gate."],
+["passenger","n.","ผู้โดยสาร","คนที่เดินทางโดยยานพาหนะ","All passengers must wear belts."],
+["luggage","n.","กระเป๋าเดินทาง","สัมภาระที่นำติดตัวเวลาเดินทาง","Keep your luggage with you."],
+["pedestrian","n.","คนเดินเท้า","คนที่เดินบนทางเท้าหรือข้ามถนน","Pedestrians use the crosswalk."],
+["beverage","n.","เครื่องดื่ม","น้ำดื่มชนิดต่าง ๆ ในเมนูร้านอาหาร","No food or beverages allowed."],
+["ingredient","n.","ส่วนผสม / วัตถุดิบ","สิ่งที่ใช้ปรุงอาหารหรือทำขนม","Fresh ingredients taste best."],
+["nutrition","n.","โภชนาการ","สารอาหารที่มีประโยชน์ต่อร่างกาย","Good nutrition helps growth."],
+["symptom","n.","อาการของโรค","สัญญาณบ่งบอกความเจ็บป่วย","Fever is a flu symptom."],
+["prescription","n.","ใบสั่งยาของแพทย์","เอกสารที่หมอเขียนให้ไปรับยา","You need a prescription."],
+["emergency","n.","เหตุฉุกเฉิน","เหตุการณ์คับขันที่ต้องช่วยทันที","Call 191 in an emergency."],
+["volunteer","n./v.","อาสาสมัคร","ผู้ที่ทำงานช่วยเหลือโดยไม่หวังเงิน","She works as a volunteer."],
+["festival","n.","เทศกาล","งานฉลองตามประเพณีประจำปี","Songkran is a famous festival."],
+["tradition","n.","ประเพณี / ธรรมเนียม","สิ่งที่ปฏิบัติสืบทอดกันมาช้านาน","Respect local traditions."],
+["souvenir","n.","ของที่ระลึก","ของฝากที่ซื้อจากการไปเที่ยว","I bought a keychain souvenir."],
+["receipt","n.","ใบเสร็จรับเงิน","หลักฐานการจ่ายเงินซื้อสินค้า","Keep your receipt for exchange."],
+["discount","n.","ส่วนลด","การลดราคาสินค้าลงจากป้าย","Students get a 10% discount."],
+["refund","n./v.","การคืนเงิน","การจ่ายเงินคืนเมื่อสินค้ามีปัญหา","Can I get a full refund?"],
+["vacant","adj.","ว่าง (ห้อง/ตำแหน่ง)","ไม่มีคนอยู่หรือยังไม่มีคนทำ","This hotel room is vacant."],
+["caution","n.","ความระมัดระวัง","ป้ายเตือนให้ระวังอันตราย","Caution: Wet floor ahead."],
+["fragile","adj.","แตกหักง่าย","ป้ายติดกล่องพัสดุให้ระวังของแตก","Handle this fragile box carefully."],
+["entrance","n.","ทางเข้า","ประตูหรือช่องทางสำหรับเดินเข้า","Meet me at the main entrance."]
+],
+[
+["abundant","adj.","อุดมสมบูรณ์ / มีมากมาย","มีปริมาณมากเกินพอ","Rainforests have abundant wildlife."],
+["accurate","adj.","แม่นยำ / ถูกต้อง","ตรงตามความจริงไม่มีข้อผิดพลาด","Give an accurate answer."],
+["adequate","adj.","เพียงพอ","มีจำนวนหรือคุณภาพพอเหมาะ","Get adequate sleep every night."],
+["artificial","adj.","เทียม / ที่มนุษย์สร้างขึ้น","ไม่ใช่ของธรรมชาติ เช่น AI","Artificial intelligence is growing."],
+["catastrophe","n.","ภัยพิบัติร้ายแรง","เหตุการณ์ความเสียหายครั้งใหญ่","Oil spills are an eco-catastrophe."],
+["collaborate","v.","ร่วมมือกันทำงาน","ทำงานร่วมกันเป็นทีมเพื่อเป้าหมาย","Scientists collaborate globally."],
+["comprehend","v.","เข้าใจอย่างถ่องแท้","เข้าใจเนื้อหาหรือความหมายลึกซึ้ง","Read slowly to comprehend it."],
+["consequence","n.","ผลที่ตามมา","ผลลัพธ์จากการกระทำ (มักเป็นผลเสีย)","Think about the consequences."],
+["contradict","v.","ขัดแย้งกัน","พูดหรือแสดงข้อมูลที่ตรงข้ามกัน","His story contradicts the facts."],
+["crucial","adj.","สำคัญอย่างยิ่งยวด","จำเป็นมากและขาดไม่ได้","Water is crucial for life."],
+["demonstrate","v.","สาธิต / แสดงให้เห็น","ทำให้ดูเป็นตัวอย่างหรือพิสูจน์","Let me demonstrate how it works."],
+["deteriorate","v.","เสื่อมโทรมลง / แย่ลง","สภาพแย่ลงเรื่อย ๆ ตามเวลา","Air quality is deteriorating."],
+["distinguish","v.","แยกแยะความแตกต่าง","มองเห็นจุดต่างระหว่างสองสิ่ง","Distinguish fact from opinion."],
+["efficient","adj.","มีประสิทธิภาพ","ทำงานได้ผลดีโดยใช้เวลาน้อย","LED bulbs are energy efficient."],
+["elaborate","v./adj.","อธิบายขยายความ / ซับซ้อน","ให้รายละเอียดเพิ่มเติมอย่างชัดเจน","Please elaborate on your idea."],
+["eliminate","v.","กำจัด / ตัดออก","เอาสิ่งที่ไม่ต้องการออกไปหมด","Eliminate wrong choices first."],
+["emphasize","v.","เน้นย้ำ","ให้ความสำคัญเป็นพิเศษ","The author emphasizes safety."],
+["equivalent","adj./n.","เทียบเท่ากัน","มีค่าหรือความหมายเท่าเทียมกัน","One meter is equivalent to 100 cm."],
+["evaluate","v.","ประเมินผล","ตัดสินคุณค่าหรือคะแนนอย่างมีหลักการ","Teachers evaluate student work."],
+["exaggerate","v.","พูดเกินจริง","บรรยายให้ดูใหญ่โตกว่าความเป็นจริง","Don't exaggerate the problem."],
+["feasible","adj.","เป็นไปได้ในทางปฏิบัติ","สามารถทำได้จริงและสมเหตุสมผล","That is a feasible plan."],
+["fluctuate","v.","ขึ้น ๆ ลง ๆ / ผันผวน","เปลี่ยนแปลงไม่คงที่","Temperatures fluctuate daily."],
+["fundamental","adj.","ขั้นพื้นฐาน / สำคัญหลัก","เป็นรากฐานสำคัญของเรื่อง","Reading is a fundamental skill."],
+["generate","v.","ก่อให้เกิด / ผลิต","สร้างพลังงานหรือความคิดขึ้นมา","Wind turbines generate power."],
+["hypothesis","n.","สมมติฐาน","ข้อคาดคะเนทางวิทยาศาสตร์รอพิสูจน์","Test your hypothesis first."],
+["inevitable","adj.","ที่หลีกเลี่ยงไม่ได้","ต้องเกิดขึ้นอย่างแน่นอน","Change is inevitable in life."],
+["interpret","v.","ตีความ / แปลความหมาย","อธิบายความหมายที่ซ่อนอยู่","How do you interpret this poem?"],
+["obstacle","n.","อุปสรรคขวากหนาม","สิ่งที่ขัดขวางความก้าวหน้า","Overcome every obstacle."],
+["phenomenon","n.","ปรากฏการณ์","เหตุการณ์ธรรมชาติที่สังเกตได้","Northern lights are a phenomenon."],
+["significant","adj.","มีความสำคัญ / มีนัยสำคัญ","ส่งผลกระทบชัดเจนและน่าสนใจ","A significant discovery in science."]
+]
+];
+let actx = null, bgmTimer = null, isBgmOn = false;
+function initAudio() { if(!actx) actx = new (window.AudioContext||window.webkitAudioContext)(); if(actx.state==='suspended') actx.resume(); }
+function playTone(freq, type, dur, vol=0.2, delay=0) {
+initAudio(); const t = actx.currentTime + delay;
+const o = actx.createOscillator(), g = actx.createGain();
+o.type = type; o.frequency.setValueAtTime(freq, t);
+g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+o.connect(g); g.connect(actx.destination); o.start(t); o.stop(t + dur);
+}
+function playFlip() { playTone(350, 'triangle', 0.12, 0.25); setTimeout(()=>playTone(680, 'triangle', 0.12, 0.25), 60); }
+function playWin() {
+stopBGM();
+.forEach((f, i) => playTone(f, 'sawtooth', 0.4, 0.18, i0.09));
+.forEach((f, i) => playTone(f, 'sine', 0.7, 0.12, 0.15 + i0.05));
+initAudio(); const len = actx.sampleRate * 1.2, buf = actx.createBuffer(1, len, actx.sampleRate), d = buf.getChannelData(0);
+for(let i=0; i<len; i++) d[i] = (Math.random()*2-1) * (Math.sin(i/400)>0.2 ? 1 : 0.2);
+const src = actx.createBufferSource(), flt = actx.createBiquadFilter(), g = actx.createGain();
+src.buffer = buf; flt.type = 'bandpass'; flt.frequency.value = 1200;
+g.gain.setValueAtTime(0.35, actx.currentTime); g.gain.exponentialRampToValueAtTime(0.01, actx.currentTime+1.2);
+src.connect(flt); flt.connect(g); g.connect(actx.destination); src.start();
+}
+function playBoo() {
+initAudio(); const t = actx.currentTime;
+const o = actx.createOscillator(), g = actx.createGain();
+o.type = 'sawtooth'; o.frequency.setValueAtTime(210, t); o.frequency.linearRampToValueAtTime(105, t+0.5);
+g.gain.setValueAtTime(0.22, t); g.gain.exponentialRampToValueAtTime(0.01, t+0.55);
+o.connect(g); g.connect(actx.destination); o.start(t); o.stop(t+0.55);
+.forEach((dl, i) => playTone(400 - i*25, 'triangle', 0.12, 0.22, dl));
+}
+function toggleBGM() {
+if(isBgmOn) { stopBGM(); } else {
+isBgmOn = true; document.getElementById('bgmBtn').textContent = '🔇 ปิดดนตรีลุ้นระทึก';
+let step = 0; const notes =;
+bgmTimer = setInterval(() => { playTone(notes[step % notes.length], 'triangle', 0.22, 0.14); step++; }, 320);
+}
+}
+function stopBGM() { isBgmOn = false; clearInterval(bgmTimer); document.getElementById('bgmBtn').textContent = '🎵 เปิดดนตรีลุ้นระทึก'; }
+function goTab(name) {
+['game','skim','scan','sent','rev'].forEach(k => {
+document.getElementById('sec-'+k).style.display = (k===name ? 'block' : 'none');
+document.getElementById('t-'+k).classList.toggle('active', k===name);
+});
+if(name!=='game') stopBGM();
+}
+let deck = [], idx = 0, score = 0, pts = 1.0, solved = false, choices = [], lastCorrectSlot = -1;
+function shuffle(a) { const c=[...a]; for(let i=c.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[c[i],c[j]]=[c[j],c[i]];} return c; }
+function changeSet() {
+const sIdx = parseInt(document.getElementById('setSelect').value);
+deck = shuffle(SETS[sIdx]); idx = 0; score = 0; lastCorrectSlot = -1;
+document.getElementById('endBox').style.display = 'none';
+document.getElementById('playArea').style.display = 'block';
+loadWord();
+}
+function loadWord() {
+if(idx >= deck.length) {
+document.getElementById('playArea').style.display = 'none';
+document.getElementById('endBox').style.display = 'block';
+document.getElementById('endScore').textContent = score.toFixed(2);
+playWin(); confetti(); return;
+}
+solved = false; pts = 1.0;
+const item = deck[idx];
+document.getElementById('g-prog').textContent = ${idx+1} / ${deck.length};
+document.getElementById('g-score').textContent = score.toFixed(2);
+document.getElementById('g-pos').textContent = item;
+document.getElementById('g-word').textContent = item;
+document.getElementById('peekBox').classList.remove('show');
+document.getElementById('peekBox').textContent = เฉลย: ${item[2]};
+document.getElementById('btnOk').disabled = false;
+document.getElementById('btnNo').disabled = false;
+document.getElementById('btnNext').style.display = 'none';
+document.getElementById('expBox').classList.remove('show');
+updatePts();
+const validSlots =.filter(s => s !== lastCorrectSlot);
+const targetSlot = validSlots[Math.floor(Math.random() * validSlots.length)];
+lastCorrectSlot = targetSlot;
+const allWords = SETS.flat();
+const wrongs = shuffle(allWords.filter(w => w !== item)).slice(0, 3).map(w => ({ txt: w, ok: false, open: false, bad: false }));
+choices = [];
+let wPtr = 0;
+for(let s=0; s<4; s++) {
+if(s === targetSlot) choices.push({ txt: item, ok: true, open: false, bad: false });
+else choices.push(wrongs[wPtr++]);
+}
+renderGrid();
+}
+function updatePts() {
+document.getElementById('g-pts').textContent = pts.toFixed(2);
+document.getElementById('btnPts').textContent = pts.toFixed(2);
+}
+function renderGrid() {
+const g = document.getElementById('grid4'); g.innerHTML = '';
+const abc = ['A','B','C','D'];
+choices.forEach((c, i) => {
+const d = document.createElement('div');
+d.className = 'panel' + (solved ? ' disabled' : '');
+if(!c.open) {
+const numDiv = document.createElement('div'); numDiv.className = 'panel-num'; numDiv.textContent = i + 1;
+const lblDiv = document.createElement('div'); lblDiv.style.fontWeight = '600'; lblDiv.textContent = ป้ายตัวเลือกที่ ${i+1} (คลิกเปิด);
+d.append(numDiv, lblDiv);
+d.onclick = () => { if(solved) return; c.open = true; playFlip(); pts = Math.max(0, pts - 0.25); updatePts(); renderGrid(); };
+} else {
+d.classList.add('open');
+if(c.bad) d.classList.add('wrong');
+if(solved && c.ok) d.classList.add('right');
+const tag = document.createElement('span'); tag.className = 'panel-tag'; tag.textContent = ตัวเลือก ${abc[i]};
+const txt = document.createElement('div'); txt.className = 'panel-txt'; txt.textContent = c.txt;
+d.append(tag, txt);
+if(!solved && !c.bad) {
+d.onclick = () => {
+if(c.ok) solveQuestion(true);
+else { c.bad = true; playBoo(); pts = Math.max(0, pts - 0.25); updatePts(); renderGrid(); }
+};
+}
+}
+g.appendChild(d);
+});
+}
+function revealAllNow() {
+if(solved) return;
+choices.forEach(c => c.open = true);
+playFlip(); renderGrid();
+}
+function oralWrong() {
+if(solved) return;
+playBoo(); pts = Math.max(0, pts - 0.25); updatePts();
+}
+function solveQuestion(won) {
+if(solved) return;
+solved = true;
+if(won) { score += pts; playWin(); confetti(); }
+choices.forEach(c => c.open = true);
+renderGrid();
+document.getElementById('g-score').textContent = score.toFixed(2);
+document.getElementById('btnOk').disabled = true;
+document.getElementById('btnNo').disabled = true;
+document.getElementById('btnNext').style.display = 'inline-flex';
+const item = deck[idx];
+document.getElementById('expMean').textContent = ${item[0]} (${item[1]}) = ${item[2]};
+document.getElementById('expUse').textContent = 💡 วิธีใช้: ${item[3]};
+document.getElementById('expEx').textContent = 📝 ตัวอย่าง: "${item[4]}";
+document.getElementById('expBox').classList.add('show');
+}
+function nextWord() { idx++; loadWord(); }
+function confetti() {
+const cols = ['#ffd700','#ff1e8a','#00f2ff','#00e676','#fff'];
+for(let i=0;i<35;i++){
+const e=document.createElement('div'); e.className='confetti';
+e.style.left=Math.random()*100+'vw'; e.style.background=cols[i%cols.length];
+e.style.animationDuration=(Math.random()*1.2+1)+'s'; document.body.appendChild(e);
+setTimeout(()=>e.remove(),2300);
+}
+}
+function buildPassage(containerId) {
+const box = document.getElementById(containerId);
+const h4 = document.createElement('h4');
+h4.textContent = 'Protecting Our Planet: A Race Against Time';
+box.appendChild(h4);
+const paragraphs = [
+[
+{ cls: 'sk-main', parts: [
+{ cls: 'st-s', txt: 'In this passage, the author' }, { txt: ' ' },
+{ cls: 'st-v', txt: 'wants to explain' }, { txt: ' a serious problem: rapid ' },
+{ cls: 'sc-key', txt: 'climate change' }, { txt: " is destroying Earth's nature." }
+]},
+{ txt: ' In ' }, { cls: 'sc-key', txt: 'paragraph 1' }, { txt: ', ' },
+{ cls: 'st-s', txt: 'scientists' }, { txt: ' ' }, { cls: 'st-v', txt: 'share' },
+{ txt: ' clear evidence and facts about ' }, { cls: 'sc-key', txt: 'rising global temperatures' }, { txt: '. ' },
+{ cls: 'sk-sig', txt: 'For example' }, { txt: ', ice in the ' }, { cls: 'sc-key', txt: 'Arctic' },
+{ txt: ' is melting faster than ever before. ' }, { cls: 'sk-sig', txt: 'As a result' },
+{ txt: ', many species of wild animals are losing their natural ' }, { cls: 'sc-key', txt: 'habitat' },
+{ txt: ' and could soon ' }, { cls: 'sc-key', txt: 'vanish' }, { txt: ' forever. ' },
+{ cls: 'sk-sig', txt: 'Moreover' }, { txt: ', enormous ' }, { cls: 'sc-key', txt: 'forest fires' },
+{ txt: ' happen more often, ' },
+{ cls: 'st-c', parts: [
+{ txt: 'which reduces the number of trees that ' }, { cls: 'sc-key', txt: 'absorb carbon dioxide' }
+]},
+{ txt: '.' }
+],
+[
+{ cls: 'sk-main', parts: [
+{ cls: 'sk-sig', txt: 'However' }, { txt: ', there ' }, { cls: 'st-v', txt: 'is' },
+{ txt: ' still hope ' }, { cls: '
+st-c', txt: 'if humans change their daily habits immediately' }, { txt: '.' }
+]},
+{ txt: ' ' },
+{ cls: 'st-c', parts: [
+{ cls: 'sk-sig', txt: 'Although' }, { txt: ' some people feel ' }, { cls: 'sc-key', txt: 'anxious' }, { txt: ' about the future' }
+]},
+{ txt: ', ' }, { cls: 'st-s', txt: 'experts' }, { txt: ' ' }, { cls: 'st-v', txt: 'suggest' },
+{ txt: ' practical solutions that bring great benefits to everyone. ' },
+{ cls: 'sk-sig', txt: 'On the other hand' }, { txt: ', ' },
+{ cls: 'st-s', txt: 'ignoring the reason behind pollution' }, { txt: ' ' },
+{ cls: 'st-v', txt: 'will only create' }, { txt: ' a bigger ' }, { cls: 'sc-key', txt: 'barrier' },
+{ txt: ' to survival. According to ' }, { cls: 'sc-key', txt: 'environmental groups' }, { txt: ', ' },
+{ cls: 'st-s', txt: 'we' }, { txt: ' ' }, { cls: 'st-v', txt: 'should use' }, { txt: ' ' },
+{ cls: 'sc-key', txt: 'clean energy' }, { txt: ' instead of burning ' }, { cls: 'sc-key', txt: 'fossil fuels' },
+{ txt: '. ' }, { cls: 'sk-sig', txt: 'In addition' }, { txt: ', ' },
+{ cls: 'st-s', txt: 'governments' }, { txt: ' ' }, { cls: 'st-v', txt: 'must declare' }, { txt: ' ' },
+{ cls: 'sc-key', txt: 'strict laws' }, { txt: ' to protect forests, ' },
+{ cls: 'sk-sig', txt: 'meanwhile' }, { txt: ' every reader can help by ' }, { cls: 'sc-key', txt: 'recycling waste' }, { txt: '.' }
+],
+[
+{ cls: 'sk-main', parts: [
+{ cls: 'sk-sig', txt: 'Finally' }, { txt: ', in conclusion, ' },
+{ cls: 'st-s', txt: 'the result of our future' }, { txt: ' ' }, { cls: 'st-v', txt: 'depends on' }, { txt: ' our actions today.' }
+]},
+{ txt: ' ' }, { cls: 'sk-sig', txt: 'Despite' }, { txt: ' many challenges, ' },
+{ cls: 'st-s', txt: 'the writer' }, { txt: ' ' }, { cls: 'st-v', txt: 'mentions' }, { txt: ' ' },
+{ cls: 'st-c', txt: 'that teamwork can heal our world' }, { txt: '. ' },
+{ cls: 'sk-main', parts: [
+{ cls: 'sk-sig', txt: 'Therefore' }, { txt: ', ' },
+{ cls: 'st-c', parts: [{ cls: 'sk-sig', txt: 'unless' }, { txt: ' we act now' }] },
+{ txt: ', ' }, { cls: 'st-s', txt: 'we' }, { txt: ' ' }, { cls: 'st-v', txt: 'will not be able to save' }, { txt: ' our beautiful planet.' }
+]}
+]
+];
+function renderNodes(parent, list) {
+list.forEach(item => {
+if (item.cls) {
+const sp = document.createElement('span');
+sp.className = item.cls;
+if (item.parts) renderNodes(sp, item.parts);
+else sp.textContent = item.txt;
+parent.appendChild(sp);
+} else {
+parent.appendChild(document.createTextNode(item.txt));
+}
+});
+}
+paragraphs.forEach(pList => {
+const p = document.createElement('p');
+renderNodes(p, pList);
+box.appendChild(p);
+});
+}
+['skimPassage','scanPassage','sentPassage'].forEach(id => buildPassage(id));
+function toggleHL(id) { document.getElementById(id).classList.toggle('hl-on'); }
+const SKIM_Q = [
+["1. การอ่านแบบ Skimming มีจุดประสงค์หลักเพื่ออะไร?", ["A. อ่านจับใจความสำคัญและภาพรวมอย่างรวดเร็ว", "B. แปลคำศัพท์ทุกคำอย่างละเอียด", "C. หาตัวเลขและวันที่เฉพาะเจาะจง", "D. ท่องจำไวยากรณ์ในประโยค"], 0, "Skimming คือการอ่านกวาดสายตาอย่างรวดเร็วเพื่อจับภาพรวม (Main Idea / Title)"],
+["2. ตำแหน่งใดในย่อหน้าที่ควรโฟกัสมากที่สุดเมื่อทำ Skimming?", ["A. ประโยคแรกและประโยคสุดท้ายของย่อหน้า", "B. คำขยายในวงเล็บเท่านั้น", "C. ตัวอย่างย่อยตรงกลางย่อหน้า", "D. อ่านเฉพาะคำนามตัวพิมพ์ใหญ่"], 0, "ประโยคแรก (Topic Sentence) และประโยคสรุปมักบอกใจความสำคัญของย่อหน้า"],
+["3. คำเชื่อมใดที่บอกผู้ทำ Skimming ว่าเรื่องกำลังเปลี่ยนทิศทางตรงกันข้าม?", ["A. However", "B. For example", "C. Moreover", "D. In addition"], 0, "However (อย่างไรก็ตาม) เป็นสัญญาณบอกความขัดแย้งหรือเปลี่ยนประเด็นสำคัญ"],
+["4. What is the main idea of this passage?", ["A. Climate change harms Earth, so humans must act now.", "B. Arctic ice is the only place with wild animals.", "C. Forest fires are impossible to prevent.", "D. Governments should stop recycling waste."], 0, "สรุปจากประโยคแรกย่อหน้า 1 (ปัญหา) และย่อหน้า 2-3 (ทางออกที่มนุษย์ต้องลงมือทำ)"],
+["5. What is the author's purpose in writing this text?", ["A. To inform and persuade readers to protect the planet.", "B. To entertain readers with an animal cartoon.", "C. To sell solar panels to governments.", "D. To complain about cold weather in the Arctic."], 0, "ผู้เขียนต้องการให้ข้อมูล (inform) และชักชวนให้ช่วยกันรักษาโลก (persuade)"],
+["6. Which is the best title for this article?", ["A. Protecting Our Planet: A Race Against Time", "B. How to Build Fires in the Forest", "C. Why Animals Hate Cold Weather", "D. The History of Fossil Fuels"], 0, "ชื่อเรื่องครอบคลุมทั้งปัญหาวิกฤตและความเร่งด่วนในการปกป้องโลก"]
+];
+const SCAN_Q = [
+["1. ข้อใดคือหัวใจสำคัญของเทคนิคการอ่านแบบ Scanning?", ["A. หา Keyword จากคำถามแล้วกวาดสายตาหาคำนั้นในเรื่อง", "B. อ่านช้า ๆ ทีละบรรทัดตั้งแต่ต้นจนจบ", "C. อ่านเฉพาะชื่อเรื่องแล้วเดาคำตอบ", "D. เปิดพจนานุกรมทุกคำที่ไม่รู้"], 0, "Scanning เน้นการจับ Keyword เพื่อพุ่งเป้าไปยังจุดที่มีคำตอบทันที"],
+["2. คำถามประเภทใดเหมาะกับการใช้ Scanning มากที่สุด?", ["A. คำถามที่ถามรายละเอียดเฉพาะ (Who, What, Where, Why)", "B. คำถามหาชื่อเรื่อง (Best Title)", "C. คำถามหาน้ำเสียงของผู้เขียน (Tone)", "D. คำถามสรุปใจความทั้งเรื่อง (Main Idea)"], 0, "Scanning ใช้หาข้อมูลเฉพาะจุดที่ปรากฏชัดเจนในเนื้อเรื่อง"],
+["3. เมื่อสแกนเจอ Keyword ในบทความแล้ว ขั้นตอนต่อไปคืออะไร?", ["A. อ่านประโยครอบ ๆ Keyword นั้นเพื่อยืนยันคำตอบ", "B. ข้ามไปอ่านย่อหน้าสุดท้ายทันที", "C. เลือกตัวเลือกที่ยาวที่สุด", "D. กลับไปอ่านชื่อเรื่องใหม่"], 0, "ต้องอ่านบริบทของประโยคที่มี Keyword เพื่อไม่ให้ถูกตัวเลือกหลอก"],
+["4. According to paragraph 1, where is ice melting faster than ever?", ["A. In the Arctic", "B. In the desert", "C. In big cities", "D. On high mountains"], 0, "สแกนคำว่า 'ice' และ 'melting' จะพบคำว่า 'in the Arctic' ในย่อหน้า 1"],
+["5. What happens to wild animals because of melting ice and climate change?", ["A. They lose their natural habitat.", "B. They move into cities.", "C. They learn to absorb carbon dioxide.", "D. They become larger."], 0, "สแกนคำว่า 'wild animals' จะพบ 'losing their natural habitat'"],
+["6. What do trees absorb according to paragraph 1?", ["A. Carbon dioxide", "B. Fossil fuels", "C. Global temperatures", "D. Plastic waste"], 0, "สแกนคำว่า 'trees' และ 'absorb' จะพบ 'carbon dioxide'"],
+["7. What causes the number of trees to decrease?", ["A. Enormous forest fires", "B. Strict laws", "C. Clean energy", "D. Recycling waste"], 0, "สแกนคำว่า 'reduces the number of trees' จะพบสาเหตุคือ 'enormous forest fires'"],
+["8. How do some people feel about the future in paragraph 2?", ["A. Anxious", "B. Bored", "C. Angry", "D. Sleepy"], 0, "สแกนคำว่า 'feel' และ 'future' ในย่อหน้า 2 จะพบคำว่า 'anxious'"],
+["9. Who suggests practical solutions in paragraph 2?", ["A. Experts", "B. Wild animals", "C. Readers", "D. Farmers"], 0, "สแกนคำว่า 'practical solutions' จะพบประธานคือ 'experts'"],
+["10. What will create a bigger barrier to survival?", ["A. Ignoring the reason behind pollution", "B. Using clean energy", "C. Declaring strict laws", "D. Working together as a team"], 0, "สแกนคำว่า 'bigger barrier' จะพบ 'ignoring the reason behind pollution'"],
+["11. According to environmental groups, what should we use instead of fossil fuels?", ["A. Clean energy", "B. More coal", "C. Forest wood", "D. Arctic ice"], 0, "สแกนคำว่า 'instead of burning fossil fuels' จะพบคำตอบคือ 'clean energy'"],
+["12. Who must declare strict laws to protect forests?", ["A. Governments", "B. Experts", "C. Scientists", "D. Environmental groups"], 0, "สแกนคำว่า 'strict laws' จะพบประธานคือ 'governments'"],
+["13. How can every reader help protect the environment?", ["A. By recycling waste", "B. By burning fuels", "C. By ignoring pollution", "D. By cutting trees"], 0, "สแกนคำว่า 'every reader' จะพบ 'by recycling waste'"],
+["14. What does the writer mention can heal our world in paragraph 3?", ["A. Teamwork", "B. Rising temperatures", "C. Strict penalties", "D. New technology"], 0, "สแกนคำว่า 'heal our world' ในย่อหน้า 3 จะพบคำว่า 'teamwork'"],
+["15. What does the result of our future depend on?", ["A. Our actions today", "B. Arctic weather", "C. Wild species", "D. Past history"], 0, "สแกนคำว่า 'depends on' ในประโยคแรกย่อหน้า 3 จะพบ 'our actions today'"]
+];
+const SENT_Q = [
+["1. ในประโยค 'Scientists share clear evidence.' คำใดทำหน้าที่เป็นประธาน (Subject)?", ["A. Scientists", "B. share", "C. clear", "D. evidence"], 0, "Scientists อยู่หน้ากริยา share ทำหน้าที่เป็นประธานผู้กระทำ"],
+["2. ในประโยค 'Scientists share clear evidence.' คำใดเป็นกริยาแท้ (Main Verb)?", ["A. share", "B. Scientists", "C. clear", "D. evidence"], 0, "share เป็นกริยาแท้บอกการกระทำของประธาน"],
+["3. ในประโยค 'Ice in the Arctic is melting faster.' ส่วนขยายของประธาน Ice คือคำใด?", ["A. in the Arctic", "B. is melting", "C. faster", "D. Ice"], 0, "in the Arctic เป็นบุพบทวลีขยายนาม Ice เพื่อบอกว่าน้ำแข็งที่ไหน"],
+["4. คำเชื่อม 'Although' ในย่อหน้า 2 ใช้เชื่อมประโยคที่มีความหมายลักษณะใด?", ["A. ขัดแย้งกัน (แม้ว่า...แต่...)", "B. เป็นเหตุเป็นผลกัน", "C. บอกลำดับเวลา", "D. ยกตัวอย่างประกอบ"], 0, "Although นำหน้าอนุประโยคที่ขัดแย้งกับประโยคหลัก"],
+["5. โครงสร้างหลังคำเชื่อม 'Although' ต้องตามด้วยรูปแบบใด?", ["A. ประธาน + กริยา (Subject + Verb)", "B. คำนามลอย ๆ เท่านั้น", "C. กริยาช่องที่ 3 เท่านั้น", "D. คำคุณศัพท์เท่านั้น"], 0, "Although เป็น Conjunction ต้องตามด้วย Clause (S + V)"],
+["6. ในประโยค 'Experts suggest practical solutions.' คำว่า 'practical' ทำหน้าที่เป็นคำชนิดใด?", ["A. Adjective (ขยายนาม solutions)", "B. Verb (กริยาแท้)", "C. Adverb (ขยายกริยา)", "D. Preposition (คำบุพบท)"], 0, "practical วางหน้าคำนาม solutions เพื่อขยายความว่าเป็นทางออกที่ปฏิบัติได้จริง"],
+["7. ในประโยค 'Ignoring the reason behind pollution will only create a bigger barrier.' อะไรคือประธานของประโยค?", ["A. Ignoring the reason behind pollution (Gerund Phrase)", "B. pollution", "C. will create", "D. a bigger barrier"], 0, "กลุ่มคำกริยาเติม -ing (Gerund Phrase) ทำหน้าที่เป็นประธานเอกพจน์ของประโยค"],
+["8. คำว่า 'which' ในประโยค '...forest fires happen more often, which reduces...' ทำหน้าที่อะไร?", ["A. Relative Pronoun ขยายเหตุการณ์ไฟป่าข้างหน้า", "B. คำถามขึ้นต้นประโยค", "C. คำนามแปลว่าแม่มด", "D. คำเชื่อมบอกเวลา"], 0, "which ใช้แทนข้อความข้างหน้าเพื่อขยายผลที่ตามมาว่าลดจำนวนต้นไม้"],
+["9. ในประโยค 'Governments must declare strict laws.' กริยาช่วย (Modal Verb) คือคำใด?", ["A. must", "B. declare", "C. strict", "D. laws"], 0, "must เป็น Modal Verb แปลว่า ต้อง ตามด้วยกริยาไม่ผัน (declare)"],
+["10. วลี 'to protect forests' ในประโยค 'Governments must declare strict laws to protect forests.' บอกอะไร?", ["A. บอกจุดประสงค์ (เพื่อปกป้องป่าไม้)", "B. บอกสถานที่เกิดเหตุ", "C. บอกเวลาในอดีต", "D. ทำหน้าที่เป็นประธาน"], 0, "to + V.1 (Infinitive of purpose) ใช้บอกจุดประสงค์ของการกระทำ"],
+["11. ในประโยค 'The result of our future depends on our actions today.' กริยาหลักคือคำใด?", ["A. depends on", "B. result", "C. future", "D. actions"], 0, "depends on เป็นกริยาหลักที่ผันเติม s ตามประธานเอกพจน์ (The result)"],
+["12. คำว่า 'Despite' ในย่อหน้า 3 ตามด้วยส่วนประกอบใด?", ["A. คำนามวลี (many challenges)", "B. ประโยค S + V", "C. กริยาช่วย can", "D. คำวิเศษณ์ finally"], 0, "Despite เป็น Preposition ต้องตามด้วยคำนามหรือ V.ing (ต่างจาก Although)"],
+["13. ในประโยค 'Teamwork can heal our world.' กรรม (Object) ของกริยา heal คือคำใด?", ["A. our world", "B. Teamwork", "C. can", "D. heal"], 0, "our world เป็นผู้ถูกกระทำ (ได้รับการเยียวยา) จึงเป็นกรรมของประโยค"],
+["14. คำว่า 'unless' ในประโยค 'unless we act now, we will not be able to save...' มีความหมายตรงกับข้อใด?", ["A. if we do not act now", "B. because we act now", "C. after we act now", "D. when we act now"], 0, "unless มีความหมายเชิงปฏิเสธเท่ากับ if...not (ถ้าเราไม่ลงมือทำตอนนี้)"],
+["15. ประโยคหลัก (Main Clause) ของ 'Unless we act now, we will not be able to save our planet.' คือส่วนใด?", ["A. we will not be able to save our planet", "B. Unless we act now", "C. act now", "D. our beautiful planet"], 0, "ส่วนที่ไม่มีคำเชื่อม Unless นำหน้า คือประโยคหลัก (Main Clause) ที่สมบูรณ์ในตัวเอง"]
+];
+function renderQuizList(data, containerId, scoreId) {
+const box = document.getElementById(containerId);
+let correctCnt = 0;
+data.forEach(q => {
+const card = document.createElement('div'); card.className = 'q-item';
+const title = document.createElement('div'); title.style.fontWeight = '700'; title.textContent = q [0];
+const opts = document.createElement('div'); opts.className = 'q-opts';
+const fb = document.createElement('div'); fb.className = 'q-fb'; fb.textContent = '💡 เฉลย: ' + q [3];
+q[1].forEach((optText, oi) => {
+const btn = document.createElement('button'); btn.className = 'q-btn'; btn.textContent = optText;
+btn.onclick = () => {
+Array.from(opts.children).forEach(b => b.disabled = true);
+if(oi === q[2]) {
+btn.classList.add('ok'); playWin(); confetti();
+if(scoreId) { correctCnt++; document.getElementById(scoreId).textContent = correctCnt; }
+} else {
+btn.classList.add('no'); playBoo();
+opts.children[q[2]].classList.add('ok');
+}
+fb.style.display = 'block';
+};
+opts.appendChild(btn);
+});
+card.append(title, opts, fb); box.appendChild(card);});
+}
+renderQuizList(SKIM_Q, 'skimQuiz', null);
+renderQuizList(SCAN_Q, 'scanQuiz', 'scanScore');
+renderQuizList(SENT_Q, 'sentQuiz', 'sentScore');
+let curStar = 5;
+const revs = [
+{ name: "ครูพี่แนน (ติวเตอร์ภาษาอังกฤษ ม.1)", star: 5, tags: ["🎮 เกมโชว์สนุกมาก","📖 เข้าใจ Skimming & Scanning"], txt: "ครบเครื่องมากค่ะ ทั้งเกมทายศัพท์ 150 คำ และบทความฝึก Skimming, Scanning, วิเคราะห์โครงสร้างประโยค จบในไฟล์เดียว!" },
+{ name: "น้องต้นกล้า ป.6/2", star: 5, tags: ["🔊 เสียงเอฟเฟกต์ฮาสุด ๆ","🧠 จำศัพท์ 150 คำแม่นขึ้น"], txt: "เสียงโห่เวลาตอบผิดฮามากครับ เพื่อนลุ้นกันทั้งห้อง ทำให้จำคำศัพท์ได้แม่นขึ้นเยอะเลย" }
+];
+function setStar(n) {
+curStar = n;
+document.querySelectorAll('#starRow .star').forEach((s, i) => s.classList.toggle('on', i < n));
+}
+function renderRevs() {
+const list = document.getElementById('revList'); list.innerHTML = '';
+let sum = 0;
+revs.forEach(r => {
+sum += r.star;
+const d = document.createElement('div'); d.className = 'rev-card';
+const top = document.createElement('div'); top.style.display = 'flex'; top.style.justifyContent = 'space-between';
+const nm = document.createElement('strong'); nm.style.color = 'var(--cyan)'; nm.textContent = r.name;
+const st = document.createElement('span'); st.style.color = 'var(--gold)'; st.textContent = '★'.repeat(r.star);
+top.append(nm, st);
+const tg = document.createElement('div'); tg.style.fontSize = '0.82rem'; tg.style.color = '#ff80ab'; tg.style.margin = '4px 0'; tg.textContent = r.tags.join(' • ');
+const tx = document.createElement('div'); tx.textContent = r.txt;
+d.append(top, tg, tx);
+list.appendChild(d);
+});
+document.getElementById('avgStar').textContent = (sum / revs.length).toFixed(1);
+}
+function addReview() {
+const name = document.getElementById('revName').value.trim() || 'ผู้ใช้งานห้องเรียน ม.1';
+const txt = document.getElementById('revText').value.trim();
+if(!txt) return alert('กรุณาพิมพ์ข้อความรีวิวก่อนส่งครับ');
+const tags = Array.from(document.querySelectorAll('#chipRow .chip.on')).map(c => c.textContent);
+revs.unshift({ name, star: curStar, tags, txt });
+document.getElementById('revName').value = ''; document.getElementById('revText').value = '';
+playWin(); confetti(); renderRevs();
+}
+changeSet();
+renderRevs();
