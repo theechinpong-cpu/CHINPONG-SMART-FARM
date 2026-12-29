@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>แบบทดสอบออนไลน์ วิชาคณิตศาสตร์ สอบเข้า ม.1 โรงเรียนทุ่งสง - พระจอมเกล้าติวเตอร์</title>
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    window.MathJax = {
+      tex: { inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [['$$', '$$'], ['\\[', '\\]']] },
+      svg: { fontCache: 'global' }
+    };
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js" async></script>
+  <style>
+    :root {
+      --primary: #1e3a8a;
+      --primary-light: #eff6ff;
+      --accent: #b45309;
+      --correct: #15803d;
+      --correct-bg: #dcfce7;
+      --wrong: #b91c1c;
+      --wrong-bg: #fee2e2;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #cbd5e1;
+      --bg: #f1f5f9;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Sarabun', sans-serif;
+      line-height: 1.65;
+    }
+    h1, h2, h3, h4, .toolbar, button { font-family: 'Prompt', sans-serif; }
+
+    /* Floating Drawing Toolbar */
+    .toolbar {
+      position: fixed;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(15, 23, 42, 0.95);
+      color: #fff;
+      padding: 8px 14px;
+      border-radius: 999px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      z-index: 10000;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+      max-width: 96vw;
+    }
+    .toolbar button {
+      border: 1px solid rgba(255,255,255,0.2);
+      background: rgba(255,255,255,0.1);
+      color: #fff;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-size: 13px;
+      transition: all 0.15s;
+    }
+    .toolbar button.active {
+      background: #3b82f6;
+      border-color: #60a5fa;
+      font-weight: 600;
+    }
+    .toolbar button:hover { background: rgba(255,255,255,0.22); }
+    .color-dot {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 2px solid rgba(255,255,255,0.6);
+      cursor: pointer;
+      padding: 0 !important;
+    }
+    .color-dot.active { transform: scale(1.2); border-color: #fff; box-shadow: 0 0 0 2px #3b82f6; }
+    .toolbar input[type="range"] { width: 70px; cursor: pointer; }
+
+    /* Exam Paper Container */
+    .paper-wrapper {
+      position: relative;
+      max-width: 920px;
+      margin: 24px auto 100px auto;
+      background: #fff;
+      box-shadow: 0 6px 24px rgba(15, 23, 42, 0.08);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    #scratchpad {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 50;
+      pointer-events: none;
+      touch-action: none;
+    }
+    #scratchpad.drawing-mode {
+      pointer-events: auto;
+      cursor: crosshair;
+    }
+    .paper-content {
+      position: relative;
+      z-index: 10;
+      padding: 36px 40px 48px 40px;
+    }
+    @media (max-width: 640px) {
+      .paper-content { padding: 20px 18px 40px 18px; }
+    }
+
+    /* Header */
+    .exam-header {
+      text-align: center;
+      border-bottom: 3px double var(--primary);
+      padding-bottom: 20px;
+      margin-bottom: 24px;
+    }
+    .brand-badge {
+      display: inline-block;
+      background: var(--primary);
+      color: #fff;
+      padding: 4px 16px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 8px;
+      font-family: 'Prompt', sans-serif;
+    }
+    .exam-header h1 {
+      margin: 6px 0;
+      font-size: 24px;
+      color: var(--primary);
+    }
+    .exam-meta {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 16px;
+      margin-top: 10px;
+      font-size: 15px;
+      color: #334155;
+      font-weight: 500;
+    }
+    .note-box {
+      background: #fffbeb;
+      border-left: 4px solid #d97706;
+      padding: 10px 14px;
+      font-size: 14px;
+      color: #78350f;
+      margin-top: 14px;
+      border-radius: 0 6px 6px 0;
+      text-align: left;
+    }
+
+    /* Summary Box */
+    .summary-section {
+      background: var(--primary-light);
+      border: 1px solid #bfdbfe;
+      border-radius: 10px;
+      padding: 20px 24px;
+      margin-bottom: 30px;
+    }
+    .summary-section h2 {
+      margin-top: 0;
+      font-size: 19px;
+      color: var(--primary);
+      border-bottom: 1px solid #93c5fd;
+      padding-bottom: 8px;
+    }
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+      margin-top: 12px;
+    }
+    .summary-card {
+      background: #fff;
+      padding: 12px 16px;
+      border-radius: 8px;
+      border: 1px solid #dbeafe;
+      font-size: 14.5px;
+    }
+    .summary-card h4 { margin: 0 0 6px 0; color: #1d4ed8; font-size: 15px; }
+
+    /* Question Cards */
+    .page-divider {
+      background: #e2e8f0;
+      color: #334155;
+      font-family: 'Prompt', sans-serif;
+      font-weight: 600;
+      font-size: 14px;
+      padding: 6px 14px;
+      border-radius: 6px;
+      margin: 28px 0 16px 0;
+      display: flex;
+      justify-content: space-between;
+    }
+    .question-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px 20px;
+      margin-bottom: 20px;
+      background: #fff;
+      transition: border-color 0.2s;
+    }
+    .question-card.answered-correct { border-color: var(--correct); background: #f0fdf4; }
+    .question-card.answered-wrong { border-color: var(--wrong); background: #fef2f2; }
+    .question-card.hidden-by-filter { display: none; }
+    .q-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+    .q-text { font-size: 16.5px; font-weight: 500; margin: 0; flex: 1; }
+    .q-topic {
+      font-size: 12px;
+      background: #f1f5f9;
+      color: #475569;
+      padding: 2px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+      font-family: 'Prompt', sans-serif;
+    }
+    .q-diagram {
+      margin: 12px 0;
+      text-align: center;
+      padding: 10px;
+      background: #f8fafc;
+      border: 1px dashed #cbd5e1;
+      border-radius: 8px;
+    }
+    .options-list {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 12px;
+    }
+    @media (max-width: 600px) {
+      .options-list { grid-template-columns: 1fr; }
+    }
+    .opt-label {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      cursor: pointer;
+      background: #fff;
+      transition: all 0.15s;
+      font-size: 15.5px;
+    }
+    .opt-label:hover { background: #f8fafc; border-color: #64748b; }
+    .opt-label input { transform: scale(1.15); cursor: pointer; }
+    .opt-label.correct-choice {
+      background: var(--correct-bg);
+      border-color: var(--correct);
+      color: #14532d;
+      font-weight: 600;
+    }
+    .opt-label.wrong-choice {
+      background: var(--wrong-bg);
+      border-color: var(--wrong);
+      color: #7f1d1d;
+    }
+
+    /* Explanation Box */
+    .explanation {
+      display: none;
+      margin-top: 14px;
+      padding: 14px 16px;
+      background: #f8fafc;
+      border-left: 4px solid var(--primary);
+      border-radius: 0 8px 8px 0;
+      font-size: 15px;
+    }
+    .explanation.show { display: block; }
+    .explanation .ans-badge {
+      display: inline-block;
+      padding: 2px 10px;
+      border-radius: 4px;
+      font-weight: 700;
+      font-size: 13.5px;
+      margin-bottom: 6px;
+      font-family: 'Prompt', sans-serif;
+    }
+    .ans-badge.ok { background: var(--correct-bg); color: var(--correct); }
+    .ans-badge.no { background: var(--wrong-bg); color: var(--wrong); }
+    .ans-badge.pending { background: #e2e8f0; color: #334155; }
+
+    /* Result & Review Section */
+    .submit-area {
+      text-align: center;
+      margin-top: 32px;
+      padding-top: 20px;
+      border-top: 2px solid #e2e8f0;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+    }
+    .btn-submit {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 14px 28px;
+      font-size: 16.5px;
+      font-weight: 600;
+      border-radius: 10px;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(30,58,138,0.25);
+    }
+    .btn-submit:hover { background: #1d4ed8; }
+    .btn-secondary {
+      background: #fff;
+      color: var(--primary);
+      border: 2px solid var(--primary);
+      padding: 12px 22px;
+      font-size: 15.5px;
+      font-weight: 600;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+    .btn-secondary:hover { background: var(--primary-light); }
+
+    #result-panel {
+      display: none;
+      width: 100%;
+      margin-top: 20px;
+      background: #f8fafc;
+      border: 2px solid var(--primary);
+      border-radius: 12px;
+      padding: 24px;
+      text-align: left;
+    }
+    .score-banner {
+      text-align: center;
+      padding-bottom: 16px;
+      border-bottom: 1px solid #cbd5e1;
+      margin-bottom: 16px;
+    }
+    .score-num {
+      font-size: 42px;
+      font-weight: 700;
+      color: var(--primary);
+      font-family: 'Prompt', sans-serif;
+    }
+    .weakness-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 12px;
+      font-size: 14.5px;
+    }
+    .weakness-table th, .weakness-table td {
+      border: 1px solid #cbd5e1;
+      padding: 8px 12px;
+      text-align: left;
+    }
+    .weakness-table th { background: #e2e8f0; }
+    .status-good { color: var(--correct); font-weight: 600; }
+    .status-mid { color: #b45309; font-weight: 600; }
+    .status-weak { color: var(--wrong); font-weight: 600; }
+
+    /* Review Navigator */
+    .review-box {
+      margin-top: 20px;
+      padding-top: 16px;
+      border-top: 1px solid #cbd5e1;
+    }
+    .review-filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 10px 0 14px 0;
+    }
+    .filter-btn {
+      border: 1px solid #94a3b8;
+      background: #fff;
+      color: #334155;
+      padding: 6px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-size: 13.5px;
+      font-weight: 600;
+    }
+    .filter-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    .review-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+      gap: 8px;
+    }
+    .review-chip {
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      border-radius: 8px;
+      padding: 8px 10px;
+      text-align: left;
+      cursor: pointer;
+      font-size: 13.5px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .review-chip.ok { border-color: var(--correct); background: #f0fdf4; color: #14532d; }
+    .review-chip.no { border-color: var(--wrong); background: #fef2f2; color: #7f1d1d; }
+    .review-chip.unanswered { border-style: dashed; color: #64748b; }
+  </style>
+</head>
+<body>
+
+<div class="paper-wrapper" id="paperWrapper">
+  <canvas id="scratchpad"></canvas>
+
+  <div class="paper-content" id="paperContent">
+    <header class="exam-header">
+      <div class="brand-badge">พระจอมเกล้าติวเตอร์ (King Mongkut Tutor)</div>
+      <h1>แบบทดสอบ วิชาที่ 1 คณิตศาสตร์</h1>
+      <div style="font-size:17px; font-weight:600; color:#334155;">ระดับชั้นประถมศึกษาตอนปลาย (ป.4 – ป.6) • แนวข้อสอบเข้า ม.1 โรงเรียนทุ่งสง</div>
+      <div class="exam-meta">
+        <span>โครงการส่งเสริมการศึกษา ประจำปีการศึกษา 2568</span>
+        <span>เวลาสอบ: 08.30 น. – 09.50 น. (80 นาที)</span>
+        <span>จำนวน: 32 ข้อ (จากต้นฉบับ 40 ข้อ)</span>
+      </div>
+      <div class="note-box">
+        <strong>คำชี้แจง:</strong> นักเรียนสามารถเลือกคำตอบได้โดยตรง ระบบจะแสดงเฉลยพร้อมวิธีทำอย่างละเอียดทันที และมีส่วน <strong>Review</strong> สำหรับกรองข้อที่ผิด/ถูก/ยังไม่ทำ และกระโดดกลับไปทบทวนพร้อมรอยทดได้ทุกข้อ (หมายเหตุ: หน้า 4–5 ข้อที่ 22–29 ไม่มีในไฟล์ต้นฉบับที่อัปโหลดมา)
+      </div>
+    </header>
+
+    <section class="summary-section">
+      <h2>สรุปเนื้อหาสำคัญ เทคนิคการจำ และกระบวนการคิดก่อนทำข้อสอบ</h2>
+      <p style="font-size:15px; margin-bottom:10px;">
+        ข้อสอบเข้า ม.1 โรงเรียนทุ่งสง ชุดนี้เน้นการประยุกต์ใช้ความรู้คณิตศาสตร์ระดับประถมศึกษาตอนปลาย (ป.4–ป.6) ควบคู่กับการวิเคราะห์โจทย์ปัญหาอย่างเป็นระบบ ก่อนลงมือทำข้อสอบ นักเรียนควรทบทวนหลักการสำคัญและเทคนิคการคิดต่อไปนี้ เพื่อลดข้อผิดพลาดในการคำนวณและบริหารเวลา 80 นาทีได้อย่างมีประสิทธิภาพ
+      </p>
+      <div class="summary-grid">
+        <div class="summary-card">
+          <h4>1. จำนวนนับ ค่าประจำหลัก และกฎการหารลงตัว</h4>
+          การสร้างจำนวนนับน้อยที่สุดจากเลขโดด ห้ามนำเลข 0 ไว้หลักแรกสุด (ให้วางไว้หลักที่สองรองจากเลขที่น้อยที่สุดที่ไม่ใช่ 0) กฎการหารด้วย 9 ลงตัวคือผลบวกเลขโดดทุกหลักหารด้วย 9 ลงตัว และกฎการหารด้วย 11 ลงตัวคือผลต่างระหว่างผลบวกเลขโดดในหลักคู่กับหลักคี่หารด้วย 11 ลงตัว
+        </div>
+        <div class="summary-card">
+          <h4>2. ห.ร.ม. และ ค.ร.น. (จำง่าย ใช้แม่น)</h4>
+          โจทย์ถาม <strong>"มากที่สุด / แบ่งเท่า ๆ กัน"</strong> ใช้ <strong>ห.ร.ม.</strong> ส่วนโจทย์ถาม <strong>"น้อยที่สุด / พร้อมกันอีกครั้ง / ต่อให้ยาวเท่ากัน"</strong> ใช้ <strong>ค.ร.น.</strong> และอย่าลืมแปลงหน่วยให้เหมือนกันก่อนเสมอ
+        </div>
+        <div class="summary-card">
+          <h4>3. เศษส่วน ทศนิยมซ้ำ และอนุกรม</h4>
+          อนุกรมแบบ $\frac{1}{n(n+1)}$ แยกเป็น $\frac{1}{n} - \frac{1}{n+1}$ ส่วนทศนิยมซ้ำ $\frac{1}{7} = 0.\overline{142857}$ ซ้ำทุก 6 ตำแหน่ง ให้นำตำแหน่งที่ต้องการหาร 6 แล้วดูเศษ
+        </div>
+        <div class="summary-card">
+          <h4>4. อัตราส่วน ร้อยละ กำไร-ขาดทุน และดอกเบี้ย</h4>
+          เชื่อมอัตราส่วนด้วย ค.ร.น. ของตัวเชื่อม สำหรับเพิ่ม 20% แล้วลด 20% จะได้ $1.2 \times 0.8 = 0.96$ (ขาดทุน 4%) ส่วนดอกเบี้ยแยกฝาก 2 ธนาคาร ให้ใช้ส่วนต่างดอกเบี้ยหารด้วยส่วนต่างอัตราดอกเบี้ย
+        </div>
+        <div class="summary-card">
+          <h4>5. แบบรูปความสัมพันธ์และแผนภูมิรูปวงกลม</h4>
+          หาผลต่างระหว่างพจน์ติดกันหรือเขียนรูปทั่วไปของพจน์ที่ $n$ ในแผนภูมิรูปวงกลม มุมฉาก $90^\circ$ คิดเป็น $\frac{90}{360} \times 100 = 25\%$ เสมอ
+        </div>
+        <div class="summary-card">
+          <h4>6. เรขาคณิต เส้นขนาน มุม และปริมาตร</h4>
+          ผลรวมมุมภายในรูป $n$ เหลี่ยม $= (n-2)\times 180^\circ$ ปริมาตรปริซึม $= \text{พื้นที่ฐาน} \times \text{สูง}$ และ $1\text{ ลิตร} = 1,000\text{ ลบ.ซม.}$
+        </div>
+      </div>
+    </section>
+
+    <div id="questions-container"></div>
+
+    <div class="submit-area">
+      <button class="btn-submit" onclick="gradeExam()">ส่งคำตอบ / เปิดหน้า Review และวิเคราะห์จุดอ่อน</button>
+      <button class="btn-secondary" id="toggleAllExpBtn" onclick="toggleAllExplanations()">📖 แสดงเฉลยทั้งหมด</button>
+      <div id="result-panel"></div>
+    </div>
+  </div>
+</div>
+
+<div class="toolbar">
+  <button id="modeAnswerBtn" class="active" onclick="setMode('answer')">👆 เลือกตอบ</button>
+  <button id="modeDrawBtn" onclick="setMode('draw')">✏️ ปากกาทด</button>
+  <button id="modeEraseBtn" onclick="setMode('erase')">🧹 ยางลบ</button>
+  <button class="color-dot active" style="background:#dc2626;" data-color="#dc2626" onclick="setColor('#dc2626', this)" title="สีแดง"></button>
+  <button class="color-dot" style="background:#1d4ed8;" data-color="#1d4ed8" onclick="setColor('#1d4ed8', this)" title="สีน้ำเงิน"></button>
+  <button class="color-dot" style="background:#0f172a;" data-color="#0f172a" onclick="setColor('#0f172a', this)" title="สีดำ"></button>
+  <button class="color-dot" style="background:#15803d;" data-color="#15803d" onclick="setColor('#15803d', this)" title="สีเขียว"></button>
+  <input type="range" id="penSize" min="1" max="14" value="3" title="ขนาดเส้น">
+  <button id="toggleDrawBtn" onclick="toggleDrawings()">👁️ ซ่อนรอยทด</button>
+  <button onclick="clearCanvas()">🗑️ ล้างกระดาน</button>
+</div>
+
+<script>
+const questions = [
+  { page: "หน้า 1", num: 1, topic: "จำนวนนับและค่าประจำหลัก", text: "กำหนดเลขโดด $0, 1, 2, 5, 7, 8$ นำมาสร้างจำนวนนับที่มีค่าน้อยที่สุด โดยใช้เลขโดดทุกตัว ตัวละ 1 หลัก ค่าประจำหลักของเลข $5$ ตรงกับข้อใด", options: ["$1$", "$10$", "$100$", "$1,000$"], ans: 2, sol: "สร้างจำนวนนับที่มีค่าน้อยที่สุดโดยไม่นำ $0$ ไว้หน้าสุด จะได้ $102,578$ เลข $5$ อยู่ในหลักร้อย จึงมี<strong>ค่าประจำหลัก</strong>เท่ากับ $100$" },
+  { page: "หน้า 1", num: 2, topic: "จำนวนนับและค่าประจำหลัก", text: "ผลต่างของค่าประจำหลักของเลข $9$ แต่ละตัว จากผลลัพธ์ของ $999 \\times 999$ ตรงกับข้อใด", options: ["$900$", "$9,000$", "$90,000$", "$900,000$"], ans: 2, sol: "$999 \\times 999 = 998,001$ ผลต่างของค่าประจำหลักคือ $100,000 - 10,000 = 90,000$" },
+  { page: "หน้า 1", num: 3, topic: "การหารลงตัว", text: "กำหนดให้ $A$ และ $B$ เป็นเลขโดด ถ้า $3,2A5$ หารด้วย $9$ ลงตัว และ $12B,321$ หารด้วย $11$ ลงตัว แล้วค่าของ $A - 2B$ มีค่าเท่าใด", options: ["$1$", "$2$", "$9$", "$11$"], ans: 1, sol: "$A = 8$, $B = 3$ ดังนั้น $A - 2B = 8 - 2(3) = 2$" },
+  { page: "หน้า 1", num: 4, topic: "ห.ร.ม. และ ค.ร.น.", text: "จำนวนที่อยู่ระหว่าง $1 - 1,000$ ที่หารด้วย $19$ และ $23$ ได้ลงตัว มีกี่จำนวน", options: ["$1$", "$2$", "$3$", "$4$"], ans: 1, sol: "ค.ร.น. $= 19 \\times 23 = 437$ มี $2$ จำนวน คือ $437$ และ $874$" },
+  { page: "หน้า 1", num: 5, topic: "ห.ร.ม. และ ค.ร.น.", text: "ท่อสามชนิดยาว $20, 60$ และ $90$ เซนติเมตร ตามลำดับ ถ้าต้องการต่อท่อแต่ละชนิดให้มีความยาวเท่ากัน จะต้องใช้ท่อจำนวนน้อยที่สุดทั้งหมดกี่ท่อน", options: ["$180$", "$18$", "$14$", "$10$"], ans: 2, sol: "ค.ร.น. $= 180$ ซม. ใช้ $\\frac{180}{20}+\\frac{180}{60}+\\frac{180}{90} = 9+3+2 = 14$ ท่อน" },
+  { page: "หน้า 1", num: 6, topic: "ห.ร.ม. และ ค.ร.น.", text: "กระดาษแผ่นหนึ่งกว้าง $0.95$ เมตร ยาว $2.65$ เมตร ถ้าต้องการนำมาตัดเป็นรูปสี่เหลี่ยมจัตุรัสรูปเล็ก ๆ ที่มีขนาดเท่า ๆ กัน และมีพื้นที่มากที่สุด จะได้ทั้งหมดกี่รูป", options: ["$995$", "$997$", "$1,000$", "$1,007$"], ans: 3, sol: "ห.ร.ม. ของ $95$ และ $265$ คือ $5$ ซม. ได้ $\\frac{95}{5}\\times\\frac{265}{5} = 19\\times 53 = 1,007$ รูป" },
+  { page: "หน้า 1", num: 7, topic: "ห.ร.ม. และ ค.ร.น.", text: "กำหนดให้ $a \\oplus b = (a \\div 3) + (b \\times 2)$ ถ้า $c$ เป็น ค.ร.น. ของ $3, 8, 16$ และ $d$ เป็น ห.ร.ม. ของ $24, 36, 48$ แล้วค่าของ $(c \\oplus d) + 3$ ตรงกับข้อใด", options: ["$40$", "$43$", "$45$", "$48$"], ans: 1, sol: "$c=48, d=12 \\Rightarrow (48\\div 3)+(12\\times 2)+3 = 16+24+3 = 43$" },
+  { page: "หน้า 1", num: 8, topic: "เศษส่วนและทศนิยม", text: "$$\\frac{9\\frac{1}{5} \\times \\frac{6}{23}}{2\\frac{6}{15} \\times 1\\frac{1}{8}} \\div \\frac{\\frac{3}{4}}{\\frac{2}{27}}$$ มีค่าเท่าใด", options: ["$4$", "$8$", "$10$", "$12$"], ans: 0, sol: "คำนวณตามลำดับเศษส่วนและคูณส่วนกลับได้ $4$" },
+  { page: "หน้า 1", num: 9, topic: "เศษส่วนและทศนิยม", text: "กำหนด $$\\frac{5}{90} + \\frac{5}{110} + \\frac{5}{132} + \\dots + \\frac{5}{9,900} = \\frac{A}{B}$$ โดยที่ ห.ร.ม. ของ $A, B$ เท่ากับ $1$ แล้วค่าของ $B - A$ มีค่าเท่าใด", options: ["$68$", "$73$", "$89$", "$96$"], ans: 2, sol: "$5(\\frac{1}{9}-\\frac{1}{100}) = \\frac{91}{180} \\Rightarrow B-A = 180-91 = 89$" },
+  { page: "หน้า 2", num: 10, topic: "เศษส่วนและทศนิยม", text: "กิติพงศ์เดินทางจากกรุงเทพไปยังเชียงราย ถ้าวันแรกเขาเดินทางได้ $\\frac{2}{9}$ ของระยะทางทั้งหมด วันที่สองเดินทางได้ $\\frac{1}{7}$ ของระยะทางที่เหลือ วันที่สามเดินทางได้ $\\frac{5}{6}$ ของระยะทางวันแรกและวันที่สองรวมกัน และยังเหลือระยะทางอีก $280$ กิโลเมตร แล้วระยะทางทั้งหมดเท่ากับกี่กิโลเมตร", options: ["$720$", "$850$", "$920$", "$950$"], ans: 0, sol: "รวม 3 วันได้ $\\frac{11}{18}$ เหลือ $\\frac{7}{18} = 280$ กม. $\\Rightarrow$ ทั้งหมด $720$ กม." },
+  { page: "หน้า 2", num: 11, topic: "เศษส่วนและทศนิยม", text: "ถ้า $\\frac{2}{3}$ ของพื้นผิวโลกเป็นน้ำ ที่เหลือเป็นพื้นดิน และ $\\frac{3}{5}$ ของพื้นดินอยู่อาศัยไม่ได้ แล้วบริเวณที่มนุษย์อยู่อาศัยได้คิดเป็นเศษส่วนเท่าใด", options: ["$\\frac{1}{3}$", "$\\frac{1}{5}$", "$\\frac{1}{15}$", "$\\frac{2}{15}$"], ans: 3, sol: "$\\frac{1}{3} \\times \\frac{2}{5} = \\frac{2}{15}$" },
+  { page: "หน้า 2", num: 12, topic: "เศษส่วนและทศนิยม", text: "ทศนิยมตำแหน่งที่ $1,005$ ของ $\\frac{1}{7}$ ตรงกับเลขโดดในข้อใด", options: ["$5$", "$4$", "$2$", "$1$"], ans: 2, sol: "$1,005 \\div 6 = 167$ เศษ $3$ ตรงกับเลข $2$" },
+  { page: "หน้า 2", num: 13, topic: "เศษส่วนและทศนิยม", text: "$$\\left[ 3.6 - \\left( 1 \\div \\frac{2}{5} \\right) \\right] \\times \\left[ (0.3 \\div 0.1) + 4.2 \\right]$$ มีค่าตรงกับข้อใด", options: ["$7.90$", "$7.92$", "$9.90$", "$9.92$"], ans: 1, sol: "$1.1 \\times 7.2 = 7.92$" },
+  { page: "หน้า 2", num: 14, topic: "เศษส่วนและทศนิยม", text: "ใบเงินสูงกว่าใบตอง $4.5$ ซม. ใบตองเตี้ยกว่าใบตาล $3.5$ ซม. ถ้าใบเงินสูง $180.5$ ซม. แล้วใบตาลสูงกี่ซม.", options: ["$176.5$", "$177.5$", "$178.5$", "$179.5$"], ans: 3, sol: "ใบตอง $= 176.0$ ซม. $\\Rightarrow$ ใบตาล $= 176.0 + 3.5 = 179.5$ ซม." },
+  { page: "หน้า 2", num: 15, topic: "เศษส่วนและทศนิยม", text: "เชือก $3$ เส้นยาว $9.35, 11.26$ และ $16.34$ เมตร ผูกกันวัดได้ $35.75$ เมตร เสียเชือกส่วนที่ผูกเป็นปมกี่เมตร", options: ["$1.20$", "$1.50$", "$1.25$", "$1.55$"], ans: 0, sol: "$36.95 - 35.75 = 1.20$ เมตร" },
+  { page: "หน้า 2", num: 16, topic: "อัตราส่วนและร้อยละ", text: "กำหนดให้ $a:b=3:4$ และ $b:c=5:6$ ค่าของ $2a+b-c$ เท่ากับเท่าใด", options: ["$16$", "$20$", "$24$", "$26$"], ans: 3, sol: "$a:b:c = 15:20:24 \\Rightarrow 2(15)+20-24 = 26$" },
+  { page: "หน้า 3", num: 17, topic: "อัตราส่วนและร้อยละ", text: "น้ำชาเขียว A $4$ ลิตร ($3\\%$), B $6$ ลิตร ($8\\%$), C $10$ ลิตร ($2\\%$) ผสมกันจะมีน้ำตาลกี่เปอร์เซ็นต์", options: ["$4$", "$6$", "$8$", "$13$"], ans: 0, sol: "$\\frac{0.12+0.48+0.20}{20} \\times 100 = 4\\%$" },
+  { page: "หน้า 3", num: 18, topic: "อัตราส่วนและร้อยละ", text: "เสื้อราคา $600$ บาท ตั้งขายกำไร $20\\%$ ขายไม่ได้จึงลด $20\\%$ ได้กำไรหรือขาดทุนกี่บาท", options: ["กำไร $24$ บาท", "กำไร $114$ บาท", "ขาดทุน $24$ บาท", "ขาดทุน $114$ บาท"], ans: 2, sol: "$720 \\times 0.8 = 576$ บาท $\\Rightarrow$ ขาดทุน $24$ บาท" },
+  { page: "หน้า 3", num: 19, topic: "อัตราส่วนและร้อยละ", text: "ฝากเงิน $50,000$ บาท แบ่งฝากธนาคาร A ($2.5\\%$) และ B ($1.2\\%$) ได้ดอกเบี้ยรวม $990$ บาท ฝากต่างกันกี่บาท", options: ["$10,000$", "$20,000$", "$30,000$", "$40,000$"], ans: 0, sol: "ฝาก A $30,000$ บาท, B $20,000$ บาท ต่างกัน $10,000$ บาท" },
+  { page: "หน้า 3", num: 20, topic: "แบบรูปและความสัมพันธ์", text: "จากความสัมพันธ์ยอด $=$ ผลคูณของฐาน $2$ วงล่าง ($6\\times 9=54, 8\\times 12=96$) ค่าของ $A+B+C+D$ เท่ากับเท่าใด", options: ["$14,340$", "$14,554$", "$14,640$", "$14,754$"], ans: 1, sol: "$A=4, B=30, C=120, D=14,400 \\Rightarrow$ รวม $14,554$" },
+  { page: "หน้า 3", num: 21, topic: "แบบรูปและความสัมพันธ์", text: "แบบรูปที่ 1: $3, 15, 35, 63, \\dots$ และแบบรูปที่ 2: $59, 65, 71, 77, \\dots$ จำนวนที่น้อยที่สุด $>100$ ที่อยู่ในทั้ง 2 แบบคือ", options: ["$163$", "$153$", "$143$", "$133$"], ans: 2, sol: "พจน์ที่ร่วมกันคือ $143$" },
+  { page: "หน้า 6", num: 30, topic: "เรขาคณิตและปริมาตร", text: "รูปทรงกรวยตัด $MN=OP$ ตัดในแนวตั้งฉากกับฐานผ่านจุดศูนย์กลางจะได้หน้าตัดเป็นรูปใด", options: ["สี่เหลี่ยมผืนผ้า", "สี่เหลี่ยมคางหมู", "วงกลม", "วงรี"], ans: 1, sol: "ได้หน้าตัดเป็นรูปสี่เหลี่ยมคางหมูหน้าจั่ว" },
+  { page: "หน้า 6", num: 31, topic: "แผนภูมิรูปวงกลม", text: "ขายบัตรชิงโชค $15\\%$ ได้ $150 \\times 50 = 7,500$ บาท หักค่าใช้จ่าย $15\\%$ ของรายได้รวม จะเหลือเงินประมาณเท่าใด", options: ["$40,000$", "$42,000$", "$44,000$", "$46,000$"], ans: 0, sol: "รายได้รวม $48,000$ บาท หัก $15\\%$ เหลือ $40,800$ บาท (ใกล้เคียง $40,000$)" },
+  { page: "หน้า 6", num: 32, topic: "แผนภูมิรูปวงกลม", text: "ว่ายน้ำ $20\\% = 48$ คน ฟุตบอลทำมุมฉาก $90^\\circ$ มีกี่คน", options: ["$60$", "$120$", "$180$", "$240$"], ans: 0, sol: "$25\\% \\times \\frac{48}{20} = 60$ คน" },
+  { page: "หน้า 6", num: 33, topic: "เรขาคณิตและปริมาตร", text: "กำหนดให้ $\\overline{AB} // \\overline{CD}$ มุม $AEC$ มีขนาดกี่องศา", options: ["$60$", "$65$", "$80$", "$85$"], ans: 0, sol: "$a=30^\\circ \\Rightarrow 2a=60^\\circ \\Rightarrow \\hat{AEC}=60^\\circ$" },
+  { page: "หน้า 7", num: 34, topic: "เรขาคณิตและปริมาตร", text: "กำหนดให้ $\\overline{AB}//\\overline{DE}$ และ $A\\hat{B}C=B\\hat{C}D=100^\\circ$ แล้ว $x$ กางกี่องศา", options: ["$15$", "$20$", "$50$", "$70$"], ans: 1, sol: "$100^\\circ - 80^\\circ = 20^\\circ$" },
+  { page: "หน้า 7", num: 35, topic: "เรขาคณิตและปริมาตร", text: "มุมภายในแต่ละมุมของรูป $12$ เหลี่ยมด้านเท่ามุมเท่า กางกี่องศา", options: ["$108$", "$120$", "$135$", "$150$"], ans: 3, sol: "$\\frac{(12-2)\\times 180^\\circ}{12} = 150^\\circ$" },
+  { page: "หน้า 7", num: 36, topic: "เรขาคณิตและปริมาตร", text: "สามเหลี่ยมด้านเท่า $ABC$ และรูปว่าว $CDEF$ ($D\\hat{E}F=30^\\circ$) มุม $A\\hat{D}E$ กางกี่องศา", options: ["$35$", "$45$", "$135$", "$160$"], ans: 2, sol: "$180^\\circ - 45^\\circ = 135^\\circ$" },
+  { page: "หน้า 7", num: 37, topic: "เวลาและโจทย์ปัญหา", text: "เดินทางไป-กลับ $1$ ชม. $15$ นาที ซื้อของ $30$ นาที กลับถึงบ้าน $08.30$ น. เริ่มออกจากบ้านเวลาใด", options: ["$07.50$ น.", "$07.45$ น.", "$06.50$ น.", "$06.45$ น."], ans: 3, sol: "$08.30 - 1.45 = 06.45$ น." },
+  { page: "หน้า 7", num: 38, topic: "เรขาคณิตและปริมาตร", text: "เปรียบเทียบปริมาตรปริซึมรูป A ($48$) และรูป B ($120$)", options: ["A มากกว่า B $72$", "A มากกว่า B $120$", "A น้อยกว่า B $72$", "A น้อยกว่า B $120$"], ans: 2, sol: "A น้อยกว่า B อยู่ $120 - 48 = 72$ ลบ.หน่วย" },
+  { page: "หน้า 8", num: 39, topic: "เรขาคณิตและปริมาตร", text: "นมกล่อง A ($\\frac{4}{5}\\times 6\\times 8\\times 15 = 576$ มล.) กับ B ($5\\times 9\\times 13 = 585$ มล.) ควรเลือกยี่ห้อใด", options: ["A มากกว่า $9$ มล.", "B มากกว่า $9$ มล.", "A มากกว่า $11$ มล.", "B มากกว่า $11$ มล."], ans: 1, sol: "เลือกยี่ห้อ B เพราะมากกว่า $9$ มล." },
+  { page: "หน้า 8", num: 40, topic: "เรขาคณิตและปริมาตร", text: "แผ่นสแตนเลส $120\\times 150$ ซม. ตัดมุมด้านละ $20$ ซม. พับเป็นถังน้ำจุได้กี่ลิตร", options: ["$146$", "$152$", "$164$", "$176$"], ans: 3, sol: "$80\\times 110\\times 20 = 176,000$ ลบ.ซม. $= 176$ ลิตร" }
+];
+
+const userAnswers = {};
+let allExpShown = false;
+let currentFilter = 'all';
+
+function renderQuestions() {
+  const container = document.getElementById('questions-container');
+  let lastPage = '';
+  let html = '';
+
+  questions.forEach((q) => {
+    if (q.page !== lastPage) {
+      html += `<div class="page-divider"><span>${q.page}</span><span>วิชาคณิตศาสตร์ (ป.4–ป.6)</span></div>`;
+      lastPage = q.page;
+    }
+    html += `
+      <div class="question-card" id="qcard-${q.num}">
+        <div class="q-header">
+          <p class="q-text"><strong>${q.num}.</strong> ${q.text}</p>
+          <span class="q-topic">${q.topic}</span>
+        </div>
+        <div class="options-list">
+          ${q.options.map((opt, oIdx) => `
+            <label class="opt-label" id="opt-${q.num}-${oIdx}">
+              <input type="radio" name="q-${q.num}" value="${oIdx}" onchange="selectAnswer(${q.num}, ${oIdx})">
+              <span>${oIdx + 1}) ${opt}</span>
+            </label>
+          `).join('')}
+        </div>
+        <div class="explanation" id="exp-${q.num}">
+          <span class="ans-badge pending" id="badge-${q.num}">เฉลยข้อ ${q.ans + 1}</span>
+          <div><strong>วิธีทำอย่างละเอียด:</strong><br>${q.sol}</div>
+        </div>
+      </div>
+    `;
+  });
+  container.innerHTML = html;
+  if (window.MathJax) MathJax.typesetPromise();
+}
+
+function selectAnswer(qNum, chosenIdx) {
+  const q = questions.find(item => item.num === qNum);
+  userAnswers[qNum] = chosenIdx;
+  const card = document.getElementById(`qcard-${qNum}`);
+  const exp = document.getElementById(`exp-${qNum}`);
+  const badge = document.getElementById(`badge-${qNum}`);
+
+  q.options.forEach((_, i) => {
+    const lbl = document.getElementById(`opt-${qNum}-${i}`);
+    lbl.classList.remove('correct-choice', 'wrong-choice');
+    if (i === q.ans) lbl.classList.add('correct-choice');
+    else if (i === chosenIdx && chosenIdx !== q.ans) lbl.classList.add('wrong-choice');
+  });
+
+  card.classList.remove('answered-correct', 'answered-wrong');
+  if (chosenIdx === q.ans) {
+    card.classList.add('answered-correct');
+    badge.className = 'ans-badge ok';
+    badge.textContent = `✓ ถูกต้อง! (เฉลยข้อ ${q.ans + 1})`;
+  } else {
+    card.classList.add('answered-wrong');
+    badge.className = 'ans-badge no';
+    badge.textContent = `✗ ยังไม่ถูกต้อง (คำตอบที่ถูกคือข้อ ${q.ans + 1})`;
+  }
+  exp.classList.add('show');
+  if (window.MathJax) MathJax.typesetPromise([exp]);
+  if (document.getElementById('result-panel').style.display === 'block') renderReviewChips();
+  setTimeout(resizeCanvas, 100);
+}
+
+function toggleAllExplanations() {
+  allExpShown = !allExpShown;
+  questions.forEach(q => {
+    const exp = document.getElementById(`exp-${q.num}`);
+    if (allExpShown) exp.classList.add('show');
+    else if (userAnswers[q.num] === undefined) exp.classList.remove('show');
+  });
+  document.getElementById('toggleAllExpBtn').textContent = allExpShown ? '🙈 ซ่อนเฉลยข้อที่ยังไม่ทำ' : '📖 แสดงเฉลยทั้งหมด';
+  setTimeout(resizeCanvas, 100);
+}
+
+function renderReviewChips() {
+  const grid = document.getElementById('review-grid');
+  if (!grid) return;
+  grid.innerHTML = questions.map(q => {
+    const ans = userAnswers[q.num];
+    let cls = 'unanswered', icon = '• ข้อที่ ' + q.num;
+    if (ans === q.ans) { cls = 'ok'; icon = `✓ ข้อ ${q.num}`; }
+    else if (ans !== undefined) { cls = 'no'; icon = `✗ ข้อ ${q.num}`; }
+    return `<button class="review-chip ${cls}" onclick="jumpToQuestion(${q.num})"><span>${icon}</span><span>${ans !== undefined ? `ตอบ ${ans+1}` : 'ยังไม่ตอบ'}</span></button>`;
+  }).join('');
+}
+
+function applyFilter(filter, btnEl) {
+  currentFilter = filter;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  if (btnEl) btnEl.classList.add('active');
+
+  questions.forEach(q => {
+    const card = document.getElementById(`qcard-${q.num}`);
+    const ans = userAnswers[q.num];
+    let show = true;
+    if (filter === 'wrong') show = ans !== undefined && ans !== q.ans;
+    else if (filter === 'correct') show = ans === q.ans;
+    else if (filter === 'unanswered') show = ans === undefined;
+    card.classList.toggle('hidden-by-filter', !show);
+  });
+  setTimeout(resizeCanvas, 100);
+}
+
+function jumpToQuestion(qNum) {
+  applyFilter('all', document.querySelector('.filter-btn'));
+  const card = document.getElementById(`qcard-${qNum}`);
+  if (card) card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+function gradeExam() {
+  let correctCount = 0;
+  const topicStats = {};
+
+  questions.forEach(q => {
+    if (!topicStats[q.topic]) topicStats[q.topic] = { total: 0, correct: 0 };
+    topicStats[q.topic].total++;
+    if (userAnswers[q.num] === q.ans) {
+      correctCount++;
+      topicStats[q.topic].correct++;
+    }
+  });
+
+  const percent = ((correctCount / questions.length) * 100).toFixed(1);
+  let rows = '';
+  Object.entries(topicStats).forEach(([topic, st]) => {
+    const pct = Math.round((st.correct / st.total) * 100);
+    let status = `<span class="status-good">แม่นยำดีมาก</span>`;
+    if (pct < 50) status = `<span class="status-weak">ควรทบทวนเร่งด่วน</span>`;
+    else if (pct < 80) status = `<span class="status-mid">พอใช้ ควรฝึกเพิ่ม</span>`;
+    rows += `<tr><td>${topic}</td><td>${st.correct} / ${st.total} (${pct}%)</td><td>${status}</td></tr>`;
+  });
+
+  const panel = document.getElementById('result-panel');
+  panel.style.display = 'block';
+  panel.innerHTML = `
+    <div class="score-banner">
+      <div style="font-size:16px; color:#475569;">สรุปผลคะแนนแบบทดสอบ (พระจอมเกล้าติวเตอร์)</div>
+      <div class="score-num">${correctCount} / ${questions.length}</div>
+      <div style="font-size:17px; font-weight:600;">คิดเป็นร้อยละ ${percent}%</div>
+    </div>
+    <h3 style="margin:0 0 8px 0; color:#1e3a8a;">วิเคราะห์จุดอ่อนและระดับความเข้าใจรายบทเรียน</h3>
+    <table class="weakness-table">
+      <thead><tr><th>บทเรียน / หัวข้อ</th><th>คะแนนที่ได้</th><th>ผลการประเมิน</th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table>
+    <div class="review-box">
+      <h3 style="margin:0 0 6px 0; color:#1e3a8a;">Review รายข้อ (กดเพื่อกระโดดไปทบทวนพร้อมรอยทด)</h3>
+      <div class="review-filters">
+        <button class="filter-btn active" onclick="applyFilter('all', this)">ทั้งหมด (${questions.length})</button>
+        <button class="filter-btn" onclick="applyFilter('wrong', this)">เฉพาะข้อที่ผิด</button>
+        <button class="filter-btn" onclick="applyFilter('correct', this)">เฉพาะข้อที่ถูก</button>
+        <button class="filter-btn" onclick="applyFilter('unanswered', this)">ยังไม่ตอบ</button>
+      </div>
+      <div class="review-grid" id="review-grid"></div>
+    </div>
+  `;
+  renderReviewChips();
+  panel.scrollIntoView({ behavior: 'smooth' });
+  setTimeout(resizeCanvas, 150);
+}
+
+// ===== Scratchpad Canvas Logic =====
+const canvas = document.getElementById('scratchpad');
+const ctx = canvas.getContext('2d');
+const wrapper = document.getElementById('paperWrapper');
+let mode = 'answer', penColor = '#dc2626', isDrawing = false, lastX = 0, lastY = 0;
+
+function resizeCanvas() {
+  const prevData = canvas.toDataURL();
+  canvas.width = wrapper.scrollWidth;
+  canvas.height = wrapper.scrollHeight;
+  const img = new Image();
+  img.onload = () => ctx.drawImage(img, 0, 0);
+  img.src = prevData;
+}
+
+function setMode(newMode) {
+  mode = newMode;
+  document.getElementById('modeAnswerBtn').classList.toggle('active', mode === 'answer');
+  document.getElementById('modeDrawBtn').classList.toggle('active', mode === 'draw');
+  document.getElementById('modeEraseBtn').classList.toggle('active', mode === 'erase');
+  canvas.classList.toggle('drawing-mode', mode !== 'answer');
+}
+
+function setColor(color, el) {
+  penColor = color;
+  document.querySelectorAll('.color-dot').forEach(d => d.classList.remove('active'));
+  el.classList.add('active');
+  setMode('draw');
+}
+
+function toggleDrawings() {
+  const isHidden = canvas.style.opacity === '0';
+  canvas.style.opacity = isHidden ? '1' : '0';
+  document.getElementById('toggleDrawBtn').textContent = isHidden ? '👁️ ซ่อนรอยทด' : '👁️ แสดงรอยทด';
+}
+
+function clearCanvas() {
+  if (confirm('ต้องการล้างรอยปากกาทดทั้งหมดหรือไม่?')) ctx.clearRect(0, 0, canvas.width, canvas.height);
+}
+
+function getPos(e) {
+  const rect = canvas.getBoundingClientRect();
+  const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+  const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+  return { x: clientX - rect.left, y: clientY - rect.top };
+}
+
+function startDraw(e) {
+  if (mode === 'answer') return;
+  isDrawing = true;
+  const pos = getPos(e);
+  lastX = pos.x; lastY = pos.y;
+  e.preventDefault();
+}
+
+function draw(e) {
+  if (!isDrawing || mode === 'answer') return;
+  const pos = getPos(e);
+  const size = parseInt(document.getElementById('penSize').value, 10);
+  ctx.beginPath();
+  ctx.moveTo(lastX, lastY);
+  ctx.lineTo(pos.x, pos.y);
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  if (mode === 'erase') {
+    ctx.globalCompositeOperation = 'destination-out';
+    ctx.lineWidth = size * 5;
+  } else {
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.strokeStyle = penColor;
+    ctx.lineWidth = size;
+  }
+  ctx.stroke();
+  lastX = pos.x; lastY = pos.y;
+  e.preventDefault();
+}
+
+function stopDraw() { isDrawing = false; }
+
+canvas.addEventListener('mousedown', startDraw);
+canvas.addEventListener('mousemove', draw);
+canvas.addEventListener('mouseup', stopDraw);
+canvas.addEventListener('mouseleave', stopDraw);
+canvas.addEventListener('touchstart', startDraw, { passive: false });
+canvas.addEventListener('touchmove', draw, { passive: false });
+canvas.addEventListener('touchend', stopDraw);
+
+window.addEventListener('resize', resizeCanvas);
+window.addEventListener('load', () => {
+  renderQuestions();
+  setTimeout(resizeCanvas, 300);
+});
+</script>
+</body>
+</html>
