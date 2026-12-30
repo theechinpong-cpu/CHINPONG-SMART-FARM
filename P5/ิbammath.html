@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>พระจอมเกล้าติวเตอร์ — ข้อสอบอัตนัยคณิตศาสตร์ ป.5 กลางเทอม 2 (แนว รร.สาธิต)</title>
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --card: #ffffff;
+      --ink: #0f172a;
+      --muted: #475569;
+      --brand: #1e40af;
+      --brand-dark: #1e3a8a;
+      --brand-soft: #eff6ff;
+      --ok: #15803d;
+      --ok-bg: #f0fdf4;
+      --bad: #b91c1c;
+      --bad-bg: #fef2f2;
+      --warn: #b45309;
+      --warn-bg: #fffbeb;
+      --border: #cbd5e1;
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Sarabun", "Noto Sans Thai", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.7;
+    }
+
+    .sticky-header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+    }
+
+    .header-inner {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand-title { font-weight: 800; font-size: 1.05rem; color: var(--brand-dark); }
+    .brand-sub { font-size: 0.85rem; color: var(--muted); }
+
+    .header-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pill-stat {
+      background: var(--brand-soft);
+      color: var(--brand-dark);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 700;
+    }
+
+    .timer-box {
+      background: #0f172a;
+      color: #fff;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-variant-numeric: tabular-nums;
+      font-size: 0.88rem;
+      font-weight: 700;
+    }
+
+    button {
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--ink);
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      transition: all 0.15s ease;
+    }
+    button:hover { border-color: var(--brand); background: var(--brand-soft); }
+    button.primary { background: var(--brand); color: #fff; border-color: var(--brand); }
+    button.primary:hover { background: var(--brand-dark); }
+    button.danger { color: var(--bad); border-color: #fca5a5; }
+    button.danger:hover { background: var(--bad-bg); }
+
+    .container { max-width: 960px; margin: 0 auto; padding: 24px 20px 64px; }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+
+    h1 { margin: 0 0 6px; font-size: 1.55rem; color: var(--brand-dark); }
+    h2 { margin: 0 0 12px; font-size: 1.2rem; color: var(--brand-dark); }
+    h3 { margin: 14px 0 6px; font-size: 1.02rem; color: var(--brand-dark); }
+
+    .guide-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+      margin-top: 12px;
+    }
+    .guide-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 14px;
+    }
+
+    .frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      line-height: 1.1;
+      font-size: 0.9em;
+      margin: 0 2px;
+    }
+    .frac .num { border-bottom: 1px solid currentColor; padding: 0 4px 1px; }
+    .frac .den { padding: 1px 4px 0; }
+
+    .nav-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+    }
+    .nav-pill {
+      width: 38px;
+      height: 34px;
+      padding: 0;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .nav-pill.answered { background: #dbeafe; border-color: #93c5fd; color: #1e3a8a; }
+    .nav-pill.flagged { outline: 2px solid var(--warn); background: var(--warn-bg); }
+    .nav-pill.correct { background: var(--ok-bg); border-color: #86efac; color: var(--ok); }
+    .nav-pill.wrong { background: var(--bad-bg); border-color: #fca5a5; color: var(--bad); }
+
+    .q-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+    .q-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      background: #e2e8f0;
+      color: #1e293b;
+      margin-right: 6px;
+    }
+    .badge.topic { background: var(--brand-soft); color: var(--brand-dark); }
+    .q-stem { font-size: 1.05rem; font-weight: 600; margin-bottom: 14px; }
+
+    .steps-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 14px;
+    }
+    .step-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 0;
+      border-bottom: 1px dashed #cbd5e1;
+    }
+    .step-row:last-child { border-bottom: none; }
+    .step-label { font-weight: 600; min-width: 240px; color: #1e293b; }
+    .step-input {
+      width: 140px;
+      padding: 7px 10px;
+      border: 1.5px solid #94a3b8;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 0.96rem;
+      font-weight: 600;
+      color: var(--ink);
+      background: #fff;
+    }
+    .step-input:focus {
+      outline: none;
+      border-color: var(--brand);
+      box-shadow: 0 0 0 3px rgba(30, 64, 175, 0.14);
+    }
+    .step-unit { font-size: 0.92rem; color: var(--muted); }
+    .step-mark { font-weight: 800; font-size: 0.95rem; }
+    .step-mark.ok { color: var(--ok); }
+    .step-mark.bad { color: var(--bad); }
+
+    .q-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+
+    .feedback {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-size: 0.93rem;
+      display: none;
+    }
+    .feedback.show { display: block; }
+    .feedback.ok { background: var(--ok-bg); border: 1px solid #86efac; color: #14532d; }
+    .feedback.bad { background: var(--bad-bg); border: 1px solid #fca5a5; color: #7f1d1d; }
+
+    .summary-bar {
+      height: 10px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 6px;
+    }
+    .summary-fill { height: 100%; background: var(--brand); transition: width 0.25s ease; }
+
+    .diag-row { margin-bottom: 12px; }
+    .diag-head { display: flex; justify-content: space-between; font-size: 0.92rem; font-weight: 600; }
+    .weak-list { margin: 8px 0 0; padding-left: 20px; color: var(--bad); }
+  </style>
+</head>
+<body>
+  <header class="sticky-header">
+    <div class="header-inner">
+      <div>
+        <div class="brand-title">พระจอมเกล้าติวเตอร์ (King Mongkut Tutor)</div>
+        <div class="brand-sub">ข้อสอบอัตนัยคณิตศาสตร์ ป.5 กลางภาคเรียนที่ 2 (แนว รร.สาธิต — ระดับยากปานกลาง)</div>
+      </div>
+      <div class="header-controls">
+        <span class="pill-stat" id="progressStat">กรอกครบ 0 / 10 ข้อ</span>
+        <span class="timer-box" id="timerDisplay">60:00</span>
+        <button id="timerToggleBtn" type="button">เริ่มจับเวลา</button>
+        <button id="timerResetBtn" type="button">รีเซ็ตเวลา</button>
+        <button id="gradeAllBtn" class="primary" type="button">ตรวจทั้งชุด</button>
+        <button id="resetSetBtn" class="danger" type="button">ล้างคำตอบ</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="card" id="studyGuide">
+      <h1>คู่มือสรุปสูตรและเทคนิคแสดงวิธีทำ คณิตศาสตร์ ป.5 กลางเทอม 2</h1>
+      <p><strong>สถาบัน:</strong> พระจอมเกล้าติวเตอร์ | <strong>รูปแบบ:</strong> ข้อสอบอัตนัยแบบมีโครงสร้างแสดงวิธีทำทีละขั้น (Step-by-Step) จำนวน 10 ข้อใหญ่ (รวม 30 ช่องคำตอบ) นักเรียนต้องคิดและกรอกตัวเลขเองได้ทั้งจำนวนเต็ม ทศนิยม และเศษส่วน เช่น <code>3/4</code></p>
+
+      <div class="guide-grid">
+        <div class="guide-box">
+          <h3>1. สรุปสูตรหลัก ป.5 เทอม 2 (แนว รร.สาธิต)</h3>
+          <p>• <strong>ร้อยละและกำไร–ขาดทุน:</strong> ราคาขาย = ทุน × <span class="frac"><span class="num">100 + กำไร%</span><span class="den">100</span></span> หรือ ลดราคา = ราคาป้าย × <span class="frac"><span class="num">ส่วนลด%</span><span class="den">100</span></span><br />
+          • <strong>เศษส่วนและทศนิยม:</strong> เปลี่ยนหน่วยให้ตรงกันก่อนคำนวณ และหาส่วนที่เหลือจาก 1 หรือ 100% เสมอ<br />
+          • <strong>รูปสี่เหลี่ยม:</strong> พื้นที่สี่เหลี่ยมด้านขนาน = ฐาน × สูง | พื้นที่สี่เหลี่ยมขนมเปียกปูน = <span class="frac"><span class="num">1</span><span class="den">2</span></span> × ผลคูณเส้นทแยงมุม<br />
+          • <strong>ปริมาตรทรงสี่เหลี่ยมมุมฉาก:</strong> กว้าง × ยาว × สูง โดย 1 ลิตร = 1,000 ลูกบาศก์เซนติเมตร</p>
+        </div>
+        <div class="guide-box">
+          <h3>2. เทคนิคการจำไม่ให้พลาดคะแนนวิธีทำ</h3>
+          <p>จำหลัก <strong>"หน่วย – ส่วน – ตรวจกลับ"</strong> เสมอ: ก่อนคูณหรือหารต้องแปลงหน่วยให้เป็นหน่วยเดียวกัน เช่น เมตรกับเซนติเมตร หรือลิตรกับมิลลิลิตร เมื่อโจทย์ถาม "ส่วนที่เหลือ" ให้เขียนขั้นที่ 1 หาส่วนที่ใช้ไปก่อนเสมอ จะช่วยลดโอกาสลบผิดหรือลืมขั้นตอน</p>
+        </div>
+        <div class="guide-box">
+          <h3>3. กระบวนการคิดวิเคราะห์ 4 ขั้น</h3>
+          <p><strong>ขั้นที่ 1:</strong> อ่านโจทย์แล้วขีดเส้นใต้สิ่งที่โจทย์กำหนดและสิ่งที่ถาม <strong>ขั้นที่ 2:</strong> เขียนความสัมพันธ์หรือสูตรของขั้นย่อย <strong>ขั้นที่ 3:</strong> คำนวณและกรอกตัวเลขทีละขั้นในช่องที่กำหนด <strong>ขั้นที่ 4:</strong> กด "ตรวจคำตอบ" เพื่อเช็กว่าผิดที่ขั้นใดและทบทวนวิธีทำเฉลยทันที</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>แถบนำทางข้อสอบ (1–10)</h2>
+      <div class="nav-strip" id="navStrip"></div>
+    </section>
+
+    <section class="card" id="summaryDashboard" style="display:none;">
+      <h2>ผลคะแนนและการวิเคราะห์จุดอ่อนรายหมวด</h2>
+      <div id="summaryContent"></div>
+    </section>
+
+    <section id="examContainer"></section>
+  </main>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = "kmt_p5_term2_satit_subjective_v1";
+
+      const QUESTIONS = [
+        {
+          id: "q1",
+          topic: "ร้อยละและส่วนลด",
+          stem: "ร้านค้าติดป้ายราคากระเป๋านักเรียนใบละ 1,200 บาท ช่วงเปิดเทอมลดราคา 20% จากราคาป้าย และถ้าซื้อด้วยบัตรสมาชิกจะลดเพิ่มอีก 10% จากราคาที่ลดแล้ว อยากทราบว่าต้องจ่ายเงินซื้อกระเป๋าใบนี้กี่บาท",
+          steps: [
+            { label: "ขั้นที่ 1: ราคากระเป๋าหลังลดครั้งแรก 20%", answer: 960, unit: "บาท" },
+            { label: "ขั้นที่ 2: ส่วนลดเพิ่ม 10% จากราคาหลังลดครั้งแรก", answer: 96, unit: "บาท" },
+            { label: "ขั้นที่ 3: ราคาสุทธิที่ต้องจ่าย", answer: 864, unit: "บาท" }
+          ],
+          exp: "ลดครั้งแรก 20% ของ 1,200 = 240 บาท เหลือ 1,200 − 240 = 960 บาท จากนั้นลดเพิ่ม 10% ของ 960 = 96 บาท จ่ายจริง 960 − 96 = 864 บาท"
+        },
+        {
+          id: "q2",
+          topic: "ร้อยละและกำไร–ขาดทุน",
+          stem: "แม่ค้าซื้อแอปเปิลมา 80 ผล เป็นเงิน 1,000 บาท ต่อมาแอปเปิลเน่าเสียไป 8 ผล ที่เหลือขายไปทั้งหมดในราคาผลละ 18 บาท แม่ค้าจะได้กำไรกี่บาท และคิดเป็นกำไรกี่เปอร์เซ็นต์",
+          steps: [
+            { label: "ขั้นที่ 1: จำนวนแอปเปิลที่ดีเหลือสำหรับขาย", answer: 72, unit: "ผล" },
+            { label: "ขั้นที่ 2: เงินที่ขายแอปเปิลได้ทั้งหมด", answer: 1296, unit: "บาท" },
+            { label: "ขั้นที่ 3: กำไรที่ได้รับ", answer: 296, unit: "บาท" }
+          ],
+          exp: "แอปเปิลดี 80 − 8 = 72 ผล ขายได้ 72 × 18 = 1,296 บาท ได้กำไร 1,296 − 1,000 = 296 บาท (คิดเป็นกำไร 29.6%)"
+        },
+        {
+          id: "q3",
+          topic: "บัญญัติไตรยางศ์",
+          stem: "รถยนต์คันหนึ่งใช้น้ำมัน 12 ลิตร วิ่งได้ระยะทาง 168 กิโลเมตร ถ้าระยะทางไป–กลับบ้านคุณย่าเท่ากับ 280 กิโลเมตร รถยนต์คันนี้จะต้องใช้น้ำมันกี่ลิตร และถ้าค่าน้ำมันลิตรละ 38 บาท จะเป็นเงินกี่บาท",
+          steps: [
+            { label: "ขั้นที่ 1: ระยะทางที่วิ่งได้ต่อน้ำมัน 1 ลิตร", answer: 14, unit: "กม./ลิตร" },
+            { label: "ขั้นที่ 2: ปริมาณน้ำมันที่ต้องใช้สำหรับ 280 กม.", answer: 20, unit: "ลิตร" },
+            { label: "ขั้นที่ 3: ค่าน้ำมันทั้งหมด", answer: 760, unit: "บาท" }
+          ],
+          exp: "1 ลิตรวิ่งได้ 168 ÷ 12 = 14 กม. ระยะทาง 280 กม. ใช้น้ำมัน 280 ÷ 14 = 20 ลิตร คิดเป็นเงิน 20 × 38 = 760 บาท"
+        },
+        {
+          id: "q4",
+          topic: "เศษส่วนและทศนิยม",
+          stem: "ต้นน้ำมีเงินอยู่ 1,500 บาท วันแรกใช้ไป 2/5 ของเงินที่มี วันที่สองใช้ไป 1/3 ของเงินที่เหลือ อยากทราบว่าต้นน้ำจะเหลือเงินกี่บาท",
+          steps: [
+            { label: "ขั้นที่ 1: จำนวนเงินที่ใช้ไปในวันแรก", answer: 600, unit: "บาท" },
+            { label: "ขั้นที่ 2: จำนวนเงินที่เหลือหลังวันแรก", answer: 900, unit: "บาท" },
+            { label: "ขั้นที่ 3: จำนวนเงินที่เหลือหลังวันที่สอง", answer: 600, unit: "บาท" }
+          ],
+          exp: "วันแรกใช้ 2/5 × 1,500 = 600 บาท เหลือ 900 บาท วันที่สองใช้ 1/3 × 900 = 300 บาท เหลือ 900 − 300 = 600 บาท"
+        },
+        {
+          id: "q5",
+          topic: "รูปสี่เหลี่ยมและพื้นที่",
+          stem: "แปลงดอกไม้รูปสี่เหลี่ยมด้านขนานมีฐานยาว 16 เมตร และสูง 10 เมตร ตรงกลางแปลงสร้างบ่อน้ำพุรูปสี่เหลี่ยมขนมเปียกปูนที่มีเส้นทแยงมุมยาว 6 เมตร และ 8 เมตร พื้นที่สำหรับปลูกดอกไม้ที่เหลือเท่ากับกี่ตารางเมตร",
+          steps: [
+            { label: "ขั้นที่ 1: พื้นที่แปลงดอกไม้รูปสี่เหลี่ยมด้านขนาน", answer: 160, unit: "ตร.ม." },
+            { label: "ขั้นที่ 2: พื้นที่บ่อน้ำพุรูปสี่เหลี่ยมขนมเปียกปูน", answer: 24, unit: "ตร.ม." },
+            { label: "ขั้นที่ 3: พื้นที่ปลูกดอกไม้ที่เหลือ", answer: 136, unit: "ตร.ม." }
+          ],
+          exp: "พื้นที่แปลง = 16 × 10 = 160 ตร.ม. พื้นที่บ่อน้ำพุ = (1/2) × 6 × 8 = 24 ตร.ม. เหลือพื้นที่ปลูกดอกไม้ 160 − 24 = 136 ตร.ม."
+        },
+        {
+          id: "q6",
+          topic: "ปริมาตรและความจุ",
+          stem: "ตู้ปลาทรงสี่เหลี่ยมมุมฉากวัดขนาดภายในได้กว้าง 40 ซม. ยาว 60 ซม. และสูง 50 ซม. มีน้ำอยู่สูง 35 ซม. หากต้องการเติมน้ำเพิ่มให้ได้ระดับ 45 ซม. จะต้องเติมน้ำเพิ่มอีกกี่ลูกบาศก์เซนติเมตร และคิดเป็นกี่ลิตร",
+          steps: [
+            { label: "ขั้นที่ 1: ความสูงของน้ำที่ต้องเติมเพิ่ม", answer: 10, unit: "ซม." },
+            { label: "ขั้นที่ 2: ปริมาตรน้ำที่ต้องเติมเพิ่ม", answer: 24000, unit: "ลบ.ซม." },
+            { label: "ขั้นที่ 3: คิดเป็นความจุกี่ลิตร", answer: 24, unit: "ลิตร" }
+          ],
+          exp: "ต้องเติมสูงเพิ่ม 45 − 35 = 10 ซม. ปริมาตร = 40 × 60 × 10 = 24,000 ลบ.ซม. แปลงเป็นลิตร: 24,000 ÷ 1,000 = 24 ลิตร"
+        },
+        {
+          id: "q7",
+          topic: "ร้อยละและส่วนแบ่ง",
+          stem: "ห้องเรียน ป.5 มีนักเรียน 40 คน เป็นนักเรียนชาย 45% ของนักเรียนทั้งหมด ต่อมามีนักเรียนหญิงย้ายเข้ามาเพิ่มอีก 10 คน อยากทราบว่าปัจจุบันมีนักเรียนชายกี่คน และนักเรียนหญิงกี่คน",
+          steps: [
+            { label: "ขั้นที่ 1: จำนวนนักเรียนชายในห้อง", answer: 18, unit: "คน" },
+            { label: "ขั้นที่ 2: จำนวนนักเรียนหญิงเดิม", answer: 22, unit: "คน" },
+            { label: "ขั้นที่ 3: จำนวนนักเรียนหญิงหลังย้ายเข้ามาเพิ่ม", answer: 32, unit: "คน" }
+          ],
+          exp: "นักเรียนชาย = 45% × 40 = 18 คน เดิมมีหญิง 40 − 18 = 22 คน เมื่อย้ายเข้าเพิ่ม 10 คน จะมีหญิง 22 + 10 = 32 คน"
+        },
+        {
+          id: "q8",
+          topic: "ความยาวรอบรูปและพื้นที่",
+          stem: "สนามหญ้ารูปสี่เหลี่ยมผืนผ้ามีอัตราส่วนด้านกว้างต่อด้านยาวเป็น 2 : 3 หากความยาวรอบรูปเท่ากับ 100 เมตร จงหาความยาวด้านกว้าง ด้านยาว และพื้นที่ของสนามหญ้านี้",
+          steps: [
+            { label: "ขั้นที่ 1: ความยาวด้านกว้าง", answer: 20, unit: "เมตร" },
+            { label: "ขั้นที่ 2: ความยาวด้านยาว", answer: 30, unit: "เมตร" },
+            { label: "ขั้นที่ 3: พื้นที่สนามหญ้า", answer: 600, unit: "ตร.ม." }
+          ],
+          exp: "กว้าง + ยาว = 100 ÷ 2 = 50 ม. แบ่งเป็น 2 + 3 = 5 ส่วน ส่วนละ 10 ม. ดังนั้นกว้าง 20 ม. ยาว 30 ม. พื้นที่ = 20 × 30 = 600 ตร.ม."
+        },
+        {
+          id: "q9",
+          topic: "บัญญัติไตรยางศ์และอัตราส่วน",
+          stem: "ช่างทาสี 4 คน ทาสีกำแพงพื้นที่ 120 ตารางเมตร เสร็จภายใน 3 วัน ถ้าต้องการให้ช่างทาสีกลุ่มนี้ (อัตราการทำงานเท่าเดิม) ทาสีกำแพง 200 ตารางเมตร ต้องใช้เวลากี่วัน",
+          steps: [
+            { label: "ขั้นที่ 1: พื้นที่ที่ช่าง 4 คนทาได้ใน 1 วัน", answer: 40, unit: "ตร.ม./วัน" },
+            { label: "ขั้นที่ 2: พื้นที่ที่ช่าง 1 คนทาได้ใน 1 วัน", answer: 10, unit: "ตร.ม./คน/วัน" },
+            { label: "ขั้นที่ 3: จำนวนวันที่ช่าง 4 คนใช้ทาสี 200 ตร.ม.", answer: 5, unit: "วัน" }
+          ],
+          exp: "ช่าง 4 คนทาได้ 120 ÷ 3 = 40 ตร.ม./วัน (คนละ 10 ตร.ม./วัน) ดังนั้น 200 ตร.ม. ใช้เวลา 200 ÷ 40 = 5 วัน"
+        },
+        {
+          id: "q10",
+          topic: "โจทย์ประยุกต์ทศนิยมและร้อยละ",
+          stem: "แม่ซื้อผ้าตัดชุดยาว 4.5 เมตร ราคามเมตรละ 120 บาท และซื้อกระดุม 8 เม็ด ราคาเม็ดละ 7.50 บาท เมื่อนำธนบัตร 1,000 บาท ไปจ่าย จะได้รับเงินทอนกี่บาท",
+          steps: [
+            { label: "ขั้นที่ 1: ค่าผ้า 4.5 เมตร", answer: 540, unit: "บาท" },
+            { label: "ขั้นที่ 2: ค่ากระดุม 8 เม็ด", answer: 60, unit: "บาท" },
+            { label: "ขั้นที่ 3: เงินทอนที่ได้รับจากธนบัตร 1,000 บาท", answer: 400, unit: "บาท" }
+          ],
+          exp: "ค่าผ้า = 4.5 × 120 = 540 บาท ค่ากระดุม = 8 × 7.5 = 60 บาท รวม 600 บาท เงินทอน = 1,000 − 600 = 400 บาท"
+        }
+      ];
+
+      function parseUserNumber(raw) {
+        if (typeof raw !== "string") return NaN;
+        const cleaned = raw.trim().replace(/,/g, "");
+        if (!cleaned) return NaN;
+        if (cleaned.includes("/")) {
+          const parts = cleaned.split("/");
+          if (parts.length !== 2) return NaN;
+          const num = Number(parts[0].trim());
+          const den = Number(parts[1].trim());
+          if (!Number.isFinite(num) || !Number.isFinite(den) || den === 0) return NaN;
+          return num / den;
+        }
+        const val = Number(cleaned);
+        return Number.isFinite(val) ? val : NaN;
+      }
+
+      function isClose(a, b) {
+        return Number.isFinite(a) && Math.abs(a - b) <= 1e-4;
+      }
+
+      function defaultState() {
+        return { answers: {}, flags: {}, graded: false, timerSeconds: 60 * 60, timerRunning: false };
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          return raw ? { ...defaultState(), ...JSON.parse(raw) } : defaultState();
+        } catch (e) {
+          return defaultState();
+        }
+      }
+
+      let state = loadState();
+      let timerInterval = null;
+
+      function saveState() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+      }
+
+      function formatTime(sec) {
+        const m = Math.floor(sec / 60);
+        const s = sec % 60;
+        return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+      }
+
+      function updateTimerUI() {
+        document.getElementById("timerDisplay").textContent = formatTime(state.timerSeconds);
+        document.getElementById("timerToggleBtn").textContent = state.timerRunning ? "หยุดชั่วคราว" : "เริ่มจับเวลา";
+      }
+
+      function startTimerIfNeeded() {
+        if (timerInterval) clearInterval(timerInterval);
+        if (!state.timerRunning) return;
+        timerInterval = setInterval(() => {
+          if (state.timerSeconds > 0) {
+            state.timerSeconds -= 1;
+            updateTimerUI();
+            saveState();
+          } else {
+            state.timerRunning = false;
+            clearInterval(timerInterval);
+            updateTimerUI();
+            gradeAll();
+          }
+        }, 1000);
+      }
+
+      function isQuestionComplete(q) {
+        return q.steps.every((_, sIdx) => {
+          const key = `${q.id}_s${sIdx}`;
+          return state.answers[key] !== undefined && String(state.answers[key]).trim() !== "";
+        });
+      }
+
+      function isQuestionAllCorrect(q) {
+        return q.steps.every((st, sIdx) => {
+          const val = parseUserNumber(state.answers[`${q.id}_s${sIdx}`] || "");
+          return isClose(val, st.answer);
+        });
+      }
+
+      function updateProgressStat() {
+        const done = QUESTIONS.filter(isQuestionComplete).length;
+        document.getElementById("progressStat").textContent = `กรอกครบ ${done} / ${QUESTIONS.length} ข้อ`;
+      }
+
+      function renderNavStrip() {
+        const navEl = document.getElementById("navStrip");
+        navEl.innerHTML = QUESTIONS.map((q, i) => {
+          const done = isQuestionComplete(q);
+          const flagged = Boolean(state.flags[q.id]);
+          let cls = "nav-pill";
+          if (done) cls += " answered";
+          if (flagged) cls += " flagged";
+          if (state.graded && done) cls += isQuestionAllCorrect(q) ? " correct" : " wrong";
+          return `<button type="button" class="${cls}" data-jump-q="${q.id}">${i + 1}</button>`;
+        }).join("");
+      }
+
+      function renderQuestions() {
+        const container = document.getElementById("examContainer");
+        container.innerHTML = QUESTIONS.map((q, i) => {
+          const flagged = Boolean(state.flags[q.id]);
+          const stepsHtml = q.steps.map((st, sIdx) => {
+            const key = `${q.id}_s${sIdx}`;
+            const savedVal = state.answers[key] ?? "";
+            return `<div class="step-row">
+              <span class="step-label">${st.label}</span>
+              <input type="text" class="step-input" data-key="${key}" value="${String(savedVal).replace(/"/g, "&quot;")}" placeholder="กรอกตัวเลข" inputmode="decimal" />
+              <span class="step-unit">${st.unit}</span>
+              <span class="step-mark" id="mark_${key}"></span>
+            </div>`;
+          }).join("");
+
+          return `<article class="q-card" id="card_${q.id}">
+            <div class="q-meta">
+              <div>
+                <span class="badge">ข้อ ${i + 1}</span>
+                <span class="badge topic">${q.topic}</span>
+              </div>
+              <button type="button" data-flag-qid="${q.id}">${flagged ? "★ คั่นไว้แล้ว" : "☆ คั่นไว้ทบทวน"}</button>
+            </div>
+            <div class="q-stem">${q.stem}</div>
+            <div class="steps-box">${stepsHtml}</div>
+            <div class="q-actions">
+              <button type="button" data-check-qid="${q.id}">ตรวจข้อนี้</button>
+              <button type="button" data-clear-qid="${q.id}">ล้างข้อนี้</button>
+            </div>
+            <div class="feedback" id="fb_${q.id}"></div>
+          </article>`;
+        }).join("");
+
+        updateProgressStat();
+        if (state.graded) {
+          QUESTIONS.forEach((q) => checkQuestion(q.id));
+        }
+      }
+
+      function checkQuestion(qid) {
+        const q = QUESTIONS.find((item) => item.id === qid);
+        if (!q) return false;
+        let correctCount = 0;
+        q.steps.forEach((st, sIdx) => {
+          const key = `${q.id}_s${sIdx}`;
+          const markEl = document.getElementById(`mark_${key}`);
+          const userVal = parseUserNumber(state.answers[key] || "");
+          if (isClose(userVal, st.answer)) {
+            correctCount += 1;
+            markEl.className = "step-mark ok";
+            markEl.textContent = "✓ ถูก";
+          } else {
+            markEl.className = "step-mark bad";
+            markEl.textContent = `✗ คำตอบคือ ${st.answer}`;
+          }
+        });
+        const fb = document.getElementById(`fb_${q.id}`);
+        const allRight = correctCount === q.steps.length;
+        fb.className = `feedback show ${allRight ? "ok" : "bad"}`;
+        fb.innerHTML = `<strong>ได้ ${correctCount}/${q.steps.length} ขั้น:</strong> ${q.exp}`;
+        return allRight;
+      }
+
+      function gradeAll() {
+        state.graded = true;
+        saveState();
+
+        let totalSteps = 0;
+        let rightSteps = 0;
+        const topicStats = {};
+        const weakQuestions = [];
+
+        QUESTIONS.forEach((q, i) => {
+          if (!topicStats[q.topic]) topicStats[q.topic] = { right: 0, total: 0 };
+          let qRight = 0;
+          q.steps.forEach((st, sIdx) => {
+            totalSteps += 1;
+            topicStats[q.topic].total += 1;
+            const val = parseUserNumber(state.answers[`${q.id}_s${sIdx}`] || "");
+            if (isClose(val, st.answer)) {
+              rightSteps += 1;
+              qRight += 1;
+              topicStats[q.topic].right += 1;
+            }
+          });
+          if (qRight < q.steps.length) {
+            weakQuestions.push({ num: i + 1, topic: q.topic, score: `${qRight}/${q.steps.length}` });
+          }
+          checkQuestion(q.id);
+        });
+
+        const pct = Math.round((rightSteps / totalSteps) * 100);
+        const dash = document.getElementById("summaryDashboard");
+        const content = document.getElementById("summaryContent");
+        dash.style.display = "block";
+
+        const barsHtml = Object.entries(topicStats).map(([topic, st]) => {
+          const p = Math.round((st.right / st.total) * 100);
+          return `<div class="diag-row">
+            <div class="diag-head"><span>${topic}</span><span>${st.right}/${st.total} ขั้น (${p}%)</span></div>
+            <div class="summary-bar"><div class="summary-fill" style="width:${p}%"></div></div>
+          </div>`;
+        }).join("");
+
+        const weakHtml = weakQuestions.length
+          ? `<ul class="weak-list">${weakQuestions.map((w) => `<li>ข้อ ${w.num} (${w.topic}) — ถูก ${w.score} ขั้น</li>`).join("")}</ul>`
+          : `<p style="color:var(--ok);font-weight:700;">ยอดเยี่ยม! ถูกต้องครบทุกขั้นตอน</p>`;
+
+        content.innerHTML = `<p><strong>คะแนนรวมทุกขั้นตอน:</strong> <strong>${rightSteps} / ${totalSteps}</strong> (${pct}%)</p>${barsHtml}<h3>จุดอ่อนและข้อที่ควรทบทวน</h3>${weakHtml}`;
+        renderNavStrip();
+        dash.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+
+      // Event Delegation (รักษา focus ขณะพิมพ์)
+      document.getElementById("examContainer").addEventListener("input", (e) => {
+        if (e.target.classList.contains("step-input")) {
+          state.answers[e.target.dataset.key] = e.target.value;
+          saveState();
+          updateProgressStat();
+          renderNavStrip();
+        }
+      });
+
+      document.getElementById("examContainer").addEventListener("click", (e) => {
+        const flagBtn = e.target.closest("[data-flag-qid]");
+        if (flagBtn) {
+          const qid = flagBtn.dataset.flagQid;
+          state.flags[qid] = !state.flags[qid];
+          saveState();
+          flagBtn.textContent = state.flags[qid] ? "★ คั่นไว้แล้ว" : "☆ คั่นไว้ทบทวน";
+          renderNavStrip();
+          return;
+        }
+        const checkBtn = e.target.closest("[data-check-qid]");
+        if (checkBtn) {
+          checkQuestion(checkBtn.dataset.checkQid);
+          return;
+        }
+        const clearBtn = e.target.closest("[data-clear-qid]");
+        if (clearBtn) {
+          const qid = clearBtn.dataset.clearQid;
+          const q = QUESTIONS.find((item) => item.id === qid);
+          if (q) {
+            q.steps.forEach((_, sIdx) => {
+              const key = `${qid}_s${sIdx}`;
+              delete state.answers[key];
+              const input = document.querySelector(`[data-key="${key}"]`);
+              if (input) input.value = "";
+              const mark = document.getElementById(`mark_${key}`);
+              if (mark) mark.textContent = "";
+            });
+            const fb = document.getElementById(`fb_${qid}`);
+            if (fb) fb.className = "feedback";
+            saveState();
+            updateProgressStat();
+            renderNavStrip();
+          }
+        }
+      });
+
+      document.getElementById("navStrip").addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-jump-q]");
+        if (!btn) return;
+        const el = document.getElementById("card_" + btn.dataset.jumpQ);
+        if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
+      });
+
+      document.getElementById("timerToggleBtn").addEventListener("click", () => {
+        state.timerRunning = !state.timerRunning;
+        saveState();
+        updateTimerUI();
+        startTimerIfNeeded();
+      });
+
+      document.getElementById("timerResetBtn").addEventListener("click", () => {
+        state.timerRunning = false;
+        state.timerSeconds = 60 * 60;
+        clearInterval(timerInterval);
+        saveState();
+        updateTimerUI();
+      });
+
+      document.getElementById("gradeAllBtn").addEventListener("click", gradeAll);
+
+      document.getElementById("resetSetBtn").addEventListener("click", () => {
+        state = defaultState();
+        saveState();
+        document.getElementById("summaryDashboard").style.display = "none";
+        updateTimerUI();
+        renderNavStrip();
+        renderQuestions();
+      });
+
+      updateTimerUI();
+      startTimerIfNeeded();
+      renderNavStrip();
+      renderQuestions();
+    })();
+  </script>
+</body>
+</html>
