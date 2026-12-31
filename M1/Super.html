@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>พระจอมเกล้าติวเตอร์ — ข้อสอบรวม 5 วิชาหลัก ป.5 (วิทย์ คณิต อังกฤษ ไทย สังคม)</title>
+  <style>
+    :root {
+      --bg: #f3f6fa;
+      --card: #ffffff;
+      --ink: #0f172a;
+      --muted: #475569;
+      --brand: #1d4ed8;
+      --brand-dark: #1e3a8a;
+      --brand-soft: #eff6ff;
+      --ok: #15803d;
+      --ok-bg: #f0fdf4;
+      --bad: #b91c1c;
+      --bad-bg: #fef2f2;
+      --warn: #b45309;
+      --warn-bg: #fffbeb;
+      --border: #cbd5e1;
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Sarabun", "Noto Sans Thai", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.7;
+    }
+
+    .sticky-header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+    }
+
+    .header-inner {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand-title { font-weight: 800; font-size: 1.05rem; color: var(--brand-dark); }
+    .brand-sub { font-size: 0.85rem; color: var(--muted); }
+
+    .header-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pill-stat {
+      background: var(--brand-soft);
+      color: var(--brand-dark);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 700;
+    }
+
+    .timer-box {
+      background: #0f172a;
+      color: #fff;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-variant-numeric: tabular-nums;
+      font-size: 0.88rem;
+      font-weight: 700;
+    }
+
+    button {
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--ink);
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      transition: all 0.15s ease;
+    }
+    button:hover { border-color: var(--brand); background: var(--brand-soft); }
+    button.active-filter { background: var(--brand-dark); color: #fff; border-color: var(--brand-dark); }
+    button.primary { background: var(--brand); color: #fff; border-color: var(--brand); }
+    button.primary:hover { background: var(--brand-dark); }
+    button.danger { color: var(--bad); border-color: #fca5a5; }
+    button.danger:hover { background: var(--bad-bg); }
+
+    .container { max-width: 980px; margin: 0 auto; padding: 24px 20px 64px; }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+
+    h1 { margin: 0 0 6px; font-size: 1.55rem; color: var(--brand-dark); }
+    h2 { margin: 0 0 12px; font-size: 1.2rem; color: var(--brand-dark); }
+    h3 { margin: 14px 0 6px; font-size: 1.02rem; color: var(--brand-dark); }
+
+    .subject-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .guide-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+      margin-top: 12px;
+    }
+    .guide-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 14px;
+    }
+
+    .nav-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+    }
+    .nav-pill {
+      width: 38px;
+      height: 34px;
+      padding: 0;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .nav-pill.answered { background: #dbeafe; border-color: #93c5fd; color: #1e3a8a; }
+    .nav-pill.flagged { outline: 2px solid var(--warn); background: var(--warn-bg); }
+    .nav-pill.correct { background: var(--ok-bg); border-color: #86efac; color: var(--ok); }
+    .nav-pill.wrong { background: var(--bad-bg); border-color: #fca5a5; color: var(--bad); }
+
+    .q-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      margin-bottom: 14px;
+    }
+    .q-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      background: #e2e8f0;
+      color: #1e293b;
+      margin-right: 6px;
+    }
+    .badge.subj { background: var(--brand-soft); color: var(--brand-dark); }
+    .q-stem { font-size: 1.04rem; font-weight: 600; margin-bottom: 12px; }
+
+    .choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 8px; }
+    .choice-label {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      cursor: pointer;
+      background: #fff;
+    }
+    .choice-label:hover { border-color: var(--brand); background: #f8fafc; }
+    .choice-label input { margin: 0; accent-color: var(--brand); }
+
+    .q-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+
+    .feedback {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-size: 0.93rem;
+      display: none;
+    }
+    .feedback.show { display: block; }
+    .feedback.ok { background: var(--ok-bg); border: 1px solid #86efac; color: #14532d; }
+    .feedback.bad { background: var(--bad-bg); border: 1px solid #fca5a5; color: #7f1d1d; }
+
+    .summary-bar {
+      height: 10px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 6px;
+    }
+    .summary-fill { height: 100%; background: var(--brand); transition: width 0.25s ease; }
+
+    .diag-row { margin-bottom: 12px; }
+    .diag-head { display: flex; justify-content: space-between; font-size: 0.92rem; font-weight: 600; }
+    .weak-list { margin: 8px 0 0; padding-left: 20px; color: var(--bad); }
+  </style>
+</head>
+<body>
+  <header class="sticky-header">
+    <div class="header-inner">
+      <div>
+        <div class="brand-title">พระจอมเกล้าติวเตอร์ (King Mongkut Tutor)</div>
+        <div class="brand-sub">ข้อสอบรวม 5 วิชาหลัก ป.5 — วิทยาศาสตร์ คณิตศาสตร์ อังกฤษ ภาษาไทย สังคมศึกษา (50 ข้อ)</div>
+      </div>
+      <div class="header-controls">
+        <span class="pill-stat" id="progressStat">ตอบแล้ว 0 / 50</span>
+        <span class="timer-box" id="timerDisplay">90:00</span>
+        <button id="timerToggleBtn" type="button">เริ่มจับเวลา</button>
+        <button id="timerResetBtn" type="button">รีเซ็ตเวลา</button>
+        <button id="gradeAllBtn" class="primary" type="button">ตรวจทั้งชุด</button>
+        <button id="resetSetBtn" class="danger" type="button">ล้างคำตอบ</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="card" id="studyGuide">
+      <h1>คู่มือสรุปข้อสอบรวม 5 วิชาหลัก ป.5 (วิชาละ 10 ข้อ รวม 50 ข้อ)</h1>
+      <p><strong>สถาบัน:</strong> พระจอมเกล้าติวเตอร์ | <strong>รายวิชา:</strong> วิทยาศาสตร์ คณิตศาสตร์ ภาษาอังกฤษ ภาษาไทย และสังคมศึกษา ศาสนา และวัฒนธรรม พร้อมตัวกรองแยกวิชาและวิเคราะห์จุดอ่อนรายวิชา</p>
+
+      <div class="guide-grid">
+        <div class="guide-box">
+          <h3>1. โครงสร้างข้อสอบ 5 วิชา</h3>
+          <p>• <strong>วิทยาศาสตร์ (1–10):</strong> แรงเสียดทาน เสียง การเปลี่ยนสถานะสาร ระบบนิเวศ<br />
+          • <strong>คณิตศาสตร์ (11–20):</strong> ร้อยละ เศษส่วน ทศนิยม พื้นที่สี่เหลี่ยม ปริมาตร<br />
+          • <strong>ภาษาอังกฤษ (21–30):</strong> Tenses, Prepositions, Reading, Vocabulary, Conditionals<br />
+          • <strong>ภาษาไทย (31–40):</strong> ชนิดคำ สำนวน ราชาศัพท์ การอ่านจับใจความ วรรณคดี<br />
+          • <strong>สังคมศึกษา (41–50):</strong> หน้าที่พลเมือง เศรษฐศาสตร์ ภูมิศาสตร์ ศาสนา ประวัติศาสตร์</p>
+        </div>
+        <div class="guide-box">
+          <h3>2. เทคนิคทำข้อสอบรวมวิชา</h3>
+          <p>ใช้แถบกรองรายวิชาด้านล่างเพื่อฝึกทีละวิชาหรือสลับทำแบบจำลองสนามสอบจริง กด "คั่นไว้ทบทวน" สำหรับข้อที่ไม่มั่นใจ แล้วกด "ตรวจทั้งชุด" เพื่อดูคะแนนแยกตามทั้ง 5 วิชา</p>
+        </div>
+        <div class="guide-box">
+          <h3>3. กระบวนการคิดวิเคราะห์ 4 ขั้น</h3>
+          <p><strong>ขั้นที่ 1:</strong> อ่านบริบทและเงื่อนไขคำถาม <strong>ขั้นที่ 2:</strong> เลือกหลักการหรือกฎเกณฑ์เฉพาะวิชานั้น <strong>ขั้นที่ 3:</strong> ตัดตัวเลือกที่ขัดแย้ง <strong>ขั้นที่ 4:</strong> ตรวจผลและทบทวนคำอธิบายรายข้อ</p>
+        </div>
+      </div>
+
+      <div class="subject-tabs" id="subjectTabs">
+        <button type="button" class="active-filter" data-filter="ALL">ทั้งหมด (50)</button>
+        <button type="button" data-filter="วิทยาศาสตร์">วิทยาศาสตร์ (10)</button>
+        <button type="button" data-filter="คณิตศาสตร์">คณิตศาสตร์ (10)</button>
+        <button type="button" data-filter="ภาษาอังกฤษ">ภาษาอังกฤษ (10)</button>
+        <button type="button" data-filter="ภาษาไทย">ภาษาไทย (10)</button>
+        <button type="button" data-filter="สังคมศึกษา">สังคมศึกษา (10)</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>แถบนำทางข้อสอบ (1–50)</h2>
+      <div class="nav-strip" id="navStrip"></div>
+    </section>
+
+    <section class="card" id="summaryDashboard" style="display:none;">
+      <h2>ผลคะแนนและการวิเคราะห์จุดอ่อนแยก 5 วิชา</h2>
+      <div id="summaryContent"></div>
+    </section>
+
+    <section id="examContainer"></section>
+  </main>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = "kmt_p5_all5_subjects_50_v1";
+      const SUBJECTS = ["วิทยาศาสตร์", "คณิตศาสตร์", "ภาษาอังกฤษ", "ภาษาไทย", "สังคมศึกษา"];
+
+      const QUESTIONS = [
+        // วิทยาศาสตร์ (1-10)
+        { subject: "วิทยาศาสตร์", stem: "การทาน้ำมันหล่อลื่นที่โซ่จักรยานช่วยลดแรงเสียดทานด้วยวิธีใด", options: ["ลดความขรุขระของผิวสัมผัส", "เพิ่มน้ำหนักของโซ่", "เปลี่ยนแรงโน้มถ่วง", "เพิ่มแรงต้านอากาศ"], ans: 0, exp: "น้ำมันหล่อลื่นลดการเสียดสีระหว่างโลหะกับโลหะ" },
+        { subject: "วิทยาศาสตร์", stem: "เสียงเดินทางได้เร็วที่สุดในตัวกลางใด", options: ["เหล็ก", "น้ำ", "อากาศ", "สุญญากาศ"], ans: 0, exp: "อนุภาคของแข็งอยู่ชิดกันที่สุดจึงถ่ายทอดคลื่นเสียงได้เร็ว" },
+        { subject: "วิทยาศาสตร์", stem: "การเปลี่ยนสถานะของน้ำจากของเหลวเป็นแก๊สที่ผิวหน้าเรียกว่าอะไร", options: ["การระเหย", "การควบแน่น", "การแข็งตัว", "การระเหิดกลับ"], ans: 0, exp: "การระเหยเกิดได้แม้ยังไม่ถึงจุดเดือด" },
+        { subject: "วิทยาศาสตร์", stem: "ในห่วงโซ่อาหาร พืชสีเขียวมีบทบาทใด", options: ["ผู้ผลิต", "ผู้บริโภคพืช", "ผู้บริโภคสัตว์", "ผู้ย่อยสลาย"], ans: 0, exp: "พืชสังเคราะห์แสงสร้างอาหารได้เอง" },
+        { subject: "วิทยาศาสตร์", stem: "ข้อใดเป็นการเปลี่ยนแปลงทางเคมี", options: ["เหล็กขึ้นสนิม", "น้ำแข็งละลาย", "เกลือละลายน้ำ", "ตัดกระดาษเป็นชิ้น"], ans: 0, exp: "เกิดสารใหม่ที่มีสมบัติต่างจากเดิม" },
+        { subject: "วิทยาศาสตร์", stem: "เมื่อออกแรงผลักกล่อง 20 N ไปทางขวา และดึง 8 N ไปทางซ้าย แรงลัพธ์คือเท่าใด", options: ["12 N ไปทางขวา", "28 N ไปทางขวา", "12 N ไปทางซ้าย", "0 N"], ans: 0, exp: "20 − 8 = 12 N ไปทางขวา" },
+        { subject: "วิทยาศาสตร์", stem: "สัตว์ในข้อใดจัดเป็นสัตว์มีกระดูกสันหลังเลือดอุ่น", options: ["นกพิราบ", "กบ", "ปลาทู", "จิ้งจก"], ans: 0, exp: "นกและสัตว์เลี้ยงลูกด้วยนมเป็นสัตว์เลือดอุ่น" },
+        { subject: "วิทยาศาสตร์", stem: "การกรองใช้แยกสารผสมใดได้ดีที่สุด", options: ["ทรายปนน้ำ", "เกลือละลายน้ำ", "แอลกอฮอล์ผสมน้ำ", "น้ำตาลละลายน้ำ"], ans: 0, exp: "ทรายไม่ละลายน้ำจึงติดบนกระดาษกรอง" },
+        { subject: "วิทยาศาสตร์", stem: "ตัวแปรควบคุมในการทดลองรดน้ำต้นไม้ด้วยปุ๋ยต่างสูตรคือข้อใด", options: ["ปริมาณแสงและน้ำ", "สูตรปุ๋ย", "ความสูงของต้นไม้", "ชนิดของปุ๋ยที่เปลี่ยน"], ans: 0, exp: "ต้องทำให้ปัจจัยอื่นคงที่เพื่อเปรียบเทียบผลของปุ๋ย" },
+        { subject: "วิทยาศาสตร์", stem: "เมฆเกิดจากกระบวนการใดเป็นหลัก", options: ["การควบแน่นของไอน้ำ", "การหลอมเหลวของหิน", "การระเหิดของเกลือ", "การเผาไหม้"], ans: 0, exp: "ไอน้ำเย็นตัวลงรวมตัวเป็นละอองน้ำเล็ก ๆ" },
+
+        // คณิตศาสตร์ (11-20)
+        { subject: "คณิตศาสตร์", stem: "25% ของ 360 เท่ากับเท่าใด", options: ["90", "80", "100", "75"], ans: 0, exp: "0.25 × 360 = 90" },
+        { subject: "คณิตศาสตร์", stem: "ผลบวกของ 3/4 กับ 1/8 เท่ากับเท่าใด", options: ["7/8", "4/12", "5/8", "1/2"], ans: 0, exp: "6/8 + 1/8 = 7/8" },
+        { subject: "คณิตศาสตร์", stem: "รูปสี่เหลี่ยมด้านขนานฐาน 14 ซม. สูง 9 ซม. มีพื้นที่เท่าใด", options: ["126 ตร.ซม.", "23 ตร.ซม.", "46 ตร.ซม.", "63 ตร.ซม."], ans: 0, exp: "ฐาน × สูง = 14 × 9 = 126 ตร.ซม." },
+        { subject: "คณิตศาสตร์", stem: "กล่องสี่เหลี่ยมมุมฉากกว้าง 10 ซม. ยาว 20 ซม. สูง 15 ซม. มีปริมาตรกี่ลิตร", options: ["3 ลิตร", "30 ลิตร", "300 ลิตร", "0.3 ลิตร"], ans: 0, exp: "10×20×15 = 3,000 ลบ.ซม. = 3 ลิตร" },
+        { subject: "คณิตศาสตร์", stem: "12.5 × 0.4 มีค่าเท่าใด", options: ["5", "0.5", "50", "4.5"], ans: 0, exp: "12.5 × 0.4 = 5.0" },
+        { subject: "คณิตศาสตร์", stem: "เสื้อราคา 800 บาท ลด 15% เหลือกี่บาท", options: ["680 บาท", "720 บาท", "650 บาท", "785 บาท"], ans: 0, exp: "ส่วนลด 120 บาท → 800 − 120 = 680 บาท" },
+        { subject: "คณิตศาสตร์", stem: "รูปสี่เหลี่ยมขนมเปียกปูนมีเส้นทแยงมุม 10 ซม. และ 12 ซม. พื้นที่เป็นเท่าใด", options: ["60 ตร.ซม.", "120 ตร.ซม.", "22 ตร.ซม.", "44 ตร.ซม."], ans: 0, exp: "1/2 × 10 × 12 = 60 ตร.ซม." },
+        { subject: "คณิตศาสตร์", stem: "อัตราส่วน 3 : 5 เท่ากับร้อยละเท่าใดของผลรวมส่วน", options: ["37.5% และ 62.5%", "30% และ 50%", "25% และ 75%", "40% และ 60%"], ans: 0, exp: "3/8 = 37.5%, 5/8 = 62.5%" },
+        { subject: "คณิตศาสตร์", stem: "ซื้อดินสอ 6 แท่ง 48 บาท ซื้อ 15 แท่งกี่บาท", options: ["120 บาท", "100 บาท", "135 บาท", "96 บาท"], ans: 0, exp: "แท่งละ 8 บาท → 15 × 8 = 120 บาท" },
+        { subject: "คณิตศาสตร์", stem: "ค่าเฉลี่ยของ 14, 18, 22 และ 26 คือเท่าใด", options: ["20", "18", "22", "21"], ans: 0, exp: "ผลรวม 80 ÷ 4 = 20" },
+
+        // ภาษาอังกฤษ (21-30)
+        { subject: "ภาษาอังกฤษ", stem: "She _____ to school by bus every morning.", options: ["goes", "go", "going", "went"], ans: 0, exp: "Present Simple กับประธานเอกพจน์บุรุษที่ 3 เติม -es" },
+        { subject: "ภาษาอังกฤษ", stem: "We _____ a science test yesterday.", options: ["had", "have", "has", "having"], ans: 0, exp: "Past Simple ใช้ had สำหรับเหตุการณ์เมื่อวาน" },
+        { subject: "ภาษาอังกฤษ", stem: "The library is _____ the post office and the bank.", options: ["between", "among", "under", "into"], ans: 0, exp: "between ใช้กับสองสิ่ง" },
+        { subject: "ภาษาอังกฤษ", stem: "If it rains tomorrow, we _____ at home.", options: ["will stay", "stayed", "staying", "have stayed"], ans: 0, exp: "First Conditional: If + Present, will + V1" },
+        { subject: "ภาษาอังกฤษ", stem: "Which word is closest in meaning to 'enormous'?", options: ["huge", "tiny", "quiet", "cheap"], ans: 0, exp: "enormous แปลว่า ใหญ่โตมาก" },
+        { subject: "ภาษาอังกฤษ", stem: "There isn't _____ milk left in the fridge.", options: ["any", "some", "many", "few"], ans: 0, exp: "ประโยคปฏิเสธใช้นำหน้าคำนามนับไม่ได้คือ any" },
+        { subject: "ภาษาอังกฤษ", stem: "My brother is _____ than me at math.", options: ["better", "good", "best", "well"], ans: 0, exp: "ขั้นกว่าของ good คือ better" },
+        { subject: "ภาษาอังกฤษ", stem: "_____ are you going to visit your grandparents?", options: ["When", "Who", "Which", "Whose"], ans: 0, exp: "When ใช้ถามเวลา" },
+        { subject: "ภาษาอังกฤษ", stem: "Please turn _____ the lights before leaving.", options: ["off", "on", "up", "in"], ans: 0, exp: "turn off แปลว่า ปิด" },
+        { subject: "ภาษาอังกฤษ", stem: "They have been friends _____ five years.", options: ["for", "since", "at", "to"], ans: 0, exp: "for ตามด้วยระยะเวลา" },
+
+        // ภาษาไทย (31-40)
+        { subject: "ภาษาไทย", stem: "คำว่า 'วิ่ง' ในประโยค 'น้องวิ่งเร็วมาก' เป็นคำชนิดใด", options: ["คำกริยา", "คำนาม", "คำวิเศษณ์", "คำสันธาน"], ans: 0, exp: "แสดงอาการเคลื่อนไหว" },
+        { subject: "ภาษาไทย", stem: "สำนวนใดหมายถึง พูดจาอ่อนหวานชวนฟัง", options: ["น้ำตาลเรียกพี่", "ขวานผ่าซาก", "ตำน้ำพริกละลายแม่น้ำ", "จับปลาสองมือ"], ans: 0, exp: "ตรงข้ามกับขวานผ่าซาก" },
+        { subject: "ภาษาไทย", stem: "คำราชาศัพท์ของ 'กินข้าว' สำหรับพระภิกษุคือข้อใด", options: ["ฉันภัตตาหาร", "เสวยพระกระยาหาร", "รับประทานอาหาร", "บริโภคอาหาร"], ans: 0, exp: "พระภิกษุใช้ ฉันภัตตาหาร" },
+        { subject: "ภาษาไทย", stem: "ข้อใดเขียนสะกดคำถูกต้อง", options: ["อนุรักษ์", "อนูรักษ์", "อนุรัก", "อนุรักษณ์"], ans: 0, exp: "อนุรักษ์ สะกดด้วย รักษ์" },
+        { subject: "ภาษาไทย", stem: "คำพ้องรูปในข้อใดมีความหมายต่างกัน", options: ["เพลา (เวลา / แกนล้อ)", "หนังสือ", "โรงเรียน", "ดินสอ"], ans: 0, exp: "เพลา เขียนเหมือนกันแต่ออกเสียงและหมายถึงต่างกัน" },
+        { subject: "ภาษาไทย", stem: "ประโยคใดเป็นประโยคความซ้อน", options: ["คนที่ตั้งใจเรียนย่อมประสบความสำเร็จ", "นกบินและปลารว่ายน้ำ", "ลมแรงมาก", "ฝนตก"], ans: 0, exp: "มีอนุประโยคขยายนาม 'คนที่ตั้งใจเรียน'" },
+        { subject: "ภาษาไทย", stem: "คำว่า 'วิหค' พ้องความหมายกับคำใด", options: ["นก", "ปลา", "เสือ", "ม้า"], ans: 0, exp: "วิหค แปลว่า นก" },
+        { subject: "ภาษาไทย", stem: "การอ่านออกเสียงบทร้อยกรองต้องคำนึงถึงสิ่งใดมากที่สุด", options: ["จังหวะ วรรคตอน และอารมณ์", "ความเร็วในการอ่าน", "การเว้นวรรคแบบสุ่ม", "การอ่านข้ามคำยาก"], ans: 0, exp: "ช่วยสื่อความหมายและไพเราะ" },
+        { subject: "ภาษาไทย", stem: "คำอุทานในข้อใดแสดงความตกใจ", options: ["ว้าย!", "เอ๊ะ!", "โธ่!", "อือ!"], ans: 0, exp: "ว้าย แสดงอาการตกใจ" },
+        { subject: "ภาษาไทย", stem: "ใจความสำคัญของเรื่องสั้นมักอยู่ที่ส่วนใด", options: ["แก่นเรื่องที่ผู้เขียนต้องการสื่อ", "ชื่อผู้แต่ง", "จำนวนหน้า", "ขนาดตัวอักษร"], ans: 0, exp: "คือแนวคิดหลักของเรื่อง" },
+
+        // สังคมศึกษา (41-50)
+        { subject: "สังคมศึกษา", stem: "สิทธิและหน้าที่ของพลเมืองไทยตามระบอบประชาธิปไตยคือข้อใด", options: ["ไปใช้สิทธิเลือกตั้งเมื่อถึงเกณฑ์", "หลีกเลี่ยงการเสียภาษี", "ละเมิดสิทธิผู้อื่น", "ไม่ปฏิบัติตามกฎหมาย"], ans: 0, exp: "เป็นหน้าที่พื้นฐานของพลเมือง" },
+        { subject: "สังคมศึกษา", stem: "การวางแผนใช้จ่ายเงินออมให้เกิดประโยชน์สูงสุดสอดคล้องกับหลักใด", options: ["เศรษฐกิจพอเพียง", "การบริโภคเกินตัว", "การกู้หนี้ยืมสินฟุ่มเฟือย", "การเก็งกำไรระยะสั้น"], ans: 0, exp: "เน้นความพอประมาณ มีเหตุผล และมีภูมิคุ้มกัน" },
+        { subject: "สังคมศึกษา", stem: "เครื่องมือทางภูมิศาสตร์ใดแสดงรายละเอียดความสูงต่ำของภูมิประเทศได้ดี", options: ["แผนที่ภูมิประเทศ", "ลูกโลกจำลองขนาดเล็ก", "ปฏิทินจันทรคติ", "เข็มทิศพกพา"], ans: 0, exp: "ใช้เส้นชั้นความสูงหรือเฉดสีแสดงระดับความสูง" },
+        { subject: "สังคมศึกษา", stem: "วันสำคัญทางพระพุทธศาสนาใดที่ตรงกับวันตรัสรู้ของพระพุทธเจ้า", options: ["วันวิสาขบูชา", "วันมาฆบูชา", "วันอาสาฬหบูชา", "วันออกพรรษา"], ans: 0, exp: "วันวิสาขบูชาเป็นวันประสูติ ตรัสรู้ และปรินิพพาน" },
+        { subject: "สังคมศึกษา", stem: "การอนุรักษ์โบราณสถานในชุมชนมีประโยชน์อย่างไร", options: ["สืบสานประวัติศาสตร์และอัตลักษณ์ท้องถิ่น", "ลดจำนวนนักท่องเที่ยว", "เปลี่ยนเป็นพื้นที่อุตสาหกรรม", "ลบเลือนวัฒนธรรมเดิม"], ans: 0, exp: "ช่วยให้คนรุ่นหลังเรียนรู้รากเหง้า" },
+        { subject: "สังคมศึกษา", stem: "ปัจจัยการผลิตข้อใดหมายถึงแรงงานมนุษย์", options: ["แรงงาน", "ที่ดิน", "ทุน", "ผู้ประกอบการ"], ans: 0, exp: "ปัจจัยการผลิตมี 4 อย่าง: ที่ดิน แรงงาน ทุน ผู้ประกอบการ" },
+        { subject: "สังคมศึกษา", stem: "ภาคใดของประเทศไทยมีลักษณะภูมิประเทศเป็นภูเขาสูงและหุบเขาสลับกัน", options: ["ภาคเหนือ", "ภาคกลาง", "ภาคตะวันออกเฉียงเหนือ", "ภาคใต้"], ans: 0, exp: "ภาคเหนือมีทิวเขาและแอ่งที่ราบระหว่างหุบเขา" },
+        { subject: "สังคมศึกษา", stem: "การรับฟังความคิดเห็นที่แตกต่างอย่างสุภาพช่วยส่งเสริมสิ่งใด", options: ["ความสามัคคีในสังคม", "ความขัดแย้งรุนแรง", "การผูกขาดอำนาจ", "การปิดกั้นข้อมูล"], ans: 0, exp: "เป็นพื้นฐานของสังคมประชาธิปไตย" },
+        { subject: "สังคมศึกษา", stem: "ข้อใดเป็นสินค้าเกษตรส่งออกสำคัญของไทย", options: ["ข้าวและยางพารา", "ถ่านหินดิบ", "แร่ยูเรเนียม", "น้ำมันดิบปริมาณมาก"], ans: 0, exp: "ไทยมีจุดแข็งด้านการเกษตร" },
+        { subject: "สังคมศึกษา", stem: "การคัดแยกขยะก่อนทิ้งช่วยลดปัญหาใดโดยตรง", options: ["ปริมาณขยะฝังกลบและมลพิษ", "จำนวนประชากร", "ความยาวชายฝั่ง", "ระยะทางคมนาคม"], ans: 0, exp: "ช่วยนำวัสดุรีไซเคิลกลับมาใช้ใหม่" }
+      ];
+
+      function defaultState() {
+        return { answers: {}, flags: {}, graded: false, filter: "ALL", timerSeconds: 90 * 60, timerRunning: false };
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          return raw ? { ...defaultState(), ...JSON.parse(raw) } : defaultState();
+        } catch (e) {
+          return defaultState();
+        }
+      }
+
+      let state = loadState();
+      let timerInterval = null;
+
+      function saveState() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+      }
+
+      function formatTime(sec) {
+        const m = Math.floor(sec / 60);
+        const s = sec % 60;
+        return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+      }
+
+      function updateTimerUI() {
+        document.getElementById("timerDisplay").textContent = formatTime(state.timerSeconds);
+        document.getElementById("timerToggleBtn").textContent = state.timerRunning ? "หยุดชั่วคราว" : "เริ่มจับเวลา";
+      }
+
+      function startTimerIfNeeded() {
+        if (timerInterval) clearInterval(timerInterval);
+        if (!state.timerRunning) return;
+        timerInterval = setInterval(() => {
+          if (state.timerSeconds > 0) {
+            state.timerSeconds -= 1;
+            updateTimerUI();
+            saveState();
+          } else {
+            state.timerRunning = false;
+            clearInterval(timerInterval);
+            updateTimerUI();
+            gradeAll();
+          }
+        }, 1000);
+      }
+
+      function updateProgressStat() {
+        const count = QUESTIONS.filter((_, i) => state.answers[`all5_q${i + 1}`] !== undefined).length;
+        document.getElementById("progressStat").textContent = `ตอบแล้ว ${count} / ${QUESTIONS.length}`;
+      }
+
+      function updateFilterButtons() {
+        document.querySelectorAll("#subjectTabs button").forEach((btn) => {
+          btn.classList.toggle("active-filter", btn.dataset.filter === state.filter);
+        });
+      }
+
+      function renderNavStrip() {
+        const navEl = document.getElementById("navStrip");
+        navEl.innerHTML = QUESTIONS.map((q, i) => {
+          if (state.filter !== "ALL" && q.subject !== state.filter) return "";
+          const qid = `all5_q${i + 1}`;
+          const ans = state.answers[qid];
+          const flagged = Boolean(state.flags[qid]);
+          let cls = "nav-pill";
+          if (ans !== undefined) cls += " answered";
+          if (flagged) cls += " flagged";
+          if (state.graded && ans !== undefined) cls += ans === q.ans ? " correct" : " wrong";
+          return `<button type="button" class="${cls}" data-jump-q="${qid}">${i + 1}</button>`;
+        }).join("");
+      }
+
+      function checkSingleQuestion(qid) {
+        const idx = Number(qid.replace("all5_q", "")) - 1;
+        const q = QUESTIONS[idx];
+        if (!q) return;
+        const selected = state.answers[qid];
+        const fb = document.getElementById("fb_" + qid);
+        const labels = ["ก", "ข", "ค", "ง"];
+        fb.className = "feedback show";
+        if (selected === undefined) {
+          fb.classList.add("bad");
+          fb.innerHTML = "กรุณาเลือกตัวเลือกก่อนตรวจคำตอบ";
+          return;
+        }
+        const ok = selected === q.ans;
+        fb.classList.add(ok ? "ok" : "bad");
+        fb.innerHTML = `<strong>${ok ? "ถูกต้อง!" : "ยังไม่ถูก — เฉลย: " + labels[q.ans]}</strong> ${q.exp}`;
+      }
+
+      function renderQuestions() {
+        const container = document.getElementById("examContainer");
+        const labels = ["ก", "ข", "ค", "ง"];
+        container.innerHTML = QUESTIONS.map((q, i) => {
+          if (state.filter !== "ALL" && q.subject !== state.filter) return "";
+          const qid = `all5_q${i + 1}`;
+          const selected = state.answers[qid];
+          const flagged = Boolean(state.flags[qid]);
+          const showFb = state.graded && selected !== undefined;
+          const isOk = selected === q.ans;
+
+          const choicesHtml = q.options.map((opt, idx) => {
+            const checked = selected === idx ? "checked" : "";
+            return `<label class="choice-label">
+              <input type="radio" name="${qid}" value="${idx}" ${checked} />
+              <span><strong>${labels[idx]}.</strong> ${opt}</span>
+            </label>`;
+          }).join("");
+
+          return `<article class="q-card" id="card_${qid}">
+            <div class="q-meta">
+              <div>
+                <span class="badge">ข้อ ${i + 1}</span>
+                <span class="badge subj">${q.subject}</span>
+              </div>
+              <button type="button" data-flag-qid="${qid}">${flagged ? "★ คั่นไว้แล้ว" : "☆ คั่นไว้ทบทวน"}</button>
+            </div>
+            <div class="q-stem">${q.stem}</div>
+            <div class="choices">${choicesHtml}</div>
+            <div class="q-actions">
+              <button type="button" data-check-qid="${qid}">ตรวจคำตอบ</button>
+              <button type="button" data-clear-qid="${qid}">ล้างข้อนี้</button>
+            </div>
+            <div class="feedback ${showFb ? "show " + (isOk ? "ok" : "bad") : ""}" id="fb_${qid}">
+              ${showFb ? `<strong>${isOk ? "ถูกต้อง!" : "ยังไม่ถูก — เฉลย: " + labels[q.ans]}</strong> ${q.exp}` : ""}
+            </div>
+          </article>`;
+        }).join("");
+        updateProgressStat();
+      }
+
+      function gradeAll() {
+        state.graded = true;
+        saveState();
+
+        let totalCorrect = 0;
+        const stats = {};
+        SUBJECTS.forEach((s) => { stats[s] = { right: 0, total: 0 }; });
+        const weakQuestions = [];
+
+        QUESTIONS.forEach((q, i) => {
+          const qid = `all5_q${i + 1}`;
+          stats[q.subject].total += 1;
+          const ans = state.answers[qid];
+          if (ans === q.ans) {
+            totalCorrect += 1;
+            stats[q.subject].right += 1;
+          } else {
+            weakQuestions.push({ num: i + 1, subject: q.subject });
+          }
+          checkSingleQuestion(qid);
+        });
+
+        const pct = Math.round((totalCorrect / QUESTIONS.length) * 100);
+        const dash = document.getElementById("summaryDashboard");
+        const content = document.getElementById("summaryContent");
+        dash.style.display = "block";
+
+        const barsHtml = SUBJECTS.map((subj) => {
+          const st = stats[subj];
+          const p = Math.round((st.right / st.total) * 100);
+          return `<div class="diag-row">
+            <div class="diag-head"><span>${subj}</span><span>${st.right}/${st.total} (${p}%)</span></div>
+            <div class="summary-bar"><div class="summary-fill" style="width:${p}%"></div></div>
+          </div>`;
+        }).join("");
+
+        const weakHtml = weakQuestions.length
+          ? `<ul class="weak-list">${weakQuestions.map((w) => `<li>ข้อ ${w.num} (${w.subject})</li>`).join("")}</ul>`
+          : `<p style="color:var(--ok);font-weight:700;">ยอดเยี่ยม! ถูกครบทั้ง 50 ข้อ</p>`;
+
+        content.innerHTML = `<p><strong>คะแนนรวม 5 วิชา:</strong> <strong>${totalCorrect} / ${QUESTIONS.length}</strong> (${pct}%)</p>${barsHtml}<h3>ข้อที่ควรทบทวนเพิ่มเติม</h3>${weakHtml}`;
+        renderNavStrip();
+        dash.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+
+      document.getElementById("subjectTabs").addEventListener("click", (e) => {
+        const btn = e.target.closest("button[data-filter]");
+        if (!btn) return;
+        state.filter = btn.dataset.filter;
+        saveState();
+        updateFilterButtons();
+        renderNavStrip();
+        renderQuestions();
+      });
+
+      document.getElementById("navStrip").addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-jump-q]");
+        if (!btn) return;
+        const el = document.getElementById("card_" + btn.dataset.jumpQ);
+        if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
+      });
+
+      document.getElementById("examContainer").addEventListener("change", (e) => {
+        if (e.target.type === "radio") {
+          state.answers[e.target.name] = Number(e.target.value);
+          saveState();
+          updateProgressStat();
+          renderNavStrip();
+        }
+      });
+
+      document.getElementById("examContainer").addEventListener("click", (e) => {
+        const flagBtn = e.target.closest("[data-flag-qid]");
+        if (flagBtn) {
+          const qid = flagBtn.dataset.flagQid;
+          state.flags[qid] = !state.flags[qid];
+          saveState();
+          renderNavStrip();
+          renderQuestions();
+          return;
+        }
+        const checkBtn = e.target.closest("[data-check-qid]");
+        if (checkBtn) {
+          checkSingleQuestion(checkBtn.dataset.checkQid);
+          return;
+        }
+        const clearBtn = e.target.closest("[data-clear-qid]");
+        if (clearBtn) {
+          delete state.answers[clearBtn.dataset.clearQid];
+          saveState();
+          renderNavStrip();
+          renderQuestions();
+        }
+      });
+
+      document.getElementById("timerToggleBtn").addEventListener("click", () => {
+        state.timerRunning = !state.timerRunning;
+        saveState();
+        updateTimerUI();
+        startTimerIfNeeded();
+      });
+
+      document.getElementById("timerResetBtn").addEventListener("click", () => {
+        state.timerRunning = false;
+        state.timerSeconds = 90 * 60;
+        clearInterval(timerInterval);
+        saveState();
+        updateTimerUI();
+      });
+
+      document.getElementById("gradeAllBtn").addEventListener("click", gradeAll);
+
+      document.getElementById("resetSetBtn").addEventListener("click", () => {
+        state.answers = {};
+        state.flags = {};
+        state.graded = false;
+        saveState();
+        document.getElementById("summaryDashboard").style.display = "none";
+        renderNavStrip();
+        renderQuestions();
+      });
+
+      updateFilterButtons();
+      updateTimerUI();
+      startTimerIfNeeded();
+      renderNavStrip();
+      renderQuestions();
+    })();
+  </script>
+</body>
+</html>
