@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>วัฏจักรของหิน (Rock Cycle) - พระจอมเกล้าติวเตอร์</title>
+  <!-- Tailwind CSS for clean responsive layout -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Kanit & Sarabun -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Sarabun', 'Kanit', sans-serif;
+      background: #0f172a;
+      color: #1e293b;
+      margin: 0;
+      min-height: 100vh;
+    }
+    h1, h2, h3, h4, .font-heading {
+      font-family: 'Kanit', 'Sarabun', sans-serif;
+    }
+
+    /* Animated SVG elements */
+    .flow-arrow {
+      stroke-dasharray: 9 6;
+      animation: dashFlow 18s linear infinite;
+    }
+    @keyframes dashFlow {
+      from { stroke-dashoffset: 300; }
+      to { stroke-dashoffset: 0; }
+    }
+    .ash-puff {
+      animation: floatAsh 6s ease-in-out infinite alternate;
+      transform-origin: center;
+    }
+    @keyframes floatAsh {
+      0% { transform: translateY(0px) scale(1); opacity: 0.85; }
+      100% { transform: translateY(-8px) scale(1.04); opacity: 0.96; }
+    }
+    .lava-glow {
+      animation: pulseLava 2.6s ease-in-out infinite alternate;
+    }
+    @keyframes pulseLava {
+      0% { filter: brightness(1); }
+      100% { filter: brightness(1.22); }
+    }
+
+    /* Interactive Rock Chips */
+    .rock-chip {
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
+    }
+    .rock-chip:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 18px rgba(15, 23, 42, 0.22);
+    }
+    .rock-chip.selected {
+      box-shadow: 0 0 0 3px #38bdf8, 0 10px 20px rgba(2, 132, 199, 0.4);
+      border-color: #0284c7 !important;
+      background: #e0f2fe !important;
+      transform: scale(1.05);
+    }
+
+    /* Drop Zones overlaid on Volcano Cross-Section */
+    .drop-zone-card {
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+    .drop-zone-card.drag-over {
+      transform: scale(1.03);
+      border-color: #38bdf8 !important;
+      box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.55), 0 12px 24px rgba(0,0,0,0.35) !important;
+    }
+    .drop-zone-card.waiting-click {
+      animation: pulseZone 1.4s infinite;
+    }
+    @keyframes pulseZone {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.5); }
+      50% { box-shadow: 0 0 0 6px rgba(56, 189, 248, 0.15); }
+    }
+
+    /* Placed chip inside zone */
+    .placed-chip {
+      transition: all 0.2s ease;
+    }
+    .placed-chip.correct {
+      background: #dcfce7 !important;
+      border-color: #16a34a !important;
+      color: #14532d !important;
+    }
+    .placed-chip.wrong {
+      background: #fee2e2 !important;
+      border-color: #dc2626 !important;
+      color: #7f1d1d !important;
+    }
+
+    /* Hint Tooltip Float */
+    #floatingHint {
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+  </style>
+</head>
+<body class="flex flex-col min-h-screen bg-slate-900">
+
+  <!-- ==================== 1. HEADER BAR ==================== -->
+  <header class="bg-gradient-to-r from-[#0b1f33] via-[#13385d] to-[#1e40af] text-white shadow-xl border-b border-white/10 sticky top-0 z-40">
+    <div class="max-w-[1440px] mx-auto px-3 sm:px-5 py-2.5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2.5">
+      <!-- Brand -->
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-xl bg-amber-400 text-[#0b1f33] flex items-center justify-center shadow-md shrink-0">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M8 3l4 8 5-5 5 15H2L8 3z"/>
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="font-heading text-xs sm:text-sm font-semibold bg-amber-400/20 text-amber-300 border border-amber-400/40 px-2.5 py-0.5 rounded-full">
+              พระจอมเกล้าติวเตอร์
+            </span>
+            <span id="scoreBadge" class="font-heading text-xs sm:text-sm font-bold bg-emerald-500/25 text-emerald-200 border border-emerald-400/40 px-2.5 py-0.5 rounded-full">
+              คะแนน: 0 / 14
+            </span>
+          </div>
+          <h1 class="font-heading text-base sm:text-xl font-bold leading-tight mt-0.5">
+            แผนภาพวัฏจักรของหิน Interactive <span class="text-sky-200 font-normal text-sm hidden sm:inline">(Volcano Cross-Section)</span>
+          </h1>
+        </div>
+      </div>
+
+      <!-- Actions -->
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="btnHintToggle" onclick="toggleHintMode()" class="font-heading text-xs sm:text-sm font-medium px-3 py-1.5 rounded-lg bg-sky-500/25 hover:bg-sky-500/40 border border-sky-300/40 text-white transition flex items-center gap-1.5 cursor-pointer">
+          <span>💡</span> <span id="hintModeLabel">โหมดคำใบ้: ปิด</span>
+        </button>
+        <button onclick="checkAnswers()" class="font-heading text-xs sm:text-sm font-semibold px-3.5 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-600 text-white shadow transition flex items-center gap-1.5 cursor-pointer">
+          <span>✅</span> ตรวจคำตอบ
+        </button>
+        <button onclick="showAllAnswers()" class="font-heading text-xs sm:text-sm font-semibold px-3.5 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white shadow transition flex items-center gap-1.5 cursor-pointer">
+          <span>👁️</span> เฉลยทั้งหมด
+        </button>
+        <button onclick="resetGame()" class="font-heading text-xs sm:text-sm font-medium px-3 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 border border-white/25 text-white transition flex items-center gap-1.5 cursor-pointer">
+          <span>🔄</span> รีเซ็ต
+        </button>
+      </div>
+    </div>
+
+    <!-- Status Strip -->
+    <div id="statusStrip" class="bg-slate-900/60 border-t border-white/10 px-3 sm:px-5 py-1.5 text-xs sm:text-sm text-sky-100 flex items-center justify-center gap-2 text-center">
+      <span id="statusIcon">ℹ️</span>
+      <span id="statusMsg">ลากชื่อหินจาก <strong>คลังหินด้านล่าง</strong> ไปวางบนตำแหน่งการเกิดในรูปภูเขาไฟ หรือ <strong>คลิกเลือกหินแล้วคลิกโซน</strong> (กด <strong>?</strong> เพื่อดูคำใบ้แบบให้คิด)</span>
+    </div>
+  </header>
+
+  <!-- ==================== 2. MAIN INTERACTIVE VOLCANO SCENE ==================== -->
+  <main class="flex-1 max-w-[1440px] w-full mx-auto px-2 sm:px-4 py-3 space-y-3">
+
+    <!-- Volcano Cross-Section Container -->
+    <section class="relative w-full rounded-2xl overflow-hidden shadow-2xl border-2 border-slate-700 bg-[#1e293b]">
+      <!-- SVG Scene Aspect Ratio Wrapper (min-height for mobile usability) -->
+      <div class="relative w-full min-h-[680px] sm:min-h-[620px] lg:aspect-[16/8.6]">
+
+        <!-- FULL ILLUSTRATED GEOLOGICAL CROSS-SECTION SVG -->
+        <svg class="absolute inset-0 w-full h-full object-cover" viewBox="0 0 1200 650" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <!-- Sky Gradient -->
+            <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#38bdf8"/>
+              <stop offset="55%" stop-color="#bae6fd"/>
+              <stop offset="100%" stop-color="#fef3c7"/>
+            </linearGradient>
+            <!-- Sun Glow -->
+            <radialGradient id="sunGlow" cx="0.5" cy="0.5" r="0.5">
+              <stop offset="0%" stop-color="#fef08a" stop-opacity="1"/>
+              <stop offset="60%" stop-color="#fde047" stop-opacity="0.5"/>
+              <stop offset="100%" stop-color="#fde047" stop-opacity="0"/>
+            </radialGradient>
+            <!-- Ocean Gradient -->
+            <linearGradient id="oceanGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#0284c7" stop-opacity="0.88"/>
+              <stop offset="100%" stop-color="#0c4a6e" stop-opacity="0.96"/>
+            </linearGradient>
+            <!-- Volcano Rock Gradient -->
+            <linearGradient id="volcanoGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#475569"/>
+              <stop offset="50%" stop-color="#334155"/>
+              <stop offset="100%" stop-color="#1e293b"/>
+            </linearGradient>
+            <!-- Mountain Right Gradient -->
+            <linearGradient id="mtnGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#64748b"/>
+              <stop offset="45%" stop-color="#78716c"/>
+              <stop offset="100%" stop-color="#57534e"/>
+            </linearGradient>
+            <!-- Magma Glow Gradient -->
+            <radialGradient id="magmaGrad" cx="0.5" cy="0.6" r="0.6">
+              <stop offset="0%" stop-color="#fef08a"/>
+              <stop offset="30%" stop-color="#f97316"/>
+              <stop offset="70%" stop-color="#dc2626"/>
+              <stop offset="100%" stop-color="#7f1d1d"/>
+            </radialGradient>
+            <!-- Metamorphic Heat Aura -->
+            <radialGradient id="metaAura" cx="0.5" cy="0.5" r="0.5">
+              <stop offset="0%" stop-color="#a855f7" stop-opacity="0.45"/>
+              <stop offset="65%" stop-color="#7e22ce" stop-opacity="0.2"/>
+              <stop offset="100%" stop-color="#581c87" stop-opacity="0"/>
+            </radialGradient>
+            <!-- Arrow markers -->
+            <marker id="arrOrange" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M0 1 L10 5 L0 9 z" fill="#f97316"/>
+            </marker>
+            <marker id="arrAmber" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M0 1 L10 5 L0 9 z" fill="#f59e0b"/>
+            </marker>
+            <marker id="arrPurple" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M0 1 L10 5 L0 9 z" fill="#c084fc"/>
+            </marker>
+            <marker id="arrRed" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M0 1 L10 5 L0 9 z" fill="#ef4444"/>
+            </marker>
+          </defs>
+
+          <!-- 1. SKY -->
+          <rect x="0" y="0" width="1200" height="310" fill="url(#skyGrad)"/>
+          <circle cx="1020" cy="75" r="65" fill="url(#sunGlow)"/>
+          <circle cx="1020" cy="75" r="28" fill="#fef08a"/>
+
+          <!-- Soft Clouds -->
+          <g fill="#ffffff" opacity="0.75">
+            <ellipse cx="620" cy="78" rx="48" ry="18"/>
+            <ellipse cx="655" cy="70" rx="34" ry="16"/>
+            <ellipse cx="585" cy="82" rx="28" ry="12"/>
+            <ellipse cx="890" cy="110" rx="42" ry="15"/>
+            <ellipse cx="920" cy="102" rx="26" ry="13"/>
+          </g>
+
+          <!-- 2. VOLCANIC ASH CLOUD (Animated) -->
+          <g class="ash-puff" fill="#64748b">
+            <circle cx="235" cy="70" r="40" opacity="0.82"/>
+            <circle cx="280" cy="58" r="48" opacity="0.88"/>
+            <circle cx="330" cy="64" r="38" opacity="0.8"/>
+            <circle cx="200" cy="86" r="28" opacity="0.75"/>
+            <circle cx="255" cy="98" r="30" opacity="0.9"/>
+            <circle cx="295" cy="92" r="26" opacity="0.85"/>
+          </g>
+          <!-- Glowing ash underside -->
+          <ellipse cx="268" cy="115" rx="34" ry="10" fill="#fb923c" opacity="0.65"/>
+
+          <!-- 3. DISTANT MOUNTAINS & RIGHT MOUNTAIN (Weathering/Erosion) -->
+          <path d="M 420 265 L 555 155 L 690 265 Z" fill="#94a3b8" opacity="0.55"/>
+          <path d="M 520 275 L 700 135 L 860 220 L 970 165 L 1140 275 L 1200 275 L 1200 320 L 490 320 Z" fill="url(#mtnGrad)"/>
+          <!-- Green vegetation strip on lower slope -->
+          <path d="M 520 275 Q 640 245 780 260 Q 900 268 1030 278 L 1030 300 L 520 300 Z" fill="#15803d" opacity="0.78"/>
+
+          <!-- 4. RIVER FLOWING DOWN MOUNTAIN TO OCEAN -->
+          <path d="M 700 190 Q 740 225 730 260 Q 722 285 775 292 L 1200 292 L 1200 302 L 760 302 Q 695 290 710 255 Q 720 225 690 195 Z" fill="#38bdf8"/>
+
+          <!-- 5. VOLCANO CONE (Left-Center) -->
+          <path d="M -20 330 L 180 185 L 228 118 L 308 118 L 365 190 L 545 310 L 545 340 L -20 340 Z" fill="url(#volcanoGrad)"/>
+          <!-- Crater Rim -->
+          <ellipse cx="268" cy="118" rx="40" ry="9" fill="#ea580c"/>
+
+          <!-- 6. LAVA FLOWS DOWN THE SLOPE -->
+          <g class="lava-glow">
+            <path d="M 248 118 Q 220 175 182 215 Q 150 245 110 275 L 130 282 Q 170 250 205 215 Q 242 178 260 120 Z" fill="#f97316"/>
+            <path d="M 278 120 Q 305 170 350 218 Q 395 258 442 290 L 420 295 Q 375 262 332 222 Q 290 176 266 120 Z" fill="#ef4444"/>
+            <path d="M 255 120 Q 260 155 245 182 L 258 185 Q 272 155 268 120 Z" fill="#fde047"/>
+          </g>
+
+          <!-- 7. DEEP EARTH CRUST LAYERS -->
+          <!-- Upper Crust -->
+          <rect x="0" y="305" width="1200" height="90" fill="#44403c"/>
+          <!-- Middle Crust -->
+          <rect x="0" y="395" width="1200" height="105" fill="#292524"/>
+          <!-- Deep Crust / Mantle Top -->
+          <rect x="0" y="500" width="1200" height="150" fill="#1c1917"/>
+
+          <!-- 8. OCEAN & LAYERED SEDIMENTARY BASIN (Right) -->
+          <path d="M 740 290 L 1200 290 L 1200 355 Q 1060 368 920 365 Q 800 360 740 315 Z" fill="url(#oceanGrad)"/>
+          <!-- Ocean waves -->
+          <path d="M 760 293 Q 810 286 860 293 T 960 293 T 1060 293 T 1160 293" stroke="#bae6fd" stroke-width="2.5" fill="none" opacity="0.7"/>
+
+          <!-- Layered Sedimentary Beds under Ocean -->
+          <path d="M 670 315 Q 820 345 1200 345 L 1200 375 Q 820 375 655 342 Z" fill="#d97706" opacity="0.88"/>
+          <path d="M 655 342 Q 820 375 1200 375 L 1200 405 Q 820 405 640 370 Z" fill="#b45309" opacity="0.92"/>
+          <path d="M 640 370 Q 820 405 1200 405 L 1200 435 Q 820 435 630 400 Z" fill="#92400e" opacity="0.95"/>
+          <path d="M 630 400 Q 820 435 1200 435 L 1200 462 Q 820 462 620 430 Z" fill="#78350f"/>
+
+          <!-- Sediment Particles falling in River Delta -->
+          <g fill="#fde68a">
+            <circle cx="760" cy="312" r="3"/>
+            <circle cx="785" cy="322" r="4"/>
+            <circle cx="812" cy="318" r="2.8"/>
+            <circle cx="840" cy="332" r="3.5"/>
+            <circle cx="735" cy="306" r="2.5"/>
+          </g>
+
+          <!-- 9. METAMORPHIC HEAT & PRESSURE AURA (Underground Center-Right) -->
+          <ellipse cx="640" cy="520" rx="230" ry="85" fill="url(#metaAura)"/>
+          <!-- Wavy foliated metamorphic lines inside crust -->
+          <path d="M 455 520 Q 520 505 585 525 T 715 515 T 820 528" stroke="#a855f7" stroke-width="3" fill="none" opacity="0.5"/>
+          <path d="M 445 540 Q 515 525 585 545 T 720 535 T 830 548" stroke="#c084fc" stroke-width="2.5" fill="none" opacity="0.45"/>
+
+          <!-- 10. MAGMA CHAMBER & CENTRAL CONDUIT -->
+          <g class="lava-glow">
+            <!-- Conduit up to crater -->
+            <path d="M 248 118 L 288 118 L 298 485 L 238 485 Z" fill="url(#magmaGrad)"/>
+            <!-- Main Underground Magma Chamber -->
+            <path d="M 40 650 Q 40 495 268 475 Q 495 495 495 650 Z" fill="url(#magmaGrad)"/>
+            <!-- Side cooling intrusive pocket (Intrusive Igneous location) -->
+            <path d="M 295 390 Q 405 370 430 420 Q 445 455 340 462 L 295 445 Z" fill="#ea580c" opacity="0.88"/>
+          </g>
+          <text x="268" y="595" text-anchor="middle" fill="#fef08a" font-family="Kanit" font-size="21" font-weight="700" stroke="#7f1d1d" stroke-width="0.6">
+            🔥 ห้องแมกมา / หินหนืด (Magma Chamber)
+          </text>
+
+          <!-- 11. PROCESS ARROWS & CLEAR THAI LABELS -->
+          <!-- Arrow: Weathering & Erosion (Volcano/Mtn -> River/Ocean) -->
+          <path d="M 520 155 Q 640 120 755 210" stroke="#f59e0b" stroke-width="4" fill="none" marker-end="url(#arrAmber)" class="flow-arrow"/>
+          <g transform="translate(625, 118)">
+            <rect x="-82" y="-16" width="164" height="32" rx="16" fill="#0f172a" fill-opacity="0.78" stroke="#f59e0b" stroke-width="1.5"/>
+            <text x="0" y="5" text-anchor="middle" fill="#fde68a" font-family="Kanit" font-size="13" font-weight="600">การผุพังและพัดพา</text>
+          </g>
+
+          <!-- Arrow: Cooling & Crystallization (Magma -> Igneous) -->
+          <path d="M 195 485 Q 115 415 110 315" stroke="#f97316" stroke-width="4" fill="none" marker-end="url(#arrOrange)" class="flow-arrow"/>
+          <g transform="translate(108, 415)">
+            <rect x="-78" y="-16" width="156" height="32" rx="16" fill="#0f172a" fill-opacity="0.78" stroke="#f97316" stroke-width="1.5"/>
+            <text x="0" y="5" text-anchor="middle" fill="#fed7aa" font-family="Kanit" font-size="13" font-weight="600">การเย็นตัวและตกผลึก</text>
+          </g>
+
+          <!-- Arrow: Deposition & Lithification (Ocean -> Sedimentary) -->
+          <path d="M 1110 310 L 1110 390" stroke="#f59e0b" stroke-width="4" fill="none" marker-end="url(#arrAmber)" class="flow-arrow"/>
+          <g transform="translate(1080, 325)">
+            <rect x="-84" y="-15" width="168" height="30" rx="15" fill="#0f172a" fill-opacity="0.78" stroke="#f59e0b" stroke-width="1.5"/>
+            <text x="0" y="5" text-anchor="middle" fill="#fef08a" font-family="Kanit" font-size="12.5" font-weight="600">ทับถมและเชื่อมประสาน</text>
+          </g>
+
+          <!-- Arrow: Heat & Pressure (Sedimentary -> Metamorphic) -->
+          <path d="M 960 468 Q 920 530 825 538" stroke="#c084fc" stroke-width="4" fill="none" marker-end="url(#arrPurple)" class="flow-arrow"/>
+          <g transform="translate(945, 535)">
+            <rect x="-78" y="-15" width="156" height="30" rx="15" fill="#0f172a" fill-opacity="0.82" stroke="#c084fc" stroke-width="1.5"/>
+            <text x="0" y="5" text-anchor="middle" fill="#e9d5ff" font-family="Kanit" font-size="12.5" font-weight="600">ความร้อนและความดัน</text>
+          </g>
+
+          <!-- Arrow: Melting (Metamorphic -> Magma) -->
+          <path d="M 540 580 Q 470 590 420 575" stroke="#ef4444" stroke-width="4" fill="none" marker-end="url(#arrRed)" class="flow-arrow"/>
+          <g transform="translate(495, 610)">
+            <rect x="-64" y="-14" width="128" height="28" rx="14" fill="#0f172a" fill-opacity="0.82" stroke="#ef4444" stroke-width="1.5"/>
+            <text x="0" y="5" text-anchor="middle" fill="#fecaca" font-family="Kanit" font-size="12.5" font-weight="600">การหลอมเหลว</text>
+          </g>
+        </svg>
+
+        <!-- ==================== OVERLAID INTERACTIVE DROP ZONES ==================== -->
+        <div class="relative z-10 w-full h-full grid grid-cols-1 sm:grid-cols-2 lg:block gap-3 p-3 lg:p-0">
+
+          <!-- ZONE 1: EXTRUSIVE IGNEOUS (On Volcano Lava Flow) -->
+          <div id="zone-extrusive"
+               data-zone="extrusive"
+               class="drop-zone-card lg:absolute lg:top-[17%] lg:left-[2%] lg:w-[27%] rounded-2xl border-2 border-orange-400/90 bg-slate-900/75 text-white p-2.5 shadow-xl">
+            <div class="flex items-center justify-between gap-1 mb-1.5 border-b border-orange-400/40 pb-1">
+              <div class="flex items-center gap-1.5">
+                <span class="text-base">🌋</span>
+                <span class="font-heading font-bold text-xs sm:text-sm text-orange-300">หินอัคนีพุ (Extrusive)</span>
+              </div>
+              <span class="text-[10px] bg-orange-500/30 border border-orange-400/50 px-1.5 py-0.5 rounded-full">0 / 4</span>
+            </div>
+            <p class="text-[10px] text-orange-100/85 mb-2 leading-tight">ลาวาเย็นตัวเร็วบนผิวโลก (เนื้อละเอียด/แก้ว/รูพรุน)</p>
+            <div class="zone-slots grid grid-cols-2 gap-1.5 min-h-[52px]"></div>
+          </div>
+
+          <!-- ZONE 2: INTRUSIVE IGNEOUS (Inside Crust / Cooling Pocket) -->
+          <div id="zone-intrusive"
+               data-zone="intrusive"
+               class="drop-zone-card lg:absolute lg:top-[52%] lg:left-[26%] lg:w-[22%] rounded-2xl border-2 border-amber-500/90 bg-slate-900/80 text-white p-2.5 shadow-xl">
+            <div class="flex items-center justify-between gap-1 mb-1.5 border-b border-amber-500/40 pb-1">
+              <div class="flex items-center gap-1.5">
+                <span class="text-base">🔥</span>
+                <span class="font-heading font-bold text-xs sm:text-sm text-amber-300">หินอัคนีแทรกซอน</span>
+              </div>
+              <span class="text-[10px] bg-amber-500/30 border border-amber-400/50 px-1.5 py-0.5 rounded-full">0 / 2</span>
+            </div>
+            <p class="text-[10px] text-amber-100/85 mb-2 leading-tight">แมกมาเย็นช้าใต้ผิวโลก (ผลึกหยาบใหญ่)</p>
+            <div class="zone-slots grid grid-cols-2 lg:grid-cols-1 gap-1.5 min-h-[52px]"></div>
+          </div>
+
+          <!-- ZONE 3: SEDIMENTARY (Ocean Layered Beds) -->
+          <div id="zone-sedimentary"
+               data-zone="sedimentary"
+               class="drop-zone-card lg:absolute lg:top-[48%] lg:right-[2%] lg:w-[30%] rounded-2xl border-2 border-yellow-400/90 bg-slate-900/78 text-white p-2.5 shadow-xl">
+            <div class="flex items-center justify-between gap-1 mb-1.5 border-b border-yellow-400/40 pb-1">
+              <div class="flex items-center gap-1.5">
+                <span class="text-base">🏜️</span>
+                <span class="font-heading font-bold text-xs sm:text-sm text-yellow-300">หินตะกอน (Sedimentary)</span>
+              </div>
+              <span class="text-[10px] bg-yellow-500/30 border border-yellow-400/50 px-1.5 py-0.5 rounded-full">0 / 4</span>
+            </div>
+            <p class="text-[10px] text-yellow-100/85 mb-2 leading-tight">แอ่งสะสมตะกอน แม่น้ำ &amp; ท้องทะเล</p>
+            <div class="zone-slots grid grid-cols-2 gap-1.5 min-h-[52px]"></div>
+          </div>
+
+          <!-- ZONE 4: METAMORPHIC (Deep Underground Heat & Pressure) -->
+          <div id="zone-metamorphic"
+               data-zone="metamorphic"
+               class="drop-zone-card lg:absolute lg:bottom-[4%] lg:left-[47%] lg:w-[31%] rounded-2xl border-2 border-purple-400/90 bg-slate-900/82 text-white p-2.5 shadow-xl">
+            <div class="flex items-center justify-between gap-1 mb-1.5 border-b border-purple-400/40 pb-1">
+              <div class="flex items-center gap-1.5">
+                <span class="text-base">💎</span>
+                <span class="font-heading font-bold text-xs sm:text-sm text-purple-300">หินแปร (Metamorphic)</span>
+              </div>
+              <span class="text-[10px] bg-purple-500/30 border border-purple-400/50 px-1.5 py-0.5 rounded-full">0 / 4</span>
+            </div>
+            <p class="text-[10px] text-purple-100/85 mb-2 leading-tight">ใต้เปลือกโลกลึก ความร้อนและแรงกดดันสูง</p>
+            <div class="zone-slots grid grid-cols-2 gap-1.5 min-h-[52px]"></div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 3. FLOATING SMART HINT BOX ==================== -->
+    <section id="floatingHint" class="bg-gradient-to-r from-sky-900/90 to-indigo-900/90 border border-sky-400/60 rounded-2xl p-3 sm:p-4 text-white shadow-lg flex items-start gap-3">
+      <div class="w-9 h-9 rounded-xl bg-sky-400 text-slate-900 flex items-center justify-center text-lg font-bold shrink-0 shadow">
+        💡
+      </div>
+      <div class="flex-1 min-w-0">
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <h3 id="hintTitle" class="font-heading font-bold text-sm sm:text-base text-sky-200">
+            คำใบ้แบบให้คิด (Smart Hint) — กดปุ่ม "?" บนการ์ดชื่อหิน
+          </h3>
+          <span class="text-[11px] bg-sky-400/20 text-sky-200 border border-sky-300/30 px-2 py-0.5 rounded-full">
+            ไม่เฉลยชื่อกลุ่มหินตรงๆ
+          </span>
+        </div>
+        <p id="hintText" class="text-xs sm:text-sm text-slate-100 mt-1 leading-relaxed">
+          คลิกปุ่ม <strong>?</strong> บนการ์ดหินแต่ละชนิด หรือเปิด <strong>"โหมดคำใบ้"</strong> เพื่อดูลักษณะเนื้อหิน สี และประโยชน์ใช้สอย แล้วลองวิเคราะห์ว่าหินก้อนนั้นควรอยู่ที่ตำแหน่งไหนในรูปภูเขาไฟครับ
+        </p>
+      </div>
+    </section>
+
+    <!-- ==================== 4. ROCK BANK DRAWER ==================== -->
+    <section class="bg-slate-800 border border-slate-600 rounded-2xl p-3.5 sm:p-4 shadow-xl">
+      <div class="flex items-center justify-between flex-wrap gap-2 mb-3">
+        <div class="flex items-center gap-2">
+          <span class="text-lg">🪨</span>
+          <h2 class="font-heading text-sm sm:text-base font-bold text-white">คลังชื่อหิน (Rock Bank) — ลากขึ้นไปวางบนภูเขาไฟ</h2>
+          <span id="bankCount" class="text-xs font-heading font-semibold bg-slate-700 text-amber-300 border border-slate-500 px-2.5 py-0.5 rounded-full">
+            เหลือ 14 ชนิด
+          </span>
+        </div>
+        <span class="text-xs text-slate-400">* มือถือ/แท็บเล็ต: แตะเลือกหิน แล้วแตะโซนบนแผนภาพ</span>
+      </div>
+
+      <div id="rockBank" class="flex flex-wrap gap-2.5 min-h-[64px] p-3 bg-slate-900/70 rounded-xl border border-dashed border-slate-600">
+        <!-- Chips rendered by JS -->
+      </div>
+    </section>
+
+    <!-- ==================== 5. SUMMARY TABLE (SHOWN ON SHOW ANSWER / 100%) ==================== -->
+    <section id="summarySection" class="hidden bg-white rounded-2xl shadow-2xl border-2 border-emerald-400 p-4 sm:p-5 text-slate-800">
+      <div class="flex items-center justify-between border-b border-emerald-200 pb-2.5 mb-3 flex-wrap gap-2">
+        <div class="flex items-center gap-2">
+          <span class="text-2xl">🎓</span>
+          <div>
+            <h2 class="font-heading text-base sm:text-lg font-bold text-emerald-900">สรุปจำแม่น: หินต้นกำเนิด → หินแปร (พระจอมเกล้าติวเตอร์)</h2>
+            <p class="text-xs text-slate-600">คู่หินออกสอบบ่อย + เทคนิคการจำทั้ง 3 กลุ่มหิน</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-xs sm:text-sm border-collapse rounded-xl overflow-hidden">
+          <thead>
+            <tr class="bg-slate-800 text-white font-heading">
+              <th class="p-2.5 text-left">หินต้นกำเนิด (Parent Rock)</th>
+              <th class="p-2.5 text-center">กระบวนการ</th>
+              <th class="p-2.5 text-left">หินแปรที่เกิดขึ้น (Metamorphic)</th>
+              <th class="p-2.5 text-left">จุดสังเกตจำง่าย</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-200">
+            <tr class="bg-purple-50/50">
+              <td class="p-2.5 font-semibold">หินดินดาน (Shale)</td>
+              <td class="p-2.5 text-center text-purple-700 font-bold">ความร้อน+ความดัน →</td>
+              <td class="p-2.5 font-bold text-purple-900">หินชนวน (Slate)</td>
+              <td class="p-2.5">มีริ้วขนาน แซะเป็นแผ่นเรียบ มุงหลังคา/กระดานดำ</td>
+            </tr>
+            <tr>
+              <td class="p-2.5 font-semibold">หินแกรนิต (Granite)</td>
+              <td class="p-2.5 text-center text-purple-700 font-bold">ความร้อน+ความดันสูงมาก →</td>
+              <td class="p-2.5 font-bold text-purple-900">หินไนส์ (Gneiss)</td>
+              <td class="p-2.5">ลายแถบสีเข้มสลับสีอ่อนชัดเจน</td>
+            </tr>
+            <tr class="bg-purple-50/50">
+              <td class="p-2.5 font-semibold">หินปูน (Limestone)</td>
+              <td class="p-2.5 text-center text-purple-700 font-bold">ความร้อน+ความดัน →</td>
+              <td class="p-2.5 font-bold text-purple-900">หินอ่อน (Marble)</td>
+              <td class="p-2.5">ไม่มีริ้วขนาน เนื้อแน่นเงางาม ทำประติมากรรม</td>
+            </tr>
+            <tr>
+              <td class="p-2.5 font-semibold">หินทราย (Sandstone)</td>
+              <td class="p-2.5 text-center text-purple-700 font-bold">ความร้อน+ความดัน →</td>
+              <td class="p-2.5 font-bold text-purple-900">หินควอร์ตไซต์ (Quartzite)</td>
+              <td class="p-2.5">ไม่มีริ้วขนาน แข็งมาก ขีดกระจกเป็นรอยได้</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="bg-slate-950 text-slate-400 text-center py-2.5 text-xs border-t border-slate-800">
+    © 2027 <strong class="text-amber-400">พระจอมเกล้าติวเตอร์</strong> — สื่อการเรียนรู้ Interactive เรื่องวัฏจักรของหิน (Rock Cycle)
+  </footer>
+
+  <!-- ==================== VANILLA JS LOGIC ==================== -->
+  <script>
+    // 1. All 14 Rocks mapped to their exact geological zone
+    const ROCKS = [
+      // Extrusive Igneous (4)
+      { id: 'basalt', name: 'หินบะซอลต์', en: 'Basalt', zone: 'extrusive', hint: 'สีดำหรือเทาเข้ม เนื้อละเอียดแน่นแข็ง มักพบตามพื้นมหาสมุทรหรือลานภูเขาไฟเก่า เย็นตัวเร็วมากเมื่อโผล่พ้นดิน' },
+      { id: 'andesite', name: 'หินแอนดีไซต์', en: 'Andesite', zone: 'extrusive', hint: 'สีเทาปานกลาง เนื้อละเอียด มีจุดผลึกแร่เล็กๆ กระจายอยู่ พบตามแนวภูเขาไฟที่ปะทุบนทวีป' },
+      { id: 'obsidian', name: 'หินออบซิเดียน', en: 'Obsidian', zone: 'extrusive', hint: 'สีดำมันวาวคล้ายแก้วหรือกระจก แตกเป็นรอยโค้งคม ไม่มีผลึกเลยเพราะเย็นตัวเร็วฉับพลันกลางอากาศ' },
+      { id: 'pumice', name: 'หินพัมมิซ', en: 'Pumice', zone: 'extrusive', hint: 'มีรูพรุนเต็มก้อน น้ำหนักเบาจนลอยน้ำได้! เกิดจากฟองแก๊สที่หนีไม่ทันตอนของเหลวร้อนพุ่งขึ้นมา' },
+      // Intrusive Igneous (2)
+      { id: 'granite', name: 'หินแกรนิต', en: 'Granite', zone: 'intrusive', hint: 'ผลึกแร่ขนาดใหญ่เห็นชัดเป็นจุดขาว-ดำ-เทา แข็งแรงมาก นิยมทำท็อปเคาน์เตอร์ครัว เพราะค่อยๆ เย็นตัวลึกใต้ดิน' },
+      { id: 'gabbro', name: 'หินแกบโบร', en: 'Gabbro', zone: 'intrusive', hint: 'สีเข้มเกือบดำคล้ายหินบะซอลต์ แต่มีผลึกหยาบกว่ามากเพราะแข็งตัวอยู่ลึกใต้เปลือกโลก ไม่ได้พุ่งออกมา' },
+      // Sedimentary (4)
+      { id: 'conglomerate', name: 'หินกรวดมน', en: 'Conglomerate', zone: 'sedimentary', hint: 'ประกอบด้วยก้อนกรวดกลมมนขนาดใหญ่หลายก้อนเชื่อมติดกันด้วยดินทราย เหมือนคอนกรีตตามลำธาร' },
+      { id: 'sandstone', name: 'หินทราย', en: 'Sandstone', zone: 'sedimentary', hint: 'จับแล้วรู้สึกสากมือ ประกอบด้วยเม็ดขนาดเล็กอัดแน่นกัน บางครั้งเห็นเป็นชั้นๆ ตามแนวชายฝั่งหรือท้องน้ำ' },
+      { id: 'shale', name: 'หินดินดาน', en: 'Shale', zone: 'sedimentary', hint: 'เนื้อละเอียดมาก แตกเป็นแผ่นบางๆ ได้ง่าย มักพบฟอสซิลซากพืชหรือสัตว์โบราณแทรกอยู่ด้านใน' },
+      { id: 'limestone', name: 'หินปูน', en: 'Limestone', zone: 'sedimentary', hint: 'หยดกรดแล้วเกิดฟองแก๊สฟู่ มักเกิดจากซากเปลือกหอย ปะการัง หรือแคลเซียมคาร์บอเนตที่สะสมตัวในท้องทะเล' },
+      // Metamorphic (4)
+      { id: 'slate', name: 'หินชนวน', en: 'Slate', zone: 'metamorphic', hint: 'สีเทาเข้ม เนื้อละเอียด แซะเป็นแผ่นเรียบบางๆ ได้ นิยมใช้ทำกระดานดำหรือมุงหลังคา เกิดจากแรงบีบอัดใต้ดินลึก' },
+      { id: 'marble', name: 'หินอ่อน', en: 'Marble', zone: 'metamorphic', hint: 'สีขาวหรือมีลวดลายสวยงาม เนื้อแน่นเงางาม นิยมใช้แกะสลักและตกแต่งอาคาร เปลี่ยนสภาพมาจากหินที่ทำปฏิกิริยากับกรดได้' },
+      { id: 'quartzite', name: 'หินควอร์ตไซต์', en: 'Quartzite', zone: 'metamorphic', hint: 'แข็งมากจนขีดกระจกเป็นรอยได้ เนื้อแน่นเชื่อมเป็นเนื้อเดียวกัน เปลี่ยนสภาพมาจากหินที่สัมผัสแล้วสากมือ' },
+      { id: 'gneiss', name: 'หินไนส์', en: 'Gneiss', zone: 'metamorphic', hint: 'มีแถบสีเข้มและสีอ่อนสลับกันเป็นริ้วลายชัดเจน เกิดจากความร้อนและความดันสูงมากในระดับลึกใต้เปลือกโลก' }
+    ];
+
+    const ZONE_LIMITS = {
+      extrusive: 4,
+      intrusive: 2,
+      sedimentary: 4,
+      metamorphic: 4
+    };
+
+    // 2. Game State
+    let placements = {}; // { rockId: zoneId }
+    let selectedRockId = null;
+    let hintMode = false;
+    let isChecked = false;
+    let bankOrder = shuffle(ROCKS.map(r => r.id));
+
+    function shuffle(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function getRock(id) {
+      return ROCKS.find(r => r.id === id);
+    }
+
+    // 3. Render Zones & Rock Bank
+    function renderAll() {
+      // Render each zone
+      Object.keys(ZONE_LIMITS).forEach(zoneId => {
+        const card = document.getElementById(`zone-${zoneId}`);
+        const slotsEl = card.querySelector('.zone-slots');
+        const badge = card.querySelector('span.rounded-full');
+
+        const placedIds = Object.keys(placements).filter(rid => placements[rid] === zoneId);
+        badge.textContent = `${placedIds.length} / ${ZONE_LIMITS[zoneId]}`;
+
+        if (selectedRockId) card.classList.add('waiting-click');
+        else card.classList.remove('waiting-click');
+
+        slotsEl.innerHTML = '';
+        if (placedIds.length === 0) {
+          slotsEl.innerHTML = `<div class="col-span-full flex items-center justify-center border border-dashed border-white/30 rounded-lg py-2.5 text-[11px] text-white/55">ลากชื่อหินมาวางที่นี่</div>`;
+        } else {
+          placedIds.forEach(rid => {
+            const rock = getRock(rid);
+            let statusCls = 'bg-white/95 text-slate-900 border-sky-400';
+            let icon = '';
+            if (isChecked) {
+              if (rock.zone === zoneId) {
+                statusCls = 'correct border-emerald-500';
+                icon = '<span class="mr-0.5">✔</span>';
+              } else {
+                statusCls = 'wrong border-red-500';
+                icon = '<span class="mr-0.5">✘</span>';
+              }
+            }
+
+            const el = document.createElement('div');
+            el.draggable = true;
+            el.className = `placed-chip flex items-center justify-between gap-1 px-2 py-1 rounded-lg border-2 shadow text-left cursor-grab active:cursor-grabbing ${statusCls}`;
+            el.innerHTML = `
+              <div class="truncate leading-tight">
+                <div class="font-heading font-bold text-[11px] truncate">${icon}${rock.name}</div>
+                <div class="text-[9px] opacity-70 truncate">${rock.en}</div>
+              </div>
+              <div class="flex items-center gap-0.5 shrink-0">
+                <button type="button" onclick="event.stopPropagation(); showHint('${rock.id}')" title="ดูคำใบ้" class="w-4 h-4 rounded-full bg-sky-100 hover:bg-sky-300 text-sky-800 text-[9px] font-bold flex items-center justify-center">?</button>
+                <button type="button" onclick="event.stopPropagation(); removeRock('${rock.id}')" title="นำออก" class="w-4 h-4 rounded-full bg-slate-200 hover:bg-red-200 text-slate-700 hover:text-red-700 text-[10px] font-bold flex items-center justify-center">×</button>
+              </div>
+            `;
+            el.addEventListener('dragstart', e => {
+              e.dataTransfer.setData('text/plain', rock.id);
+              e.dataTransfer.effectAllowed = 'move';
+            });
+            slotsEl.appendChild(el);
+          });
+        }
+      });
+
+      // Render Rock Bank
+      const bankEl = document.getElementById('rockBank');
+      const remaining = bankOrder.filter(rid => !placements[rid]);
+      document.getElementById('bankCount').textContent = `เหลือ ${remaining.length} ชนิด`;
+
+      if (remaining.length === 0) {
+        bankEl.innerHTML = `<div class="w-full text-center py-2.5 text-emerald-300 font-heading font-semibold text-sm">🎉 วางครบทั้ง 14 ชนิดแล้ว! กดปุ่ม "ตรวจคำตอบ" ด้านบนได้เลยครับ</div>`;
+      } else {
+        bankEl.innerHTML = '';
+        remaining.forEach(rid => {
+          const rock = getRock(rid);
+          const chip = document.createElement('div');
+          chip.draggable = true;
+          chip.className = `rock-chip inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border-2 bg-white border-slate-300 text-slate-800 shadow cursor-grab active:cursor-grabbing ${selectedRockId === rock.id ? 'selected' : ''}`;
+          chip.innerHTML = `
+            <div class="leading-tight">
+              <div class="font-heading font-bold text-xs sm:text-sm">${rock.name}</div>
+              <div class="text-[10px] text-slate-500">${rock.en}</div>
+            </div>
+            <button type="button" onclick="event.stopPropagation(); showHint('${rock.id}')" title="ดูคำใบ้ ${rock.name}" class="w-6 h-6 rounded-full bg-sky-100 hover:bg-sky-500 hover:text-white text-sky-700 text-xs font-bold flex items-center justify-center transition">?</button>
+          `;
+          chip.addEventListener('dragstart', e => {
+            e.dataTransfer.setData('text/plain', rock.id);
+            e.dataTransfer.effectAllowed = 'move';
+          });
+          chip.addEventListener('click', () => handleChipSelect(rock.id));
+          bankEl.appendChild(chip);
+        });
+      }
+
+      // Live badge if not checked yet
+      if (!isChecked) {
+        const count = Object.keys(placements).length;
+        document.getElementById('scoreBadge').textContent = `วางแล้ว: ${count} / 14`;
+      }
+    }
+
+    // 4. Drag & Drop + Click-to-Place Handlers
+    function setupZoneEvents() {
+      document.querySelectorAll('.drop-zone-card').forEach(card => {
+        const zoneId = card.dataset.zone;
+
+        card.addEventListener('dragover', e => {
+          e.preventDefault();
+          e.dataTransfer.dropEffect = 'move';
+          card.classList.add('drag-over');
+        });
+        card.addEventListener('dragleave', () => {
+          card.classList.remove('drag-over');
+        });
+        card.addEventListener('drop', e => {
+          e.preventDefault();
+          card.classList.remove('drag-over');
+          const rockId = e.dataTransfer.getData('text/plain');
+          if (!rockId || !getRock(rockId)) return;
+          placeRockInZone(rockId, zoneId);
+        });
+
+        card.addEventListener('click', () => {
+          if (selectedRockId) {
+            placeRockInZone(selectedRockId, zoneId);
+          }
+        });
+      });
+    }
+
+    function placeRockInZone(rockId, zoneId) {
+      isChecked = false;
+      placements[rockId] = zoneId;
+      selectedRockId = null;
+      if (hintMode) showHint(rockId);
+      setStatus('✅', `วาง <strong>${getRock(rockId).name}</strong> แล้ว — ลองวางหินที่เหลือให้ครบนะครับ`);
+      renderAll();
+    }
+
+    function removeRock(rockId) {
+      isChecked = false;
+      delete placements[rockId];
+      setStatus('↩️', `นำ <strong>${getRock(rockId).name}</strong> กลับเข้าคลังแล้ว`);
+      renderAll();
+    }
+
+    function handleChipSelect(rockId) {
+      if (hintMode || selectedRockId !== rockId) {
+        showHint(rockId);
+      }
+      if (selectedRockId === rockId) {
+        selectedRockId = null;
+        setStatus('ℹ️', 'ยกเลิกการเลือกหินแล้ว');
+      } else {
+        selectedRockId = rockId;
+        setStatus('👉', `เลือก <strong>${getRock(rockId).name}</strong> แล้ว — คลิกที่โซนบนภูเขาไฟเพื่อวางได้เลย!`);
+      }
+      renderAll();
+    }
+
+    // 5. Hints, Check, Show Answer, Reset
+    function showHint(rockId) {
+      const rock = getRock(rockId);
+      if (!rock) return;
+      document.getElementById('hintTitle').innerHTML = `คำใบ้สำหรับ: <span class="text-amber-300">${rock.name} (${rock.en})</span>`;
+      document.getElementById('hintText').textContent = rock.hint;
+
+      const box = document.getElementById('floatingHint');
+      box.classList.add('ring-2', 'ring-amber-300');
+      setTimeout(() => box.classList.remove('ring-2', 'ring-amber-300'), 420);
+    }
+
+    function toggleHintMode() {
+      hintMode = !hintMode;
+      const btn = document.getElementById('btnHintToggle');
+      const lbl = document.getElementById('hintModeLabel');
+      if (hintMode) {
+        lbl.textContent = 'โหมดคำใบ้: เปิด';
+        btn.classList.add('bg-sky-400', 'text-slate-900', 'font-bold');
+        btn.classList.remove('bg-sky-500/25', 'text-white');
+        setStatus('💡', 'เปิดโหมดคำใบ้แล้ว: แตะหรือลากหินใดก็ได้เพื่ออ่านลักษณะเด่นของหินนั้น');
+      } else {
+        lbl.textContent = 'โหมดคำใบ้: ปิด';
+        btn.classList.remove('bg-sky-400', 'text-slate-900', 'font-bold');
+        btn.classList.add('bg-sky-500/25', 'text-white');
+        setStatus('ℹ️', 'ปิดโหมดคำใบ้อัตโนมัติแล้ว (ยังกด "?" บนการ์ดหินเพื่อดูคำใบ้ได้ตลอด)');
+      }
+    }
+
+    function checkAnswers() {
+      isChecked = true;
+      let correct = 0;
+      const totalPlaced = Object.keys(placements).length;
+      Object.keys(placements).forEach(rid => {
+        if (getRock(rid).zone === placements[rid]) correct++;
+      });
+
+      document.getElementById('scoreBadge').textContent = `คะแนน: ${correct} / 14`;
+
+      if (totalPlaced === 0) {
+        setStatus('⚠️', 'ยังไม่ได้วางชื่อหินเลยครับ ลองลากหินขึ้นไปวางบนภูเขาไฟก่อนนะ');
+      } else if (correct === 14) {
+        setStatus('🏆', 'ยอดเยี่ยมมาก! ตอบถูกครบทั้ง <strong>14 / 14 ชนิด</strong> คุณเข้าใจวัฏจักรของหินอย่างสมบูรณ์แล้ว!');
+        document.getElementById('summarySection').classList.remove('hidden');
+      } else {
+        setStatus('🔍', `ตรวจแล้ว: ถูกต้อง <strong>${correct} / 14</strong> ชนิด (สีเขียว = ถูก, สีแดง = ลองกด "?" ดูคำใบ้แล้วย้ายใหม่ได้ครับ)`);
+      }
+      renderAll();
+    }
+
+    function showAllAnswers() {
+      isChecked = true;
+      ROCKS.forEach(r => { placements[r.id] = r.zone; });
+      selectedRockId = null;
+      document.getElementById('scoreBadge').textContent = 'คะแนน: 14 / 14 (เฉลย)';
+      document.getElementById('summarySection').classList.remove('hidden');
+      setStatus('📖', 'แสดงเฉลยครบทั้ง 14 ชนิดบนตำแหน่งภูเขาไฟแล้ว พร้อมตารางสรุป <strong>หินต้นกำเนิด → หินแปร</strong> ด้านล่าง');
+      renderAll();
+    }
+
+    function resetGame() {
+      placements = {};
+      selectedRockId = null;
+      isChecked = false;
+      bankOrder = shuffle(ROCKS.map(r => r.id));
+      document.getElementById('scoreBadge').textContent = 'คะแนน: 0 / 14';
+      document.getElementById('summarySection').classList.add('hidden');
+      document.getElementById('hintTitle').textContent = 'คำใบ้แบบให้คิด (Smart Hint) — กดปุ่ม "?" บนการ์ดชื่อหิน';
+      document.getElementById('hintText').innerHTML = 'คลิกปุ่ม <strong>?</strong> บนการ์ดหินแต่ละชนิด หรือเปิด <strong>"โหมดคำใบ้"</strong> เพื่อดูลักษณะเนื้อหิน สี และประโยชน์ใช้สอย แล้วลองวิเคราะห์ว่าหินก้อนนั้นควรอยู่ที่ตำแหน่งไหนในรูปภูเขาไฟครับ';
+      setStatus('🔄', 'รีเซ็ตเกมเรียบร้อยแล้ว ลองจัดวางใหม่ได้เลยครับ');
+      renderAll();
+    }
+
+    function setStatus(icon, html) {
+      document.getElementById('statusIcon').textContent = icon;
+      document.getElementById('statusMsg').innerHTML = html;
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      setupZoneEvents();
+      renderAll();
+    });
+  </script>
+</body>
+</html>
