@@ -1,0 +1,1630 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lotus Serenity SPA — Integrated Digital Management System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;600;700&family=Noto+Sans+Thai:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            emeraldDeep: '#133C32',
+            emeraldMid: '#1C5446',
+            gold: '#C5A059',
+            goldLight: '#DEC083',
+            cream: '#F8F6F1',
+            creamDark: '#EFEAE0',
+          },
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', '"Noto Sans Thai"', '"Noto Sans SC"', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #F8F6F1;
+      color: #1F2937;
+      font-family: 'Plus Jakarta Sans', 'Noto Sans Thai', 'Noto Sans SC', sans-serif;
+    }
+    .lotus-card {
+      background: #FFFFFF;
+      border: 1px solid #E8E2D5;
+      border-radius: 16px;
+      box-shadow: 0 4px 20px rgba(19, 60, 50, 0.04);
+    }
+    .hero-gradient {
+      background: linear-gradient(135deg, #133C32 0%, #1C5446 60%, #266958 100%);
+    }
+    .gold-gradient {
+      background: linear-gradient(135deg, #C5A059 0%, #DFC181 100%);
+    }
+    .btn-primary {
+      background-color: #133C32;
+      color: #FFFFFF;
+      transition: all 0.2s ease;
+    }
+    .btn-primary:hover {
+      background-color: #1C5446;
+      transform: translateY(-1px);
+    }
+    .btn-gold {
+      background-color: #C5A059;
+      color: #133C32;
+      font-weight: 600;
+      transition: all 0.2s ease;
+    }
+    .btn-gold:hover {
+      background-color: #D4B06A;
+      transform: translateY(-1px);
+    }
+    .portal-tab.active {
+      background-color: #C5A059;
+      color: #133C32;
+      font-weight: 700;
+    }
+    .admin-tab.active {
+      background-color: #133C32;
+      color: #FFFFFF;
+    }
+    @media print {
+      body * { visibility: hidden; }
+      #receipt-printable, #receipt-printable * { visibility: visible; }
+      #receipt-printable {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        box-shadow: none !important;
+        border: none !important;
+      }
+      .no-print { display: none !important; }
+    }
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #F8F6F1; }
+    ::-webkit-scrollbar-thumb { background: #C5A059; border-radius: 99px; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-[100] flex flex-col gap-2 max-w-sm"></div>
+
+  <!-- Top Navigation Bar -->
+  <header class="bg-emeraldDeep text-white sticky top-0 z-50 shadow-lg border-b border-gold/30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-wrap items-center justify-between py-3 gap-3">
+        <!-- Brand -->
+        <div class="flex items-center gap-3 cursor-pointer" onclick="switchPortal('frontend')">
+          <div class="w-10 h-10 rounded-xl bg-gold/20 border border-gold/60 flex items-center justify-center shrink-0">
+            <svg class="w-6 h-6 text-gold" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 2C12 2 9 7 9 11c0 1.66 1.34 3 3 3s3-1.34 3-3c0-4-3-9-3-9zm-4.5 9.5C5 10.5 2 11 2 11s2.5 5 6.5 6.5c1.1.4 2.3.5 3.5.5-2.5-1.5-4.5-4-4.5-6.5zm9 0c0 2.5-2 5-4.5 6.5 1.2 0 2.4-.1 3.5-.5C19.5 16 22 11 22 11s-3-.5-5.5.5zM12 19c-2.8 0-5.4-.9-7.5-2.4C6.1 19.6 8.9 22 12 22s5.9-2.4 7.5-5.4C17.4 18.1 14.8 19 12 19z"/>
+            </svg>
+          </div>
+          <div>
+            <div class="text-lg font-bold tracking-tight text-white leading-tight">Lotus Serenity <span class="text-gold">SPA</span></div>
+            <div class="text-[11px] text-goldLight/90 tracking-wide uppercase">Integrated Digital Management System</div>
+          </div>
+        </div>
+
+        <!-- Portal Switcher -->
+        <nav class="flex items-center bg-black/25 p-1 rounded-xl border border-white/10">
+          <button id="nav-frontend" onclick="switchPortal('frontend')" class="portal-tab active px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all flex items-center gap-1.5">
+            <span>🧖‍♀️</span> <span data-i18n="nav_frontend">Frontend</span>
+          </button>
+          <button id="nav-admin" onclick="switchPortal('admin')" class="portal-tab px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-white/80 hover:text-white transition-all flex items-center gap-1.5">
+            <span>⚙️</span> <span data-i18n="nav_admin">Admin Panel</span>
+          </button>
+          <button id="nav-therapist" onclick="switchPortal('therapist')" class="portal-tab px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-white/80 hover:text-white transition-all flex items-center gap-1.5">
+            <span>👩‍🦰</span> <span data-i18n="nav_therapist">Therapist Portal</span>
+          </button>
+        </nav>
+
+        <!-- Lang Switcher + Reset -->
+        <div class="flex items-center gap-2">
+          <div class="flex items-center bg-black/25 rounded-lg p-0.5 border border-white/10 text-xs font-semibold">
+            <button id="lang-th" onclick="setLanguage('th')" class="px-2 py-1 rounded-md bg-white text-emeraldDeep">TH</button>
+            <button id="lang-en" onclick="setLanguage('en')" class="px-2 py-1 rounded-md text-white/80 hover:text-white">EN</button>
+            <button id="lang-zh" onclick="setLanguage('zh')" class="px-2 py-1 rounded-md text-white/80 hover:text-white">ZH</button>
+          </div>
+          <button onclick="resetDemoData()" title="Reset Demo Data" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-red-500/20 hover:bg-red-500/35 text-red-100 border border-red-400/30 transition-all">
+            ↻ <span class="hidden sm:inline" data-i18n="btn_reset">Reset</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+    <!-- ==================== PORTAL 1: FRONTEND ==================== -->
+    <section id="portal-frontend" class="space-y-8">
+      <!-- Hero Banner -->
+      <div class="hero-gradient rounded-3xl p-6 sm:p-10 text-white relative overflow-hidden shadow-xl">
+        <div class="absolute right-0 top-0 w-72 h-72 bg-gold/10 rounded-full blur-3xl -mr-16 -mt-16 pointer-events-none"></div>
+        <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <div class="lg:col-span-8 space-y-4">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-gold/20 border border-gold/40 text-goldLight text-xs font-semibold">
+              <span>✨</span> <span data-i18n="hero_badge">Luxury Thai Wellness & Holistic Sanctuary</span>
+            </div>
+            <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight leading-tight" data-i18n="hero_title">
+              Experience Royal Thai Serenity &amp; Timeless Wellness
+            </h1>
+            <p class="text-white/80 text-sm sm:text-base max-w-2xl leading-relaxed" data-i18n="hero_desc">
+              Seamless online booking with real-time therapist & room availability, dynamic Peak/Off-Peak pricing, PromptPay & card payments, and instant E-Invoice confirmation.
+            </p>
+            <div class="flex flex-wrap gap-3 pt-2">
+              <button onclick="openBookingModal()" class="btn-gold px-6 py-3 rounded-xl text-sm sm:text-base shadow-lg flex items-center gap-2">
+                <span>📅</span> <span data-i18n="hero_cta">Book a Treatment</span>
+              </button>
+              <button onclick="scrollToAccount()" class="px-5 py-3 rounded-xl text-sm sm:text-base font-semibold bg-white/10 hover:bg-white/20 border border-white/25 text-white transition-all flex items-center gap-2">
+                <span>👤</span> <span data-i18n="hero_account">My Account &amp; Points</span>
+              </button>
+            </div>
+          </div>
+          <div class="lg:col-span-4 grid grid-cols-2 gap-3 text-center">
+            <div class="bg-white/10 backdrop-blur-sm border border-white/15 rounded-2xl p-4">
+              <div class="text-2xl font-bold text-gold">4.9 ★</div>
+              <div class="text-xs text-white/75 mt-1" data-i18n="stat_rating">Guest Rating</div>
+            </div>
+            <div class="bg-white/10 backdrop-blur-sm border border-white/15 rounded-2xl p-4">
+              <div class="text-2xl font-bold text-gold">10:00–21:00</div>
+              <div class="text-xs text-white/75 mt-1" data-i18n="stat_hours">Open Daily</div>
+            </div>
+            <div class="bg-white/10 backdrop-blur-sm border border-white/15 rounded-2xl p-4 col-span-2">
+              <div class="text-sm font-semibold text-goldLight" data-i18n="stat_promo_title">🎉 Promo Code: WELCOME10</div>
+              <div class="text-xs text-white/75 mt-0.5" data-i18n="stat_promo_desc">Get 10% off your online booking today</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Services & Packages -->
+      <div>
+        <div class="flex flex-wrap items-end justify-between gap-4 mb-5">
+          <div>
+            <h2 class="text-2xl font-bold text-emeraldDeep" data-i18n="sec_services">Signature Services &amp; Packages</h2>
+            <p class="text-sm text-gray-500 mt-1" data-i18n="sec_services_sub">Peak Hours (17:00–21:00) include +15% dynamic pricing • VAT 7% calculated at checkout</p>
+          </div>
+          <div class="flex flex-wrap gap-2" id="service-filters">
+            <button onclick="filterServices('all')" class="svc-filter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-emeraldDeep text-white" data-cat="all" data-i18n="filter_all">All</button>
+            <button onclick="filterServices('Solo')" class="svc-filter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white text-gray-600 border border-gray-200 hover:border-emeraldDeep" data-cat="Solo" data-i18n="filter_solo">Solo Room</button>
+            <button onclick="filterServices('Couples')" class="svc-filter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white text-gray-600 border border-gray-200 hover:border-emeraldDeep" data-cat="Couples" data-i18n="filter_couples">Couples Suite</button>
+            <button onclick="filterServices('Hourly')" class="svc-filter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white text-gray-600 border border-gray-200 hover:border-emeraldDeep" data-cat="Hourly" data-i18n="filter_hourly">Hourly Lounge</button>
+          </div>
+        </div>
+        <div id="services-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+      </div>
+
+      <!-- Customer Account Center -->
+      <div id="account-center" class="lotus-card p-6 sm:p-8">
+        <div class="flex flex-wrap items-center justify-between gap-4 mb-6 pb-4 border-b border-gray-100">
+          <div>
+            <h2 class="text-xl font-bold text-emeraldDeep flex items-center gap-2">
+              <span>👤</span> <span data-i18n="acc_title">Customer Account Center</span>
+            </h2>
+            <p class="text-xs text-gray-500 mt-1" data-i18n="acc_sub">Viewing demo member profile: Khun Pimchanok (VIP Tier)</p>
+          </div>
+          <div class="flex flex-wrap gap-3" id="customer-summary-pills"></div>
+        </div>
+        <div>
+          <h3 class="text-sm font-bold text-gray-700 uppercase tracking-wider mb-3" data-i18n="acc_history">Booking History &amp; Quick Rebook</h3>
+          <div id="customer-history-list" class="space-y-3"></div>
+        </div>
+      </div>
+
+      <!-- Maps & Reviews -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-5 lotus-card p-6 flex flex-col justify-between">
+          <div>
+            <h3 class="text-lg font-bold text-emeraldDeep mb-2" data-i18n="map_title">Location &amp; Hours</h3>
+            <p class="text-sm text-gray-600 mb-4">Sukhumvit Soi 31, Watthana, Bangkok 10110, Thailand</p>
+            <div class="rounded-xl overflow-hidden border border-gray-200 bg-creamDark h-48 relative flex items-center justify-center">
+              <div class="text-center p-4">
+                <div class="w-12 h-12 mx-auto rounded-full bg-emeraldDeep text-gold flex items-center justify-center text-xl shadow-md mb-2">📍</div>
+                <div class="text-sm font-bold text-emeraldDeep">Lotus Serenity SPA Flagship</div>
+                <div class="text-xs text-gray-500 mt-0.5">13.7328° N, 100.5675° E • Google Maps Ready</div>
+              </div>
+            </div>
+          </div>
+          <div class="mt-4 pt-4 border-t border-gray-100 flex items-center justify-between text-xs text-gray-500">
+            <span>📞 +66 2 123 4567</span>
+            <span>LINE: @lotusserenity</span>
+          </div>
+        </div>
+
+        <div class="lg:col-span-7 lotus-card p-6">
+          <h3 class="text-lg font-bold text-emeraldDeep mb-4" data-i18n="rev_title">Verified Guest Reviews</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="p-4 rounded-xl bg-cream border border-creamDark">
+              <div class="flex items-center justify-between mb-2">
+                <span class="font-bold text-sm text-emeraldDeep">Sarah J. (UK)</span>
+                <span class="text-gold text-xs">★★★★★</span>
+              </div>
+              <p class="text-xs text-gray-600 leading-relaxed">"Effortless online booking and PromptPay checkout. Khun Mali's Thai Royal Massage was extraordinary!"</p>
+            </div>
+            <div class="p-4 rounded-xl bg-cream border border-creamDark">
+              <div class="flex items-center justify-between mb-2">
+                <span class="font-bold text-sm text-emeraldDeep">Chen W. (China)</span>
+                <span class="text-gold text-xs">★★★★★</span>
+              </div>
+              <p class="text-xs text-gray-600 leading-relaxed">"支持中文界面太方便了！情侣套房环境非常安静，预约系统实时显示空闲时间，非常专业。"</p>
+            </div>
+            <div class="p-4 rounded-xl bg-cream border border-creamDark">
+              <div class="flex items-center justify-between mb-2">
+                <span class="font-bold text-sm text-emeraldDeep">คุณธนา (Bangkok)</span>
+                <span class="text-gold text-xs">★★★★★</span>
+              </div>
+              <p class="text-xs text-gray-600 leading-relaxed">"ระบบจองคิวดีมาก ไม่ต้องรอนาน เลือกหมอประจำได้ทันที มีใบเสร็จอิเล็กทรอนิกส์ให้ด้วย ประทับใจครับ"</p>
+            </div>
+            <div class="p-4 rounded-xl bg-cream border border-creamDark">
+              <div class="flex items-center justify-between mb-2">
+                <span class="font-bold text-sm text-emeraldDeep">Elena K. (Germany)</span>
+                <span class="text-gold text-xs">★★★★☆</span>
+              </div>
+              <p class="text-xs text-gray-600 leading-relaxed">"Loved the Hot Stone Therapy and herbal tea after the session. Will definitely rebook on my next visit."</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PORTAL 2: ADMIN PANEL ==================== -->
+    <section id="portal-admin" class="hidden space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h1 class="text-2xl font-bold text-emeraldDeep">⚙️ Admin Management Backend</h1>
+          <p class="text-sm text-gray-500">Real-time operations, bookings, therapists, CRM, finance &amp; security audit logs</p>
+        </div>
+        <div class="flex flex-wrap gap-2 bg-white p-1.5 rounded-xl border border-gray-200 shadow-sm">
+          <button onclick="switchAdminTab('dashboard')" id="atab-dashboard" class="admin-tab active px-3.5 py-2 rounded-lg text-xs font-semibold transition-all">📊 Dashboard</button>
+          <button onclick="switchAdminTab('bookings')" id="atab-bookings" class="admin-tab px-3.5 py-2 rounded-lg text-xs font-semibold text-gray-600 hover:bg-gray-100 transition-all">📅 Bookings</button>
+          <button onclick="switchAdminTab('crm')" id="atab-crm" class="admin-tab px-3.5 py-2 rounded-lg text-xs font-semibold text-gray-600 hover:bg-gray-100 transition-all">👥 Therapists &amp; CRM</button>
+          <button onclick="switchAdminTab('finance')" id="atab-finance" class="admin-tab px-3.5 py-2 rounded-lg text-xs font-semibold text-gray-600 hover:bg-gray-100 transition-all">💰 Finance &amp; Agents</button>
+          <button onclick="switchAdminTab('security')" id="atab-security" class="admin-tab px-3.5 py-2 rounded-lg text-xs font-semibold text-gray-600 hover:bg-gray-100 transition-all">🔒 Security &amp; Audit</button>
+        </div>
+      </div>
+
+      <!-- Admin Sub-Tab 1: Dashboard -->
+      <div id="admin-view-dashboard" class="space-y-6">
+        <div id="admin-kpi-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4"></div>
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="lotus-card p-6">
+            <h3 class="text-base font-bold text-emeraldDeep mb-4">Revenue by Channel (THB)</h3>
+            <div id="chart-channel" class="space-y-4"></div>
+          </div>
+          <div class="lotus-card p-6">
+            <h3 class="text-base font-bold text-emeraldDeep mb-4">Best-Selling Services</h3>
+            <div id="chart-services" class="space-y-4"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Admin Sub-Tab 2: Booking Management -->
+      <div id="admin-view-bookings" class="hidden space-y-4">
+        <div class="lotus-card p-4 flex flex-wrap gap-3 items-center justify-between">
+          <div class="flex flex-wrap gap-2 items-center">
+            <input type="text" id="admin-search" oninput="renderAdminBookings()" placeholder="Search guest, ID, service..." class="px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:border-emeraldDeep" />
+            <select id="admin-filter-status" onchange="renderAdminBookings()" class="px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:border-emeraldDeep">
+              <option value="all">All Statuses</option>
+              <option value="Pending">Pending</option>
+              <option value="In Progress">In Progress</option>
+              <option value="Completed">Completed</option>
+              <option value="Cancelled">Cancelled</option>
+            </select>
+            <select id="admin-filter-channel" onchange="renderAdminBookings()" class="px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:border-emeraldDeep">
+              <option value="all">All Channels</option>
+              <option value="Website">Website</option>
+              <option value="Walk-in">Walk-in</option>
+              <option value="Hotel">Hotel</option>
+              <option value="Agent">Agent</option>
+            </select>
+          </div>
+          <button onclick="openBookingModal()" class="btn-primary px-4 py-2 rounded-lg text-xs font-semibold">+ New Booking</button>
+        </div>
+        <div class="lotus-card overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-sm">
+              <thead class="bg-cream text-emeraldDeep text-xs uppercase border-b border-gray-200">
+                <tr>
+                  <th class="px-4 py-3">ID / Date &amp; Time</th>
+                  <th class="px-4 py-3">Guest &amp; Channel</th>
+                  <th class="px-4 py-3">Service &amp; Room</th>
+                  <th class="px-4 py-3">Therapist</th>
+                  <th class="px-4 py-3">Total (incl. VAT)</th>
+                  <th class="px-4 py-3">Status</th>
+                  <th class="px-4 py-3 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="admin-bookings-tbody" class="divide-y divide-gray-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Admin Sub-Tab 3: Therapists & CRM -->
+      <div id="admin-view-crm" class="hidden space-y-6">
+        <div class="lotus-card p-6">
+          <h3 class="text-lg font-bold text-emeraldDeep mb-4">Therapist Performance &amp; Commissions</h3>
+          <div id="admin-therapists-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+        </div>
+        <div class="lotus-card p-6">
+          <h3 class="text-lg font-bold text-emeraldDeep mb-4">Customer CRM Profiles</h3>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-sm">
+              <thead class="bg-cream text-emeraldDeep text-xs uppercase border-b border-gray-200">
+                <tr>
+                  <th class="px-4 py-3">Customer</th>
+                  <th class="px-4 py-3">Tier</th>
+                  <th class="px-4 py-3">Loyalty Points</th>
+                  <th class="px-4 py-3">Stored Value</th>
+                  <th class="px-4 py-3">Package Sessions</th>
+                  <th class="px-4 py-3">Preferences &amp; Notes</th>
+                </tr>
+              </thead>
+              <tbody id="admin-crm-tbody" class="divide-y divide-gray-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Admin Sub-Tab 4: Finance, Agents & Reports -->
+      <div id="admin-view-finance" class="hidden space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-4 lotus-card p-5">
+          <div>
+            <h3 class="text-lg font-bold text-emeraldDeep">Financial Summary &amp; VAT 7% Report</h3>
+            <p class="text-xs text-gray-500">Automated revenue, commission, and tax calculation from completed/active bookings</p>
+          </div>
+          <button onclick="exportFinanceCSV()" class="btn-gold px-4 py-2.5 rounded-xl text-xs sm:text-sm flex items-center gap-2 shadow-sm">
+            <span>⬇️</span> Export CSV Report
+          </button>
+        </div>
+        <div id="finance-summary-cards" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+        <div class="lotus-card p-6">
+          <h3 class="text-base font-bold text-emeraldDeep mb-3">Agent &amp; Referral Channel Generator</h3>
+          <div class="flex flex-wrap gap-3 items-center mb-4">
+            <input type="text" id="agent-code-input" value="BKK_CONCIERGE_01" class="px-3 py-2 border border-gray-200 rounded-lg text-sm font-mono" />
+            <button onclick="generateAgentLink()" class="btn-primary px-4 py-2 rounded-lg text-xs font-semibold">Generate Referral Link</button>
+          </div>
+          <div id="agent-link-output" class="hidden p-3 rounded-lg bg-cream border border-gold/40 text-xs font-mono text-emeraldDeep break-all"></div>
+        </div>
+      </div>
+
+      <!-- Admin Sub-Tab 5: Security, Audit Log & RBAC -->
+      <div id="admin-view-security" class="hidden space-y-6">
+        <div class="lotus-card p-6">
+          <h3 class="text-lg font-bold text-emeraldDeep mb-4">Role-Based Access Control (RBAC) Permission Matrix</h3>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs sm:text-sm border border-gray-200 rounded-xl overflow-hidden">
+              <thead class="bg-emeraldDeep text-white">
+                <tr>
+                  <th class="px-4 py-3">Module / Permission</th>
+                  <th class="px-4 py-3 text-center">Super Admin</th>
+                  <th class="px-4 py-3 text-center">Branch Manager</th>
+                  <th class="px-4 py-3 text-center">Front Desk</th>
+                  <th class="px-4 py-3 text-center">Therapist</th>
+                  <th class="px-4 py-3 text-center">Agent</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-gray-200 bg-white">
+                <tr><td class="px-4 py-2.5 font-medium">View &amp; Manage Bookings</td><td class="text-center text-green-600 font-bold">✓</td><td class="text-center text-green-600 font-bold">✓</td><td class="text-center text-green-600 font-bold">✓</td><td class="text-center text-gray-500">Own Only</td><td class="text-center text-gray-500">Referred Only</td></tr>
+                <tr><td class="px-4 py-2.5 font-medium">Therapist Check-in / Timer</td><td class="text-center text-green-600 font-bold">✓</td><td class="text-center text-green-600 font-bold">✓</td><td class="text-center text-gray-400">—</td><td class="text-center text-green-600 font-bold">✓</td><td class="text-center text-gray-400">—</td></tr>
+                <tr><td class="px-4 py-2.5 font-medium">Finance, VAT &amp; CSV Export</td><td class="text-center text-green-600 font-bold">✓</td><td class="text-center text-green-600 font-bold">✓</td><td class="text-center text-gray-400">—</td><td class="text-center text-gray-500">Own Comm.</td><td class="text-center text-gray-500">Own Comm.</td></tr>
+                <tr><td class="px-4 py-2.5 font-medium">Customer CRM &amp; Notes</td><td class="text-center text-green-600 font-bold">✓</td><td class="text-center text-green-600 font-bold">✓</td><td class="text-center text-green-600 font-bold">✓</td><td class="text-center text-gray-500">Session Notes</td><td class="text-center text-gray-400">—</td></tr>
+                <tr><td class="px-4 py-2.5 font-medium">Audit Logs &amp; Security Settings</td><td class="text-center text-green-600 font-bold">✓</td><td class="text-center text-gray-400">—</td><td class="text-center text-gray-400">—</td><td class="text-center text-gray-400">—</td><td class="text-center text-gray-400">—</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="lotus-card p-6">
+          <h3 class="text-lg font-bold text-emeraldDeep mb-4">Live System Audit Log</h3>
+          <div id="audit-log-list" class="space-y-2 max-h-96 overflow-y-auto pr-2"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PORTAL 3: THERAPIST PORTAL ==================== -->
+    <section id="portal-therapist" class="hidden space-y-6">
+      <div class="lotus-card p-6 flex flex-wrap items-center justify-between gap-4">
+        <div class="flex items-center gap-4">
+          <div class="w-12 h-12 rounded-2xl bg-emeraldDeep text-gold flex items-center justify-center text-2xl shadow">👩‍🦰</div>
+          <div>
+            <h1 class="text-xl sm:text-2xl font-bold text-emeraldDeep">Therapist Portal</h1>
+            <p class="text-xs text-gray-500">View daily appointments, run live session timers &amp; track earned commissions</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <label for="therapist-select" class="text-xs font-semibold text-gray-600">Viewing as:</label>
+          <select id="therapist-select" onchange="renderTherapistPortal()" class="px-4 py-2 rounded-xl border border-gold/60 bg-cream text-emeraldDeep font-semibold text-sm focus:outline-none"></select>
+        </div>
+      </div>
+
+      <div id="therapist-stats-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-8 lotus-card p-6">
+          <h3 class="text-lg font-bold text-emeraldDeep mb-4">Assigned Schedule &amp; Live Session Timer</h3>
+          <div id="therapist-schedule-list" class="space-y-4"></div>
+        </div>
+        <div class="lg:col-span-4 lotus-card p-6">
+          <h3 class="text-lg font-bold text-emeraldDeep mb-4">Recent Customer Feedback</h3>
+          <div id="therapist-feedback-list" class="space-y-3"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== BOOKING MODAL ==================== -->
+  <div id="booking-modal" class="fixed inset-0 z-[80] hidden bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-3xl max-w-2xl w-full shadow-2xl border border-gold/30 overflow-hidden my-8">
+      <div class="bg-emeraldDeep text-white px-6 py-4 flex items-center justify-between">
+        <div>
+          <h3 class="text-lg font-bold" data-i18n="bm_title">Online Reservation</h3>
+          <p class="text-xs text-goldLight" data-i18n="bm_sub">Real-time conflict detection &amp; instant confirmation</p>
+        </div>
+        <button onclick="closeBookingModal()" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/30 flex items-center justify-center text-white">✕</button>
+      </div>
+
+      <form id="booking-form" onsubmit="submitBooking(event)" class="p-6 space-y-5 max-h-[80vh] overflow-y-auto">
+        <!-- Service & Guest -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-bold text-emeraldDeep mb-1" data-i18n="bm_service">Select Service</label>
+            <select id="bm-service" onchange="updateBookingCalc()" required class="w-full px-3 py-2.5 border border-gray-300 rounded-xl text-sm focus:border-emeraldDeep focus:outline-none"></select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-emeraldDeep mb-1" data-i18n="bm_guest">Guest Name</label>
+            <input type="text" id="bm-guest" value="Khun Pimchanok" required class="w-full px-3 py-2.5 border border-gray-300 rounded-xl text-sm focus:border-emeraldDeep focus:outline-none" />
+          </div>
+        </div>
+
+        <!-- Date, Time, Room & Therapist -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-bold text-emeraldDeep mb-1" data-i18n="bm_date">Date</label>
+            <input type="date" id="bm-date" onchange="checkConflictUI()" required class="w-full px-3 py-2.5 border border-gray-300 rounded-xl text-sm focus:border-emeraldDeep focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-emeraldDeep mb-1 flex items-center justify-between">
+              <span data-i18n="bm_time">Time Slot (10:00–21:00)</span>
+              <span id="bm-peak-badge" class="text-[10px] px-2 py-0.5 rounded-full bg-green-100 text-green-700 font-bold">Off-Peak</span>
+            </label>
+            <select id="bm-time" onchange="checkConflictUI(); updateBookingCalc();" required class="w-full px-3 py-2.5 border border-gray-300 rounded-xl text-sm focus:border-emeraldDeep focus:outline-none"></select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-bold text-emeraldDeep mb-1" data-i18n="bm_room">Room</label>
+            <select id="bm-room" onchange="checkConflictUI()" required class="w-full px-3 py-2.5 border border-gray-300 rounded-xl text-sm focus:border-emeraldDeep focus:outline-none"></select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-emeraldDeep mb-1" data-i18n="bm_therapist">Therapist</label>
+            <select id="bm-therapist" onchange="checkConflictUI()" required class="w-full px-3 py-2.5 border border-gray-300 rounded-xl text-sm focus:border-emeraldDeep focus:outline-none"></select>
+          </div>
+        </div>
+
+        <!-- Conflict Alert Box -->
+        <div id="conflict-alert" class="hidden p-3.5 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs flex items-start gap-2.5">
+          <span class="text-base">⚠️</span>
+          <div class="space-y-1">
+            <div class="font-bold" id="conflict-msg">Slot conflict detected!</div>
+            <div id="conflict-suggestion"></div>
+          </div>
+        </div>
+
+        <!-- Payment & Coupon -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-bold text-emeraldDeep mb-1" data-i18n="bm_payment">Payment Method</label>
+            <select id="bm-payment" onchange="togglePromptPayQR()" required class="w-full px-3 py-2.5 border border-gray-300 rounded-xl text-sm focus:border-emeraldDeep focus:outline-none">
+              <option value="PromptPay">PromptPay (QR Code)</option>
+              <option value="Omise">Omise (Credit/Debit)</option>
+              <option value="Stripe">Stripe (Intl Card)</option>
+              <option value="TrueMoney">TrueMoney Wallet</option>
+              <option value="Pay at Venue">Pay at Venue (Cash/Card)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-emeraldDeep mb-1" data-i18n="bm_coupon">Promo Code (Try WELCOME10)</label>
+            <div class="flex gap-2">
+              <input type="text" id="bm-coupon" placeholder="WELCOME10" class="w-full px-3 py-2.5 border border-gray-300 rounded-xl text-sm uppercase focus:border-emeraldDeep focus:outline-none" />
+              <button type="button" onclick="updateBookingCalc()" class="px-3 py-2 rounded-xl bg-creamDark text-emeraldDeep text-xs font-bold hover:bg-gold/30">Apply</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Mock PromptPay QR -->
+        <div id="promptpay-preview" class="p-4 rounded-xl bg-blue-50 border border-blue-200 flex items-center gap-4">
+          <div class="w-16 h-16 bg-white p-1.5 rounded-lg border border-blue-200 shrink-0 grid grid-cols-4 grid-rows-4 gap-0.5">
+            <div class="bg-emeraldDeep col-span-2 row-span-2"></div><div class="bg-emeraldDeep"></div><div></div>
+            <div></div><div class="bg-emeraldDeep"></div><div class="bg-emeraldDeep"></div><div></div>
+            <div class="bg-emeraldDeep"></div><div class="bg-emeraldDeep col-span-2 row-span-2"></div><div></div>
+            <div></div><div class="bg-emeraldDeep"></div>
+          </div>
+          <div class="text-xs text-blue-900">
+            <div class="font-bold">Thai QR PromptPay Ready</div>
+            <div class="mt-0.5 text-blue-700">Lotus Serenity SPA Co., Ltd. • Tax ID: 0105567001234</div>
+            <div class="mt-0.5 font-semibold" id="qr-amount-label">Amount: ฿0.00</div>
+          </div>
+        </div>
+
+        <!-- Channel & Notes -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-bold text-emeraldDeep mb-1">Channel</label>
+            <select id="bm-channel" class="w-full px-3 py-2.5 border border-gray-300 rounded-xl text-sm focus:border-emeraldDeep focus:outline-none">
+              <option value="Website">Website (Direct)</option>
+              <option value="Walk-in">Walk-in</option>
+              <option value="Hotel">Hotel Partner</option>
+              <option value="Agent">Agent Referral</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-emeraldDeep mb-1" data-i18n="bm_notes">Special Preferences</label>
+            <input type="text" id="bm-notes" placeholder="e.g., Medium pressure, lemongrass oil" class="w-full px-3 py-2.5 border border-gray-300 rounded-xl text-sm focus:border-emeraldDeep focus:outline-none" />
+          </div>
+        </div>
+
+        <!-- Price Breakdown -->
+        <div class="p-4 rounded-xl bg-cream border border-creamDark space-y-1.5 text-sm">
+          <div class="flex justify-between text-gray-600"><span>Base Price</span><span id="calc-base">฿0</span></div>
+          <div class="flex justify-between text-amber-700" id="row-peak"><span>Peak Hour Surcharge (+15%)</span><span id="calc-peak">฿0</span></div>
+          <div class="flex justify-between text-green-700 hidden" id="row-discount"><span>Promo Discount (WELCOME10)</span><span id="calc-discount">-฿0</span></div>
+          <div class="flex justify-between text-gray-600"><span>VAT (7%)</span><span id="calc-vat">฿0</span></div>
+          <div class="flex justify-between font-bold text-base text-emeraldDeep pt-2 border-t border-gray-200">
+            <span data-i18n="bm_total">Total Payable</span><span id="calc-total">฿0</span>
+          </div>
+        </div>
+
+        <button type="submit" id="bm-submit-btn" class="w-full btn-primary py-3.5 rounded-xl font-bold text-sm shadow-lg" data-i18n="bm_confirm">
+          Confirm Booking &amp; Generate E-Invoice
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== E-INVOICE / RECEIPT MODAL ==================== -->
+  <div id="receipt-modal" class="fixed inset-0 z-[90] hidden bg-black/65 backdrop-blur-sm flex items-center justify-center p-4">
+    <div id="receipt-printable" class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-gold/40 p-6 space-y-4">
+      <div class="text-center border-b border-dashed border-gray-300 pb-4">
+        <div class="text-xl font-extrabold text-emeraldDeep">Lotus Serenity SPA</div>
+        <div class="text-xs text-gray-500">E-Invoice / Official Receipt • Tax ID: 0105567001234</div>
+        <div id="rcp-id" class="text-xs font-mono font-bold text-gold mt-1">INV-0000</div>
+      </div>
+      <div id="rcp-body" class="space-y-2 text-xs text-gray-700"></div>
+      <div class="no-print flex gap-2 pt-3 border-t border-gray-100">
+        <button onclick="window.print()" class="flex-1 btn-primary py-2.5 rounded-xl text-xs font-bold">🖨️ Print E-Invoice</button>
+        <button onclick="closeReceiptModal()" class="flex-1 bg-creamDark text-emeraldDeep py-2.5 rounded-xl text-xs font-bold">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* =====================================================================
+       1. I18N TRANSLATIONS (TH / EN / ZH)
+    ===================================================================== */
+    const I18N = {
+      th: {
+        nav_frontend: 'หน้าบ้าน (ลูกค้า)',
+        nav_admin: 'หลังบ้าน (แอดมิน)',
+        nav_therapist: 'พอร์ทัลเทอราปิสต์',
+        btn_reset: 'รีเซ็ต',
+        hero_badge: 'สปาไทยระดับลักชัวรีและการดูแลสุขภาพแบบองค์รวม',
+        hero_title: 'สัมผัสความผ่อนคลายระดับตำรับหลวง พร้อมระบบจองอัจฉริยะ',
+        hero_desc: 'จองคิวออนไลน์แบบเรียลไทม์ เช็กห้องและเทอราปิสต์ว่างทันที ราคา Peak/Off-Peak อัตโนมัติ รองรับ PromptPay และออกใบเสร็จอิเล็กทรอนิกส์',
+        hero_cta: 'จองทรีตเมนต์เลย',
+        hero_account: 'บัญชีและคะแนนสะสม',
+        stat_rating: 'คะแนนจากลูกค้า',
+        stat_hours: 'เปิดบริการทุกวัน',
+        stat_promo_title: '🎉 โค้ดส่วนลด: WELCOME10',
+        stat_promo_desc: 'รับส่วนลดทันที 10% เมื่อจองออนไลน์วันนี้',
+        sec_services: 'บริการและแพ็กเกจซิกเนเจอร์',
+        sec_services_sub: 'ช่วงเวลา Peak (17:00–21:00) คิดราคา +15% • คำนวณ VAT 7% อัตโนมัติในขั้นตอนชำระเงิน',
+        filter_all: 'ทั้งหมด',
+        filter_solo: 'ห้องเดี่ยว',
+        filter_couples: 'ห้องคู่ VIP',
+        filter_hourly: 'รายชั่วโมง',
+        acc_title: 'ศูนย์บัญชีลูกค้า (Customer Account Center)',
+        acc_sub: 'ข้อมูลสมาชิกตัวอย่าง: คุณพิมพ์ชนก (ระดับ VIP)',
+        acc_history: 'ประวัติการจองและจองซ้ำในคลิกเดียว',
+        map_title: 'ที่ตั้งและเวลาทำการ',
+        rev_title: 'รีวิวจากลูกค้าที่เข้าใช้บริการจริง',
+        bm_title: 'จองคิวออนไลน์ (Online Reservation)',
+        bm_sub: 'ระบบป้องกันคิวชนอัตโนมัติ (Conflict Detection)',
+        bm_service: 'เลือกบริการ',
+        bm_guest: 'ชื่อลูกค้า',
+        bm_date: 'วันที่',
+        bm_time: 'รอบเวลา (10:00–21:00)',
+        bm_room: 'ห้องบริการ',
+        bm_therapist: 'เลือกเทอราปิสต์',
+        bm_payment: 'วิธีชำระเงิน',
+        bm_coupon: 'โค้ดส่วนลด (ลอง WELCOME10)',
+        bm_notes: 'หมายเหตุ / ความต้องการพิเศษ',
+        bm_total: 'ยอดชำระสุทธิ',
+        bm_confirm: 'ยืนยันการจองและออกใบเสร็จ',
+        book_now: 'จองเลย',
+        rebook: 'จองซ้ำ'
+      },
+      en: {
+        nav_frontend: 'Frontend',
+        nav_admin: 'Admin Panel',
+        nav_therapist: 'Therapist Portal',
+        btn_reset: 'Reset',
+        hero_badge: 'Luxury Thai Wellness & Holistic Sanctuary',
+        hero_title: 'Experience Royal Thai Serenity & Timeless Wellness',
+        hero_desc: 'Seamless online booking with real-time therapist & room availability, dynamic Peak/Off-Peak pricing, PromptPay & card payments, and instant E-Invoice confirmation.',
+        hero_cta: 'Book a Treatment',
+        hero_account: 'My Account & Points',
+        stat_rating: 'Guest Rating',
+        stat_hours: 'Open Daily',
+        stat_promo_title: '🎉 Promo Code: WELCOME10',
+        stat_promo_desc: 'Get 10% off your online booking today',
+        sec_services: 'Signature Services & Packages',
+        sec_services_sub: 'Peak Hours (17:00–21:00) include +15% dynamic pricing • VAT 7% calculated at checkout',
+        filter_all: 'All',
+        filter_solo: 'Solo Room',
+        filter_couples: 'Couples Suite',
+        filter_hourly: 'Hourly Lounge',
+        acc_title: 'Customer Account Center',
+        acc_sub: 'Viewing demo member profile: Khun Pimchanok (VIP Tier)',
+        acc_history: 'Booking History & Quick Rebook',
+        map_title: 'Location & Hours',
+        rev_title: 'Verified Guest Reviews',
+        bm_title: 'Online Reservation',
+        bm_sub: 'Real-time conflict detection & instant confirmation',
+        bm_service: 'Select Service',
+        bm_guest: 'Guest Name',
+        bm_date: 'Date',
+        bm_time: 'Time Slot (10:00–21:00)',
+        bm_room: 'Room',
+        bm_therapist: 'Therapist',
+        bm_payment: 'Payment Method',
+        bm_coupon: 'Promo Code (Try WELCOME10)',
+        bm_notes: 'Special Preferences',
+        bm_total: 'Total Payable',
+        bm_confirm: 'Confirm Booking & Generate E-Invoice',
+        book_now: 'Book Now',
+        rebook: 'Rebook'
+      },
+      zh: {
+        nav_frontend: '客户端前台',
+        nav_admin: '管理后台',
+        nav_therapist: '理疗师端',
+        btn_reset: '重置数据',
+        hero_badge: '泰国皇家奢华水疗与身心疗愈圣地',
+        hero_title: '尽享皇家泰式宁静与永恒康养体验',
+        hero_desc: '实时查询理疗师与房间空档，支持高峰/平峰动态定价、PromptPay 扫码及银行卡支付，即时生成电子发票。',
+        hero_cta: '立即预约',
+        hero_account: '会员中心与积分',
+        stat_rating: '宾客评分',
+        stat_hours: '每日营业',
+        stat_promo_title: '🎉 优惠码: WELCOME10',
+        stat_promo_desc: '线上预约立享 9 折优惠',
+        sec_services: '招牌护理与精选套餐',
+        sec_services_sub: '高峰时段 (17:00–21:00) 加收 15% • 结账自动计算 7% 增值税',
+        filter_all: '全部',
+        filter_solo: '单人房',
+        filter_couples: '情侣套房',
+        filter_hourly: '按时足疗区',
+        acc_title: '客户会员中心',
+        acc_sub: '演示会员：Khun Pimchanok (VIP 等级)',
+        acc_history: '预约记录与一键复购',
+        map_title: '地址与营业时间',
+        rev_title: '真实宾客评价',
+        bm_title: '在线预约',
+        bm_sub: '实时防冲突检测与即时确认',
+        bm_service: '选择项目',
+        bm_guest: '宾客姓名',
+        bm_date: '日期',
+        bm_time: '预约时段 (10:00–21:00)',
+        bm_room: '房间',
+        bm_therapist: '选择理疗师',
+        bm_payment: '支付方式',
+        bm_coupon: '优惠码 (尝试 WELCOME10)',
+        bm_notes: '特殊偏好/备注',
+        bm_total: '应付总额',
+        bm_confirm: '确认预约并生成电子发票',
+        book_now: '立即预约',
+        rebook: '再次预约'
+      }
+    };
+
+    let currentLang = 'en';
+    let currentServiceFilter = 'all';
+    let currentAdminTab = 'dashboard';
+    let therapistTimerInterval = null;
+    const STORAGE_KEY = 'lotus_serenity_spa_state_v1';
+
+    /* =====================================================================
+       2. DEFAULT SEED DATA
+    ===================================================================== */
+    function getTodayISO() {
+      const d = new Date();
+      return d.toISOString().split('T')[0];
+    }
+
+    function createDefaultState() {
+      const today = getTodayISO();
+      return {
+        services: [
+          {
+            id: 's1', category: 'Solo', duration: 90, basePrice: 1800,
+            name: { en: 'Traditional Thai Royal Massage', th: 'นวดแผนไทยตำรับหลวง', zh: '皇家传统泰式按摩' },
+            desc: { en: 'Ancient acupressure & stretching to restore energy flow.', th: 'กดจุดและยืดเหยียดแบบโบราณเพื่อปรับสมดุลพลัง', zh: '古老指压与拉伸技法，恢复身体能量流动。' },
+            tags: ['Deep Pressure', 'Energy Line']
+          },
+          {
+            id: 's2', category: 'Solo', duration: 90, basePrice: 2200,
+            name: { en: 'Aromatherapy Oil Massage', th: 'นวดน้ำมันอโรมาเธอราพี', zh: '芳香精油舒缓按摩' },
+            desc: { en: 'Warm organic essential oils for deep relaxation.', th: 'น้ำมันหอมระเหยออร์แกนิกอุ่นเพื่อการผ่อนคลายล้ำลึก', zh: '温热有机精油，带来深度放松体验。' },
+            tags: ['Relaxing', 'Organic Oil']
+          },
+          {
+            id: 's3', category: 'Solo', duration: 120, basePrice: 2900,
+            name: { en: 'Hot Stone Therapy', th: 'นวดประคบหินร้อนบำบัด', zh: '热石能量理疗' },
+            desc: { en: 'Heated basalt stones melt away chronic muscle tension.', th: 'หินภูเขาไฟร้อนช่วยคลายความตึงเครียดของกล้ามเนื้อ', zh: '温热玄武岩有效缓解深层肌肉紧张。' },
+            tags: ['Thermal', 'Signature']
+          },
+          {
+            id: 's4', category: 'Solo', duration: 90, basePrice: 2400,
+            name: { en: 'Herbal Compress & Scrub', th: 'ขัดผิวและประคบสมุนไพรสด', zh: '草药磨砂与热敷护理' },
+            desc: { en: 'Thai botanical exfoliation followed by steamed herbal poultice.', th: 'ผลัดเซลล์ผิวด้วยสมุนไพรไทยตามด้วยการประคบร้อน', zh: '天然草本去角质配合热草药球敷压。' },
+            tags: ['Detox', 'Glow']
+          },
+          {
+            id: 's5', category: 'Couples', duration: 120, basePrice: 5200,
+            name: { en: "Couples' Luxury Suite", th: 'แพ็กเกจสวีทคู่รักระดับวีไอพี', zh: '奢华情侣水疗套房' },
+            desc: { en: 'Private floral bath, dual aromatherapy & herbal tea service.', th: 'อ่างอาบน้ำดอกไม้ส่วนตัว นวดคู่ และเสิร์ฟชาสมุนไพร', zh: '私密花瓣浴、双人精油按摩与养生花茶。' },
+            tags: ['Private Jacuzzi', '2 Guests']
+          },
+          {
+            id: 's6', category: 'Hourly', duration: 60, basePrice: 950,
+            name: { en: 'Foot Reflexology', th: 'นวดกดจุดสะท้อนฝ่าเท้า', zh: '泰式足部反射疗法' },
+            desc: { en: 'Revitalizing lower-leg and foot pressure-point massage.', th: 'กระตุ้นจุดสะท้อนฝ่าเท้าและน่องเพื่อความเบาสบาย', zh: '刺激足部与小腿反射区，焕发轻盈活力。' },
+            tags: ['Quick Reset', 'Hourly']
+          }
+        ],
+        therapists: [
+          { id: 't1', name: 'Mali (มะลิ)', skills: ['Thai Royal', 'Herbal Compress'], commRate: 0.30, rating: 4.9, completedSessions: 42 },
+          { id: 't2', name: 'Somchai (สมชาย)', skills: ['Deep Tissue', 'Hot Stone'], commRate: 0.28, rating: 4.8, completedSessions: 38 },
+          { id: 't3', name: 'Mei (เหมย)', skills: ['Aromatherapy', 'Couples Suite'], commRate: 0.27, rating: 4.9, completedSessions: 35 },
+          { id: 't4', name: 'Niran (นิรันดร์)', skills: ['Foot Reflexology', 'Thai Royal'], commRate: 0.25, rating: 4.7, completedSessions: 29 }
+        ],
+        rooms: [
+          { id: 'r1', name: 'Room 101 (Solo)', type: 'Solo' },
+          { id: 'r2', name: 'Room 102 (Solo)', type: 'Solo' },
+          { id: 'r3', name: 'VIP Suite 201 (Couples)', type: 'Couples' },
+          { id: 'r4', name: 'Reflexology Lounge (Hourly)', type: 'Hourly' }
+        ],
+        customers: [
+          { id: 'c1', name: 'Khun Pimchanok', tier: 'VIP', points: 1450, storedValue: 5000, sessionsLeft: 4, notes: 'Prefers lemongrass oil, medium pressure' },
+          { id: 'c2', name: 'Mr. David Miller', tier: 'Signature', points: 3200, storedValue: 12000, sessionsLeft: 8, notes: 'Hot stone fan, always books Peak hours' },
+          { id: 'c3', name: 'Ms. Wei Lin', tier: 'Standard', points: 420, storedValue: 0, sessionsLeft: 1, notes: 'Mandarin speaking, loves couples suite' }
+        ],
+        bookings: [
+          {
+            id: 'BK-1001', date: today, time: '11:00', serviceId: 's1', roomId: 'r1', therapistId: 't1',
+            guestName: 'Khun Pimchanok', channel: 'Website', payment: 'PromptPay', status: 'Completed',
+            basePrice: 1800, peakSurcharge: 0, discount: 0, vat: 126, total: 1926, commAmount: 540,
+            notes: 'Medium pressure, warm tea after', rating: 5, feedback: 'Khun Mali is the best!'
+          },
+          {
+            id: 'BK-1002', date: today, time: '14:00', serviceId: 's2', roomId: 'r2', therapistId: 't3',
+            guestName: 'Ms. Wei Lin', channel: 'Hotel', payment: 'Stripe', status: 'In Progress',
+            basePrice: 2200, peakSurcharge: 0, discount: 0, vat: 154, total: 2354, commAmount: 594,
+            notes: 'Gentle pressure, lavender oil', rating: 5, feedback: ''
+          },
+          {
+            id: 'BK-1003', date: today, time: '18:00', serviceId: 's3', roomId: 'r1', therapistId: 't2',
+            guestName: 'Mr. David Miller', channel: 'Agent', payment: 'Omise', status: 'Pending',
+            basePrice: 2900, peakSurcharge: 435, discount: 0, vat: 233.45, total: 3568.45, commAmount: 933.8,
+            notes: 'Peak hour booking via concierge', rating: 0, feedback: ''
+          },
+          {
+            id: 'BK-1004', date: today, time: '16:00', serviceId: 's6', roomId: 'r4', therapistId: 't4',
+            guestName: 'Walk-in Guest', channel: 'Walk-in', payment: 'Pay at Venue', status: 'Pending',
+            basePrice: 950, peakSurcharge: 0, discount: 0, vat: 66.5, total: 1016.5, commAmount: 237.5,
+            notes: 'Focus on calves and shoulders', rating: 0, feedback: ''
+          }
+        ],
+        activeTimers: {}, // bookingId -> start timestamp (ms)
+        auditLogs: [
+          { time: new Date().toLocaleTimeString(), actor: 'System', action: 'Initialized Lotus Serenity SPA demo database with realistic mock records.' },
+          { time: new Date().toLocaleTimeString(), actor: 'Front Desk', action: 'Checked in BK-1002 (Ms. Wei Lin) into Room 102 with Mei.' },
+          { time: new Date().toLocaleTimeString(), actor: 'Website API', action: 'Payment confirmed via PromptPay for BK-1001 (฿1,926.00).' }
+        ]
+      };
+    }
+
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) { console.warn('Could not read localStorage', e); }
+      return createDefaultState();
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) { console.warn('Could not save localStorage', e); }
+    }
+
+    function resetDemoData() {
+      if (therapistTimerInterval) {
+        clearInterval(therapistTimerInterval);
+        therapistTimerInterval = null;
+      }
+      state = createDefaultState();
+      saveState();
+      renderAll();
+      showToast('Demo data reset to initial state.', 'info');
+    }
+
+    function addAuditLog(actor, action) {
+      const time = new Date().toLocaleTimeString('en-GB');
+      state.auditLogs.unshift({ time, actor, action });
+      if (state.auditLogs.length > 50) state.auditLogs.pop();
+      saveState();
+    }
+
+    function formatTHB(num) {
+      return '฿' + Number(num || 0).toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+    }
+
+    function showToast(msg, type = 'success') {
+      const container = document.getElementById('toast-container');
+      if (!container) return;
+      const colors = {
+        success: 'bg-emeraldDeep text-white border-gold',
+        error: 'bg-red-700 text-white border-red-400',
+        info: 'bg-gray-800 text-white border-gray-600'
+      };
+      const el = document.createElement('div');
+      el.className = `px-4 py-3 rounded-xl border shadow-xl text-xs sm:text-sm font-medium transition-all ${colors[type] || colors.info}`;
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        setTimeout(() => el.remove(), 300);
+      }, 3200);
+    }
+
+    /* =====================================================================
+       3. NAVIGATION & LANGUAGE SWITCHER
+    ===================================================================== */
+    function switchPortal(portal) {
+      ['frontend', 'admin', 'therapist'].forEach(p => {
+        const el = document.getElementById(`portal-${p}`);
+        const nav = document.getElementById(`nav-${p}`);
+        if (el) el.classList.toggle('hidden', p !== portal);
+        if (nav) {
+          nav.classList.toggle('active', p === portal);
+          nav.classList.toggle('text-white/80', p !== portal);
+        }
+      });
+      if (portal === 'admin') renderAdminPortal();
+      if (portal === 'therapist') renderTherapistPortal();
+      else if (therapistTimerInterval) {
+        clearInterval(therapistTimerInterval);
+        therapistTimerInterval = null;
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function switchAdminTab(tab) {
+      currentAdminTab = tab;
+      ['dashboard', 'bookings', 'crm', 'finance', 'security'].forEach(t => {
+        const view = document.getElementById(`admin-view-${t}`);
+        const btn = document.getElementById(`atab-${t}`);
+        if (view) view.classList.toggle('hidden', t !== tab);
+        if (btn) btn.classList.toggle('active', t === tab);
+      });
+      renderAdminPortal();
+    }
+
+    function setLanguage(lang) {
+      currentLang = lang;
+      ['th', 'en', 'zh'].forEach(l => {
+        const btn = document.getElementById(`lang-${l}`);
+        if (!btn) return;
+        if (l === lang) {
+          btn.className = 'px-2 py-1 rounded-md bg-white text-emeraldDeep';
+        } else {
+          btn.className = 'px-2 py-1 rounded-md text-white/80 hover:text-white';
+        }
+      });
+      const dict = I18N[lang];
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (dict[key]) el.textContent = dict[key];
+      });
+      renderServices();
+      renderCustomerAccount();
+    }
+
+    function scrollToAccount() {
+      const el = document.getElementById('account-center');
+      if (el) el.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    /* =====================================================================
+       4. FRONTEND RENDERING
+    ===================================================================== */
+    function filterServices(cat) {
+      currentServiceFilter = cat;
+      document.querySelectorAll('.svc-filter-btn').forEach(btn => {
+        const active = btn.getAttribute('data-cat') === cat;
+        btn.className = active
+          ? 'svc-filter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-emeraldDeep text-white'
+          : 'svc-filter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white text-gray-600 border border-gray-200 hover:border-emeraldDeep';
+      });
+      renderServices();
+    }
+
+    function renderServices() {
+      const grid = document.getElementById('services-grid');
+      if (!grid) return;
+      const list = currentServiceFilter === 'all'
+        ? state.services
+        : state.services.filter(s => s.category === currentServiceFilter);
+
+      grid.innerHTML = list.map(s => {
+        const title = s.name[currentLang] || s.name.en;
+        const desc = s.desc[currentLang] || s.desc.en;
+        return `
+          <div class="lotus-card p-6 flex flex-col justify-between hover:border-gold transition-all group">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-3">
+                <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-cream text-emeraldDeep border border-creamDark">${s.category}</span>
+                <span class="text-xs font-semibold text-gray-500">⏱ ${s.duration} min</span>
+              </div>
+              <h3 class="text-lg font-bold text-emeraldDeep group-hover:text-emeraldMid">${title}</h3>
+              <p class="text-xs text-gray-500 mt-1.5 leading-relaxed">${desc}</p>
+              <div class="flex flex-wrap gap-1.5 mt-3">
+                ${s.tags.map(t => `<span class="text-[10px] px-2 py-0.5 rounded bg-gold/15 text-emeraldDeep font-medium">${t}</span>`).join('')}
+              </div>
+            </div>
+            <div class="mt-5 pt-4 border-t border-gray-100 flex items-center justify-between">
+              <div>
+                <div class="text-lg font-extrabold text-emeraldDeep">${formatTHB(s.basePrice)}</div>
+                <div class="text-[10px] text-amber-700">Peak (17:00+): ${formatTHB(Math.round(s.basePrice * 1.15))}</div>
+              </div>
+              <button onclick="openBookingModal('${s.id}')" class="btn-primary px-4 py-2 rounded-xl text-xs font-bold">
+                ${I18N[currentLang].book_now}
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderCustomerAccount() {
+      const pills = document.getElementById('customer-summary-pills');
+      const list = document.getElementById('customer-history-list');
+      const customer = state.customers[0];
+      if (!pills || !list || !customer) return;
+
+      pills.innerHTML = `
+        <div class="px-4 py-2 rounded-xl bg-cream border border-creamDark text-center">
+          <div class="text-[10px] text-gray-500 font-semibold uppercase">Loyalty Points</div>
+          <div class="text-base font-extrabold text-gold">${customer.points.toLocaleString()} pts</div>
+        </div>
+        <div class="px-4 py-2 rounded-xl bg-cream border border-creamDark text-center">
+          <div class="text-[10px] text-gray-500 font-semibold uppercase">Stored Value</div>
+          <div class="text-base font-extrabold text-emeraldDeep">${formatTHB(customer.storedValue)}</div>
+        </div>
+        <div class="px-4 py-2 rounded-xl bg-cream border border-creamDark text-center">
+          <div class="text-[10px] text-gray-500 font-semibold uppercase">Package Sessions</div>
+          <div class="text-base font-extrabold text-emeraldDeep">${customer.sessionsLeft} left</div>
+        </div>
+      `;
+
+      const guestBookings = state.bookings.filter(b => b.guestName === customer.name);
+      if (!guestBookings.length) {
+        list.innerHTML = `<div class="text-xs text-gray-500 py-4 text-center">No booking history yet.</div>`;
+        return;
+      }
+
+      list.innerHTML = guestBookings.map(b => {
+        const svc = state.services.find(s => s.id === b.serviceId);
+        const th = state.therapists.find(t => t.id === b.therapistId);
+        return `
+          <div class="flex flex-wrap items-center justify-between gap-3 p-4 rounded-xl bg-cream/60 border border-creamDark">
+            <div>
+              <div class="text-sm font-bold text-emeraldDeep">${svc ? (svc.name[currentLang] || svc.name.en) : 'Treatment'}</div>
+              <div class="text-xs text-gray-500 mt-0.5">${b.date} at ${b.time} • Therapist: ${th ? th.name : 'Auto'} • ${b.id}</div>
+            </div>
+            <div class="flex items-center gap-3">
+              <span class="text-sm font-bold text-emeraldDeep">${formatTHB(b.total)}</span>
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${statusBadgeClass(b.status)}">${b.status}</span>
+              <button onclick="openBookingModal('${b.serviceId}')" class="px-3 py-1.5 rounded-lg bg-white border border-gold text-emeraldDeep hover:bg-gold/10 text-xs font-bold">
+                ${I18N[currentLang].rebook}
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function statusBadgeClass(status) {
+      if (status === 'Completed') return 'bg-green-100 text-green-800';
+      if (status === 'In Progress') return 'bg-blue-100 text-blue-800';
+      if (status === 'Cancelled') return 'bg-red-100 text-red-800';
+      return 'bg-amber-100 text-amber-800';
+    }
+
+    /* =====================================================================
+       5. BOOKING MODAL & REAL CONFLICT DETECTION
+    ===================================================================== */
+    function isPeakTime(timeStr) {
+      const hour = parseInt((timeStr || '10:00').split(':')[0], 10);
+      return hour >= 17 && hour <= 21;
+    }
+
+    function openBookingModal(serviceId = 's1') {
+      const modal = document.getElementById('booking-modal');
+      if (!modal) return;
+
+      // Populate Services
+      const svcSel = document.getElementById('bm-service');
+      svcSel.innerHTML = state.services.map(s => `<option value="${s.id}" ${s.id === serviceId ? 'selected' : ''}>${s.name[currentLang] || s.name.en} (${s.duration}m - ${formatTHB(s.basePrice)})</option>`).join('');
+
+      // Populate Times (10:00 to 21:00)
+      const timeSel = document.getElementById('bm-time');
+      timeSel.innerHTML = '';
+      for (let h = 10; h <= 21; h++) {
+        const val = `${String(h).padStart(2, '0')}:00`;
+        const tag = h >= 17 ? ' (Peak +15%)' : ' (Off-Peak)';
+        timeSel.innerHTML += `<option value="${val}">${val}${tag}</option>`;
+      }
+
+      // Populate Rooms
+      const roomSel = document.getElementById('bm-room');
+      roomSel.innerHTML = state.rooms.map(r => `<option value="${r.id}">${r.name}</option>`).join('');
+
+      // Populate Therapists + Auto-Assign
+      const thSel = document.getElementById('bm-therapist');
+      thSel.innerHTML = `<option value="auto">✨ Auto-Assign Available Therapist</option>` +
+        state.therapists.map(t => `<option value="${t.id}">${t.name} (${t.rating}★)</option>`).join('');
+
+      document.getElementById('bm-date').value = getTodayISO();
+      togglePromptPayQR();
+      updateBookingCalc();
+      checkConflictUI();
+      modal.classList.remove('hidden');
+    }
+
+    function closeBookingModal() {
+      document.getElementById('booking-modal')?.classList.add('hidden');
+    }
+
+    function togglePromptPayQR() {
+      const method = document.getElementById('bm-payment').value;
+      const box = document.getElementById('promptpay-preview');
+      if (box) box.classList.toggle('hidden', method !== 'PromptPay');
+    }
+
+    function updateBookingCalc() {
+      const svcId = document.getElementById('bm-service').value;
+      const timeVal = document.getElementById('bm-time').value;
+      const coupon = (document.getElementById('bm-coupon').value || '').trim().toUpperCase();
+      const svc = state.services.find(s => s.id === svcId);
+      if (!svc) return;
+
+      const peak = isPeakTime(timeVal);
+      const peakBadge = document.getElementById('bm-peak-badge');
+      if (peakBadge) {
+        peakBadge.textContent = peak ? 'Peak (+15%)' : 'Off-Peak';
+        peakBadge.className = peak
+          ? 'text-[10px] px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-bold'
+          : 'text-[10px] px-2 py-0.5 rounded-full bg-green-100 text-green-700 font-bold';
+      }
+
+      const base = svc.basePrice;
+      const surcharge = peak ? Math.round(base * 0.15) : 0;
+      const subtotalBeforeDisc = base + surcharge;
+      const discount = coupon === 'WELCOME10' ? Math.round(subtotalBeforeDisc * 0.10) : 0;
+      const afterDisc = subtotalBeforeDisc - discount;
+      const vat = Number((afterDisc * 0.07).toFixed(2));
+      const total = Number((afterDisc + vat).toFixed(2));
+
+      document.getElementById('calc-base').textContent = formatTHB(base);
+      document.getElementById('calc-peak').textContent = formatTHB(surcharge);
+      document.getElementById('row-peak').classList.toggle('hidden', surcharge === 0);
+      document.getElementById('calc-discount').textContent = '-' + formatTHB(discount);
+      document.getElementById('row-discount').classList.toggle('hidden', discount === 0);
+      document.getElementById('calc-vat').textContent = formatTHB(vat);
+      document.getElementById('calc-total').textContent = formatTHB(total);
+      const qrLabel = document.getElementById('qr-amount-label');
+      if (qrLabel) qrLabel.textContent = `Amount: ${formatTHB(total)}`;
+    }
+
+    function findConflict(date, time, roomId, therapistId) {
+      return state.bookings.find(b => {
+        if (b.status === 'Cancelled' || b.status === 'Completed') return false;
+        if (b.date !== date || b.time !== time) return false;
+        const roomConflict = b.roomId === roomId;
+        const thConflict = therapistId !== 'auto' && b.therapistId === therapistId;
+        return roomConflict || thConflict;
+      });
+    }
+
+    function suggestNextSlot(date, currentTime, roomId, therapistId) {
+      const startHour = parseInt(currentTime.split(':')[0], 10);
+      for (let h = startHour + 1; h <= 21; h++) {
+        const slot = `${String(h).padStart(2, '0')}:00`;
+        if (!findConflict(date, slot, roomId, therapistId)) return slot;
+      }
+      for (let h = 10; h < startHour; h++) {
+        const slot = `${String(h).padStart(2, '0')}:00`;
+        if (!findConflict(date, slot, roomId, therapistId)) return slot;
+      }
+      return null;
+    }
+
+    function checkConflictUI() {
+      const date = document.getElementById('bm-date').value;
+      const time = document.getElementById('bm-time').value;
+      const roomId = document.getElementById('bm-room').value;
+      const therapistId = document.getElementById('bm-therapist').value;
+      const alertBox = document.getElementById('conflict-alert');
+      const submitBtn = document.getElementById('bm-submit-btn');
+
+      const conflict = findConflict(date, time, roomId, therapistId);
+      if (conflict) {
+        const nextSlot = suggestNextSlot(date, time, roomId, therapistId);
+        const reason = conflict.roomId === roomId ? 'Selected Room' : 'Selected Therapist';
+        document.getElementById('conflict-msg').textContent = `${reason} is already booked at ${time} (${conflict.id}).`;
+        document.getElementById('conflict-suggestion').innerHTML = nextSlot
+          ? `Suggested next available slot: <button type="button" onclick="applySuggestedSlot('${nextSlot}')" class="underline font-bold text-red-900 hover:text-emeraldDeep">Switch to ${nextSlot}</button>`
+          : 'No more available slots today for this combination.';
+        alertBox.classList.remove('hidden');
+        submitBtn.disabled = true;
+        submitBtn.classList.add('opacity-50', 'cursor-not-allowed');
+      } else {
+        alertBox.classList.add('hidden');
+        submitBtn.disabled = false;
+        submitBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+      }
+    }
+
+    function applySuggestedSlot(slot) {
+      document.getElementById('bm-time').value = slot;
+      updateBookingCalc();
+      checkConflictUI();
+    }
+
+    function submitBooking(e) {
+      e.preventDefault();
+      const date = document.getElementById('bm-date').value;
+      const time = document.getElementById('bm-time').value;
+      const roomId = document.getElementById('bm-room').value;
+      let therapistId = document.getElementById('bm-therapist').value;
+      const serviceId = document.getElementById('bm-service').value;
+      const guestName = document.getElementById('bm-guest').value.trim();
+      const payment = document.getElementById('bm-payment').value;
+      const channel = document.getElementById('bm-channel').value;
+      const notes = document.getElementById('bm-notes').value.trim();
+      const coupon = (document.getElementById('bm-coupon').value || '').trim().toUpperCase();
+
+      if (findConflict(date, time, roomId, therapistId)) {
+        showToast('Cannot double-book! Please choose another slot.', 'error');
+        return;
+      }
+
+      if (therapistId === 'auto') {
+        const available = state.therapists.find(t => !findConflict(date, time, roomId, t.id));
+        therapistId = available ? available.id : state.therapists[0].id;
+      }
+
+      const svc = state.services.find(s => s.id === serviceId);
+      const th = state.therapists.find(t => t.id === therapistId);
+      const basePrice = svc.basePrice;
+      const peakSurcharge = isPeakTime(time) ? Math.round(basePrice * 0.15) : 0;
+      const sub = basePrice + peakSurcharge;
+      const discount = coupon === 'WELCOME10' ? Math.round(sub * 0.10) : 0;
+      const afterDisc = sub - discount;
+      const vat = Number((afterDisc * 0.07).toFixed(2));
+      const total = Number((afterDisc + vat).toFixed(2));
+      const commAmount = Number((afterDisc * (th ? th.commRate : 0.25)).toFixed(2));
+
+      const newBooking = {
+        id: 'BK-' + (1000 + state.bookings.length + 1),
+        date, time, serviceId, roomId, therapistId,
+        guestName, channel, payment, status: 'Pending',
+        basePrice, peakSurcharge, discount, vat, total, commAmount,
+        notes, rating: 0, feedback: ''
+      };
+
+      state.bookings.unshift(newBooking);
+
+      // Award Loyalty Points (1 pt per 10 THB)
+      const cust = state.customers.find(c => c.name === guestName) || state.customers[0];
+      if (cust) cust.points += Math.round(total / 10);
+
+      addAuditLog('Online Booking', `Created ${newBooking.id} for ${guestName} (${svc.name.en}) at ${date} ${time}.`);
+      saveState();
+      closeBookingModal();
+      renderAll();
+      openReceiptModal(newBooking);
+      showToast(`Booking ${newBooking.id} confirmed! E-Invoice generated.`, 'success');
+    }
+
+    function openReceiptModal(booking) {
+      const svc = state.services.find(s => s.id === booking.serviceId);
+      const th = state.therapists.find(t => t.id === booking.therapistId);
+      const room = state.rooms.find(r => r.id === booking.roomId);
+      document.getElementById('rcp-id').textContent = `INVOICE #${booking.id}`;
+      document.getElementById('rcp-body').innerHTML = `
+        <div class="flex justify-between"><span class="text-gray-500">Guest</span><span class="font-bold">${booking.guestName}</span></div>
+        <div class="flex justify-between"><span class="text-gray-500">Service</span><span class="font-bold">${svc ? svc.name.en : ''}</span></div>
+        <div class="flex justify-between"><span class="text-gray-500">Date &amp; Time</span><span>${booking.date} • ${booking.time}</span></div>
+        <div class="flex justify-between"><span class="text-gray-500">Room / Therapist</span><span>${room ? room.name : ''} / ${th ? th.name : ''}</span></div>
+        <div class="flex justify-between"><span class="text-gray-500">Payment</span><span>${booking.payment}</span></div>
+        <div class="border-t border-dashed border-gray-300 my-2"></div>
+        <div class="flex justify-between"><span>Base Price</span><span>${formatTHB(booking.basePrice)}</span></div>
+        <div class="flex justify-between"><span>Peak Surcharge</span><span>${formatTHB(booking.peakSurcharge)}</span></div>
+        ${booking.discount > 0 ? `<div class="flex justify-between text-green-700"><span>Discount</span><span>-${formatTHB(booking.discount)}</span></div>` : ''}
+        <div class="flex justify-between"><span>VAT 7%</span><span>${formatTHB(booking.vat)}</span></div>
+        <div class="flex justify-between font-extrabold text-sm text-emeraldDeep pt-2 border-t border-gray-200">
+          <span>Total Paid</span><span>${formatTHB(booking.total)}</span>
+        </div>
+      `;
+      document.getElementById('receipt-modal').classList.remove('hidden');
+    }
+
+    function closeReceiptModal() {
+      document.getElementById('receipt-modal')?.classList.add('hidden');
+    }
+
+    /* =====================================================================
+       6. ADMIN PANEL RENDERING
+    ===================================================================== */
+    function renderAdminPortal() {
+      renderAdminDashboard();
+      renderAdminBookings();
+      renderAdminCRM();
+      renderAdminFinance();
+      renderAdminSecurity();
+    }
+
+    function renderAdminDashboard() {
+      const kpiGrid = document.getElementById('admin-kpi-grid');
+      if (!kpiGrid) return;
+      const valid = state.bookings.filter(b => b.status !== 'Cancelled');
+      const totalRev = valid.reduce((sum, b) => sum + b.total, 0);
+      const totalVat = valid.reduce((sum, b) => sum + b.vat, 0);
+      const activeCount = state.bookings.filter(b => b.status === 'Pending' || b.status === 'In Progress').length;
+      const utilRate = Math.min(98, Math.round((valid.length / (state.rooms.length * 4)) * 100));
+
+      kpiGrid.innerHTML = `
+        <div class="lotus-card p-5"><div class="text-xs text-gray-500 font-semibold">Total Revenue</div><div class="text-2xl font-extrabold text-emeraldDeep mt-1">${formatTHB(totalRev)}</div></div>
+        <div class="lotus-card p-5"><div class="text-xs text-gray-500 font-semibold">Net VAT (7%)</div><div class="text-2xl font-extrabold text-gold mt-1">${formatTHB(totalVat)}</div></div>
+        <div class="lotus-card p-5"><div class="text-xs text-gray-500 font-semibold">Active Bookings</div><div class="text-2xl font-extrabold text-emeraldDeep mt-1">${activeCount}</div></div>
+        <div class="lotus-card p-5"><div class="text-xs text-gray-500 font-semibold">Room Utilization</div><div class="text-2xl font-extrabold text-emeraldMid mt-1">${utilRate}%</div></div>
+        <div class="lotus-card p-5"><div class="text-xs text-gray-500 font-semibold">Repeat Customer Ratio</div><div class="text-2xl font-extrabold text-emeraldDeep mt-1">68%</div></div>
+      `;
+
+      // Channel Chart
+      const channels = ['Website', 'Walk-in', 'Hotel', 'Agent'];
+      const chTotals = channels.map(ch => ({
+        label: ch,
+        val: valid.filter(b => b.channel === ch).reduce((s, b) => s + b.total, 0)
+      }));
+      const maxCh = Math.max(1, ...chTotals.map(c => c.val));
+      document.getElementById('chart-channel').innerHTML = chTotals.map(c => `
+        <div>
+          <div class="flex justify-between text-xs font-semibold mb-1"><span>${c.label}</span><span>${formatTHB(c.val)}</span></div>
+          <div class="w-full h-3 bg-creamDark rounded-full overflow-hidden">
+            <div class="h-full bg-emeraldDeep rounded-full transition-all" style="width:${(c.val / maxCh) * 100}%"></div>
+          </div>
+        </div>
+      `).join('');
+
+      // Services Chart
+      const svcTotals = state.services.map(s => ({
+        label: s.name.en,
+        count: valid.filter(b => b.serviceId === s.id).length
+      })).sort((a, b) => b.count - a.count).slice(0, 4);
+      const maxSvc = Math.max(1, ...svcTotals.map(s => s.count));
+      document.getElementById('chart-services').innerHTML = svcTotals.map(s => `
+        <div>
+          <div class="flex justify-between text-xs font-semibold mb-1"><span>${s.label}</span><span>${s.count} bookings</span></div>
+          <div class="w-full h-3 bg-creamDark rounded-full overflow-hidden">
+            <div class="h-full bg-gold rounded-full transition-all" style="width:${(s.count / maxSvc) * 100}%"></div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderAdminBookings() {
+      const tbody = document.getElementById('admin-bookings-tbody');
+      if (!tbody) return;
+      const search = (document.getElementById('admin-search')?.value || '').toLowerCase();
+      const statusF = document.getElementById('admin-filter-status')?.value || 'all';
+      const chF = document.getElementById('admin-filter-channel')?.value || 'all';
+
+      const rows = state.bookings.filter(b => {
+        if (statusF !== 'all' && b.status !== statusF) return false;
+        if (chF !== 'all' && b.channel !== chF) return false;
+        if (search) {
+          const svc = state.services.find(s => s.id === b.serviceId);
+          const hay = `${b.id} ${b.guestName} ${svc ? svc.name.en : ''}`.toLowerCase();
+          if (!hay.includes(search)) return false;
+        }
+        return true;
+      });
+
+      if (!rows.length) {
+        tbody.innerHTML = `<tr><td colspan="7" class="px-4 py-8 text-center text-gray-400 text-xs">No bookings match your filters.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = rows.map(b => {
+        const svc = state.services.find(s => s.id === b.serviceId);
+        const room = state.rooms.find(r => r.id === b.roomId);
+        const th = state.therapists.find(t => t.id === b.therapistId);
+        return `
+          <tr class="hover:bg-cream/50 transition-colors">
+            <td class="px-4 py-3"><div class="font-mono font-bold text-xs text-emeraldDeep">${b.id}</div><div class="text-[11px] text-gray-500">${b.date} ${b.time}</div></td>
+            <td class="px-4 py-3"><div class="font-semibold text-xs">${b.guestName}</div><span class="text-[10px] px-1.5 py-0.5 rounded bg-gray-100 text-gray-600">${b.channel}</span></td>
+            <td class="px-4 py-3"><div class="text-xs font-medium">${svc ? svc.name.en : ''}</div><div class="text-[11px] text-gray-500">${room ? room.name : ''}</div></td>
+            <td class="px-4 py-3 text-xs">${th ? th.name : 'Auto'}</td>
+            <td class="px-4 py-3 text-xs font-bold text-emeraldDeep">${formatTHB(b.total)}<div class="text-[10px] text-gray-400 font-normal">${b.payment}</div></td>
+            <td class="px-4 py-3"><span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${statusBadgeClass(b.status)}">${b.status}</span></td>
+            <td class="px-4 py-3 text-right whitespace-nowrap space-x-1">
+              ${b.status === 'Pending' ? `<button onclick="updateBookingStatus('${b.id}','In Progress')" class="px-2 py-1 rounded bg-blue-600 text-white text-[10px] font-bold">Start</button>` : ''}
+              ${b.status === 'In Progress' ? `<button onclick="updateBookingStatus('${b.id}','Completed')" class="px-2 py-1 rounded bg-green-600 text-white text-[10px] font-bold">Complete</button>` : ''}
+              ${b.status !== 'Cancelled' && b.status !== 'Completed' ? `<button onclick="updateBookingStatus('${b.id}','Cancelled')" class="px-2 py-1 rounded bg-red-100 text-red-700 text-[10px] font-bold">Cancel</button>` : ''}
+              <button onclick="openReceiptById('${b.id}')" class="px-2 py-1 rounded bg-creamDark text-emeraldDeep text-[10px] font-bold">Invoice</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function updateBookingStatus(id, newStatus) {
+      const b = state.bookings.find(x => x.id === id);
+      if (!b) return;
+      const old = b.status;
+      b.status = newStatus;
+      addAuditLog('Admin', `Updated booking ${id} status from ${old} → ${newStatus}.`);
+      saveState();
+      renderAll();
+      showToast(`Booking ${id} marked as ${newStatus}`, 'info');
+    }
+
+    function openReceiptById(id) {
+      const b = state.bookings.find(x => x.id === id);
+      if (b) openReceiptModal(b);
+    }
+
+    function renderAdminCRM() {
+      const tGrid = document.getElementById('admin-therapists-grid');
+      if (tGrid) {
+        tGrid.innerHTML = state.therapists.map(t => {
+          const earned = state.bookings
+            .filter(b => b.therapistId === t.id && b.status === 'Completed')
+            .reduce((s, b) => s + (b.commAmount || 0), 0);
+          return `
+            <div class="p-4 rounded-xl bg-cream border border-creamDark">
+              <div class="flex items-center justify-between mb-2">
+                <div class="font-bold text-sm text-emeraldDeep">${t.name}</div>
+                <span class="text-xs font-bold text-gold">${t.rating} ★</span>
+              </div>
+              <div class="text-[11px] text-gray-500 mb-3">${t.skills.join(' • ')}</div>
+              <div class="flex justify-between text-xs pt-2 border-t border-gray-200">
+                <span>Comm. (${Math.round(t.commRate * 100)}%)</span>
+                <span class="font-bold text-emeraldDeep">${formatTHB(earned)}</span>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      const cTbody = document.getElementById('admin-crm-tbody');
+      if (cTbody) {
+        cTbody.innerHTML = state.customers.map(c => `
+          <tr>
+            <td class="px-4 py-3 font-bold text-emeraldDeep">${c.name}</td>
+            <td class="px-4 py-3"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-gold/20 text-emeraldDeep">${c.tier}</span></td>
+            <td class="px-4 py-3 font-semibold">${c.points.toLocaleString()}</td>
+            <td class="px-4 py-3">${formatTHB(c.storedValue)}</td>
+            <td class="px-4 py-3">${c.sessionsLeft} left</td>
+            <td class="px-4 py-3 text-xs text-gray-500">${c.notes}</td>
+          </tr>
+        `).join('');
+      }
+    }
+
+    function renderAdminFinance() {
+      const box = document.getElementById('finance-summary-cards');
+      if (!box) return;
+      const valid = state.bookings.filter(b => b.status !== 'Cancelled');
+      const gross = valid.reduce((s, b) => s + b.total, 0);
+      const vat = valid.reduce((s, b) => s + b.vat, 0);
+      const comm = valid.reduce((s, b) => s + (b.commAmount || 0), 0);
+      const netProfit = gross - vat - comm;
+
+      box.innerHTML = `
+        <div class="lotus-card p-5"><div class="text-xs text-gray-500">Gross Revenue</div><div class="text-xl font-extrabold text-emeraldDeep mt-1">${formatTHB(gross)}</div></div>
+        <div class="lotus-card p-5"><div class="text-xs text-gray-500">VAT 7% Payable</div><div class="text-xl font-extrabold text-gold mt-1">${formatTHB(vat)}</div></div>
+        <div class="lotus-card p-5"><div class="text-xs text-gray-500">Therapist Commissions</div><div class="text-xl font-extrabold text-red-700 mt-1">${formatTHB(comm)}</div></div>
+        <div class="lotus-card p-5"><div class="text-xs text-gray-500">Net Operating Revenue</div><div class="text-xl font-extrabold text-green-700 mt-1">${formatTHB(netProfit)}</div></div>
+      `;
+    }
+
+    function generateAgentLink() {
+      const code = (document.getElementById('agent-code-input')?.value || 'AGENT').trim();
+      const out = document.getElementById('agent-link-output');
+      if (!out) return;
+      out.textContent = `https://lotusserenityspa.com/book?ref=${encodeURIComponent(code)}`;
+      out.classList.remove('hidden');
+      addAuditLog('Admin', `Generated referral link for agent ${code}.`);
+      renderAdminSecurity();
+    }
+
+    function exportFinanceCSV() {
+      const headers = ['BookingID', 'Date', 'Time', 'Guest', 'Channel', 'Payment', 'Status', 'BasePrice', 'PeakSurcharge', 'Discount', 'VAT7%', 'Total', 'Commission'];
+      const lines = [headers.join(',')];
+      state.bookings.forEach(b => {
+        lines.push([b.id, b.date, b.time, `"${b.guestName}"`, b.channel, b.payment, b.status, b.basePrice, b.peakSurcharge, b.discount, b.vat, b.total, b.commAmount].join(','));
+      });
+      const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Lotus_SPA_Finance_${getTodayISO()}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      addAuditLog('Admin', 'Exported financial report CSV.');
+      renderAdminSecurity();
+      showToast('CSV financial report downloaded!', 'success');
+    }
+
+    function renderAdminSecurity() {
+      const list = document.getElementById('audit-log-list');
+      if (!list) return;
+      list.innerHTML = state.auditLogs.map(log => `
+        <div class="flex items-start gap-3 p-2.5 rounded-lg bg-cream text-xs border border-creamDark">
+          <span class="font-mono text-gray-500 shrink-0">${log.time}</span>
+          <span class="px-2 py-0.5 rounded bg-emeraldDeep text-gold font-bold text-[10px] shrink-0">${log.actor}</span>
+          <span class="text-gray-700">${log.action}</span>
+        </div>
+      `).join('');
+    }
+
+    /* =====================================================================
+       7. THERAPIST PORTAL & LIVE TIMER
+    ===================================================================== */
+    function formatElapsed(ms) {
+      const totalSec = Math.floor(ms / 1000);
+      const h = String(Math.floor(totalSec / 3600)).padStart(2, '0');
+      const m = String(Math.floor((totalSec % 3600) / 60)).padStart(2, '0');
+      const s = String(totalSec % 60).padStart(2, '0');
+      return `${h}:${m}:${s}`;
+    }
+
+    function renderTherapistPortal() {
+      const sel = document.getElementById('therapist-select');
+      if (!sel) return;
+      if (!sel.options.length) {
+        sel.innerHTML = state.therapists.map(t => `<option value="${t.id}">${t.name}</option>`).join('');
+      }
+      const tid = sel.value || state.therapists[0].id;
+      const th = state.therapists.find(t => t.id === tid);
+      const assigned = state.bookings.filter(b => b.therapistId === tid && b.status !== 'Cancelled');
+      const completed = assigned.filter(b => b.status === 'Completed');
+      const earned = completed.reduce((s, b) => s + (b.commAmount || 0), 0);
+      const totalMin = completed.reduce((s, b) => {
+        const svc = state.services.find(x => x.id === b.serviceId);
+        return s + (svc ? svc.duration : 60);
+      }, 0);
+
+      document.getElementById('therapist-stats-grid').innerHTML = `
+        <div class="lotus-card p-5"><div class="text-xs text-gray-500">Today's Appointments</div><div class="text-2xl font-extrabold text-emeraldDeep mt-1">${assigned.length}</div></div>
+        <div class="lotus-card p-5"><div class="text-xs text-gray-500">Completed Hours</div><div class="text-2xl font-extrabold text-emeraldMid mt-1">${(totalMin / 60).toFixed(1)} hrs</div></div>
+        <div class="lotus-card p-5"><div class="text-xs text-gray-500">Earned Commission</div><div class="text-2xl font-extrabold text-gold mt-1">${formatTHB(earned)}</div></div>
+        <div class="lotus-card p-5"><div class="text-xs text-gray-500">Personal Rating</div><div class="text-2xl font-extrabold text-emeraldDeep mt-1">${th ? th.rating : 4.9} ★</div></div>
+      `;
+
+      const schedList = document.getElementById('therapist-schedule-list');
+      if (!assigned.length) {
+        schedList.innerHTML = `<div class="text-xs text-gray-400 py-6 text-center">No appointments assigned today.</div>`;
+      } else {
+        schedList.innerHTML = assigned.map(b => {
+          const svc = state.services.find(s => s.id === b.serviceId);
+          const room = state.rooms.find(r => r.id === b.roomId);
+          const running = Boolean(state.activeTimers[b.id]);
+          const elapsedStr = running ? formatElapsed(Date.now() - state.activeTimers[b.id]) : '00:00:00';
+          return `
+            <div class="p-4 rounded-2xl bg-cream border border-creamDark flex flex-wrap items-center justify-between gap-4">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="font-bold text-sm text-emeraldDeep">${b.time} — ${svc ? svc.name.en : ''}</span>
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${statusBadgeClass(b.status)}">${b.status}</span>
+                </div>
+                <div class="text-xs text-gray-600 mt-1">Guest: <strong>${b.guestName}</strong> • ${room ? room.name : ''}</div>
+                <div class="text-[11px] text-gray-500 mt-0.5">Note: ${b.notes || 'Standard preference'}</div>
+              </div>
+              <div class="flex items-center gap-3">
+                ${running ? `<span id="timer-${b.id}" class="font-mono font-bold text-sm px-3 py-1.5 rounded-lg bg-emeraldDeep text-gold">${elapsedStr}</span>` : ''}
+                ${b.status === 'Pending' ? `<button onclick="therapistCheckIn('${b.id}','${th.name}')" class="btn-primary px-4 py-2 rounded-xl text-xs font-bold">▶ Check-in</button>` : ''}
+                ${b.status === 'In Progress' ? `<button onclick="therapistCheckOut('${b.id}','${th.name}')" class="btn-gold px-4 py-2 rounded-xl text-xs font-bold">⏹ Check-out</button>` : ''}
+                ${b.status === 'Completed' ? `<span class="text-xs font-bold text-green-700">Comm: ${formatTHB(b.commAmount)}</span>` : ''}
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // Live timer interval cleanup & restart
+      if (therapistTimerInterval) clearInterval(therapistTimerInterval);
+      therapistTimerInterval = setInterval(() => {
+        Object.keys(state.activeTimers).forEach(id => {
+          const el = document.getElementById(`timer-${id}`);
+          if (el) el.textContent = formatElapsed(Date.now() - state.activeTimers[id]);
+        });
+      }, 1000);
+
+      // Feedback
+      const fbList = document.getElementById('therapist-feedback-list');
+      const feedbacks = assigned.filter(b => b.feedback);
+      fbList.innerHTML = feedbacks.length
+        ? feedbacks.map(b => `<div class="p-3 rounded-xl bg-cream border border-creamDark text-xs"><div class="font-bold text-emeraldDeep">${b.guestName} • <span class="text-gold">${'★'.repeat(b.rating || 5)}</span></div><p class="text-gray-600 mt-1">"${b.feedback}"</p></div>`).join('')
+        : `<div class="text-xs text-gray-400">No written feedback yet today.</div>`;
+    }
+
+    function therapistCheckIn(bookingId, thName) {
+      const b = state.bookings.find(x => x.id === bookingId);
+      if (!b) return;
+      b.status = 'In Progress';
+      state.activeTimers[bookingId] = Date.now();
+      addAuditLog(thName, `Checked in booking ${bookingId}. Live session timer started.`);
+      saveState();
+      renderTherapistPortal();
+      showToast(`Checked in ${bookingId}. Timer running.`, 'info');
+    }
+
+    function therapistCheckOut(bookingId, thName) {
+      const b = state.bookings.find(x => x.id === bookingId);
+      if (!b) return;
+      b.status = 'Completed';
+      delete state.activeTimers[bookingId];
+      addAuditLog(thName, `Checked out booking ${bookingId}. Commission ${formatTHB(b.commAmount)} credited.`);
+      saveState();
+      renderTherapistPortal();
+      showToast(`Completed ${bookingId}! Commission credited: ${formatTHB(b.commAmount)}`, 'success');
+    }
+
+    /* =====================================================================
+       8. BOOTSTRAP
+    ===================================================================== */
+    function renderAll() {
+      renderServices();
+      renderCustomerAccount();
+      renderAdminPortal();
+      if (!document.getElementById('portal-therapist').classList.contains('hidden')) {
+        renderTherapistPortal();
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      setLanguage('en');
+      renderAll();
+    });
+  </script>
+</body>
+</html>
