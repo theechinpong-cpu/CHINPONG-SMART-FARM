@@ -3,805 +3,1204 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>วัฏจักรของหิน (Rock Cycle) - พระจอมเกล้าติวเตอร์</title>
-  <!-- Tailwind CSS for clean responsive layout -->
+  <title>ข้อสอบเข้า ม.1 เรื่อง วัฏจักรของหิน (50 ข้อ) - พระจอมเกล้าติวเตอร์</title>
+  <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Google Fonts: Kanit & Sarabun -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet" />
 
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            heading: ['Kanit', 'sans-serif'],
+            sans: ['Sarabun', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              navy: '#0f2942',
+              blue: '#1d4ed8',
+              gold: '#f59e0b',
+              sky: '#e0f2fe',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
   <style>
-    * { box-sizing: border-box; }
     body {
-      font-family: 'Sarabun', 'Kanit', sans-serif;
-      background: #0f172a;
+      font-family: 'Sarabun', sans-serif;
+      background-color: #f1f5f9;
       color: #1e293b;
-      margin: 0;
-      min-height: 100vh;
+      scroll-behavior: smooth;
     }
     h1, h2, h3, h4, .font-heading {
-      font-family: 'Kanit', 'Sarabun', sans-serif;
+      font-family: 'Kanit', sans-serif;
     }
-
-    /* Animated SVG elements */
-    .flow-arrow {
-      stroke-dasharray: 9 6;
-      animation: dashFlow 18s linear infinite;
+    .option-btn {
+      transition: all 0.18s ease-in-out;
     }
-    @keyframes dashFlow {
-      from { stroke-dashoffset: 300; }
-      to { stroke-dashoffset: 0; }
+    .option-btn:not(:disabled):hover {
+      background-color: #eff6ff;
+      border-color: #3b82f6;
+      transform: translateX(3px);
     }
-    .ash-puff {
-      animation: floatAsh 6s ease-in-out infinite alternate;
-      transform-origin: center;
+    .option-btn:disabled {
+      cursor: default;
     }
-    @keyframes floatAsh {
-      0% { transform: translateY(0px) scale(1); opacity: 0.85; }
-      100% { transform: translateY(-8px) scale(1.04); opacity: 0.96; }
+    .fade-in {
+      animation: fadeIn 0.3s ease-out;
     }
-    .lava-glow {
-      animation: pulseLava 2.6s ease-in-out infinite alternate;
-    }
-    @keyframes pulseLava {
-      0% { filter: brightness(1); }
-      100% { filter: brightness(1.22); }
-    }
-
-    /* Interactive Rock Chips */
-    .rock-chip {
-      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
-      user-select: none;
-      -webkit-user-select: none;
-      touch-action: manipulation;
-    }
-    .rock-chip:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 8px 18px rgba(15, 23, 42, 0.22);
-    }
-    .rock-chip.selected {
-      box-shadow: 0 0 0 3px #38bdf8, 0 10px 20px rgba(2, 132, 199, 0.4);
-      border-color: #0284c7 !important;
-      background: #e0f2fe !important;
-      transform: scale(1.05);
-    }
-
-    /* Drop Zones overlaid on Volcano Cross-Section */
-    .drop-zone-card {
-      backdrop-filter: blur(6px);
-      -webkit-backdrop-filter: blur(6px);
-      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
-    }
-    .drop-zone-card.drag-over {
-      transform: scale(1.03);
-      border-color: #38bdf8 !important;
-      box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.55), 0 12px 24px rgba(0,0,0,0.35) !important;
-    }
-    .drop-zone-card.waiting-click {
-      animation: pulseZone 1.4s infinite;
-    }
-    @keyframes pulseZone {
-      0%, 100% { box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.5); }
-      50% { box-shadow: 0 0 0 6px rgba(56, 189, 248, 0.15); }
-    }
-
-    /* Placed chip inside zone */
-    .placed-chip {
-      transition: all 0.2s ease;
-    }
-    .placed-chip.correct {
-      background: #dcfce7 !important;
-      border-color: #16a34a !important;
-      color: #14532d !important;
-    }
-    .placed-chip.wrong {
-      background: #fee2e2 !important;
-      border-color: #dc2626 !important;
-      color: #7f1d1d !important;
-    }
-
-    /* Hint Tooltip Float */
-    #floatingHint {
-      transition: opacity 0.2s ease, transform 0.2s ease;
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
     }
   </style>
 </head>
-<body class="flex flex-col min-h-screen bg-slate-900">
+<body class="min-h-screen flex flex-col">
 
-  <!-- ==================== 1. HEADER BAR ==================== -->
-  <header class="bg-gradient-to-r from-[#0b1f33] via-[#13385d] to-[#1e40af] text-white shadow-xl border-b border-white/10 sticky top-0 z-40">
-    <div class="max-w-[1440px] mx-auto px-3 sm:px-5 py-2.5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2.5">
-      <!-- Brand -->
-      <div class="flex items-center gap-3">
-        <div class="w-11 h-11 rounded-xl bg-amber-400 text-[#0b1f33] flex items-center justify-center shadow-md shrink-0">
-          <svg xmlns="http://www.w3.org/2000/svg" class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M8 3l4 8 5-5 5 15H2L8 3z"/>
-          </svg>
-        </div>
-        <div>
-          <div class="flex items-center gap-2 flex-wrap">
-            <span class="font-heading text-xs sm:text-sm font-semibold bg-amber-400/20 text-amber-300 border border-amber-400/40 px-2.5 py-0.5 rounded-full">
-              พระจอมเกล้าติวเตอร์
-            </span>
-            <span id="scoreBadge" class="font-heading text-xs sm:text-sm font-bold bg-emerald-500/25 text-emerald-200 border border-emerald-400/40 px-2.5 py-0.5 rounded-full">
-              คะแนน: 0 / 14
-            </span>
+  <!-- ==================== 1. HEADER & BRANDING ==================== -->
+  <header class="bg-gradient-to-r from-[#0f2942] via-[#163a5f] to-[#1e40af] text-white shadow-lg">
+    <div class="max-w-5xl mx-auto px-4 py-5 sm:py-6">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div class="flex items-center gap-3.5">
+          <div class="w-14 h-14 rounded-2xl bg-amber-400 text-[#0f2942] flex items-center justify-center shadow-md shrink-0 font-heading font-bold text-2xl">
+            พจ.
           </div>
-          <h1 class="font-heading text-base sm:text-xl font-bold leading-tight mt-0.5">
-            แผนภาพวัฏจักรของหิน Interactive <span class="text-sky-200 font-normal text-sm hidden sm:inline">(Volcano Cross-Section)</span>
-          </h1>
+          <div>
+            <div class="inline-flex items-center gap-2 bg-amber-400/20 border border-amber-400/40 text-amber-300 text-xs sm:text-sm font-heading font-semibold px-3 py-0.5 rounded-full mb-1">
+              <span>สถาบันกวดวิชา พระจอมเกล้าติวเตอร์</span>
+              <span class="hidden sm:inline">| โดย ครูตู่</span>
+            </div>
+            <h1 class="text-xl sm:text-2xl md:text-3xl font-heading font-bold leading-tight">
+              ข้อสอบเข้า ม.1 เรื่อง วัฏจักรของหิน (50 ข้อ)
+            </h1>
+            <p class="text-sky-200 text-xs sm:text-sm mt-0.5">
+              แนวข้อสอบวิทยาศาสตร์ ป.6 เข้า ม.1 ระดับโรงเรียนแข่งขันสูง / สสวท. พร้อมสรุปเนื้อหา เฉลยละเอียด และวิเคราะห์จุดอ่อนรายหมวด
+            </p>
+          </div>
+        </div>
+        <div class="flex sm:flex-col items-center sm:items-end justify-between gap-2 shrink-0">
+          <span class="bg-white/15 border border-white/25 text-white text-xs sm:text-sm font-heading px-3 py-1 rounded-lg">
+            จำนวน 50 ข้อ (ปรนัย 4 ตัวเลือก)
+          </span>
+          <a href="#results-section" class="text-xs font-heading text-amber-300 hover:text-amber-200 underline">
+            ข้ามไปดูสรุปผลคะแนน ↓
+          </a>
         </div>
       </div>
-
-      <!-- Actions -->
-      <div class="flex flex-wrap items-center gap-2">
-        <button id="btnHintToggle" onclick="toggleHintMode()" class="font-heading text-xs sm:text-sm font-medium px-3 py-1.5 rounded-lg bg-sky-500/25 hover:bg-sky-500/40 border border-sky-300/40 text-white transition flex items-center gap-1.5 cursor-pointer">
-          <span>💡</span> <span id="hintModeLabel">โหมดคำใบ้: ปิด</span>
-        </button>
-        <button onclick="checkAnswers()" class="font-heading text-xs sm:text-sm font-semibold px-3.5 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-600 text-white shadow transition flex items-center gap-1.5 cursor-pointer">
-          <span>✅</span> ตรวจคำตอบ
-        </button>
-        <button onclick="showAllAnswers()" class="font-heading text-xs sm:text-sm font-semibold px-3.5 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white shadow transition flex items-center gap-1.5 cursor-pointer">
-          <span>👁️</span> เฉลยทั้งหมด
-        </button>
-        <button onclick="resetGame()" class="font-heading text-xs sm:text-sm font-medium px-3 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 border border-white/25 text-white transition flex items-center gap-1.5 cursor-pointer">
-          <span>🔄</span> รีเซ็ต
-        </button>
-      </div>
-    </div>
-
-    <!-- Status Strip -->
-    <div id="statusStrip" class="bg-slate-900/60 border-t border-white/10 px-3 sm:px-5 py-1.5 text-xs sm:text-sm text-sky-100 flex items-center justify-center gap-2 text-center">
-      <span id="statusIcon">ℹ️</span>
-      <span id="statusMsg">ลากชื่อหินจาก <strong>คลังหินด้านล่าง</strong> ไปวางบนตำแหน่งการเกิดในรูปภูเขาไฟ หรือ <strong>คลิกเลือกหินแล้วคลิกโซน</strong> (กด <strong>?</strong> เพื่อดูคำใบ้แบบให้คิด)</span>
     </div>
   </header>
 
-  <!-- ==================== 2. MAIN INTERACTIVE VOLCANO SCENE ==================== -->
-  <main class="flex-1 max-w-[1440px] w-full mx-auto px-2 sm:px-4 py-3 space-y-3">
-
-    <!-- Volcano Cross-Section Container -->
-    <section class="relative w-full rounded-2xl overflow-hidden shadow-2xl border-2 border-slate-700 bg-[#1e293b]">
-      <!-- SVG Scene Aspect Ratio Wrapper (min-height for mobile usability) -->
-      <div class="relative w-full min-h-[680px] sm:min-h-[620px] lg:aspect-[16/8.6]">
-
-        <!-- FULL ILLUSTRATED GEOLOGICAL CROSS-SECTION SVG -->
-        <svg class="absolute inset-0 w-full h-full object-cover" viewBox="0 0 1200 650" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
-          <defs>
-            <!-- Sky Gradient -->
-            <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#38bdf8"/>
-              <stop offset="55%" stop-color="#bae6fd"/>
-              <stop offset="100%" stop-color="#fef3c7"/>
-            </linearGradient>
-            <!-- Sun Glow -->
-            <radialGradient id="sunGlow" cx="0.5" cy="0.5" r="0.5">
-              <stop offset="0%" stop-color="#fef08a" stop-opacity="1"/>
-              <stop offset="60%" stop-color="#fde047" stop-opacity="0.5"/>
-              <stop offset="100%" stop-color="#fde047" stop-opacity="0"/>
-            </radialGradient>
-            <!-- Ocean Gradient -->
-            <linearGradient id="oceanGrad" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#0284c7" stop-opacity="0.88"/>
-              <stop offset="100%" stop-color="#0c4a6e" stop-opacity="0.96"/>
-            </linearGradient>
-            <!-- Volcano Rock Gradient -->
-            <linearGradient id="volcanoGrad" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#475569"/>
-              <stop offset="50%" stop-color="#334155"/>
-              <stop offset="100%" stop-color="#1e293b"/>
-            </linearGradient>
-            <!-- Mountain Right Gradient -->
-            <linearGradient id="mtnGrad" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#64748b"/>
-              <stop offset="45%" stop-color="#78716c"/>
-              <stop offset="100%" stop-color="#57534e"/>
-            </linearGradient>
-            <!-- Magma Glow Gradient -->
-            <radialGradient id="magmaGrad" cx="0.5" cy="0.6" r="0.6">
-              <stop offset="0%" stop-color="#fef08a"/>
-              <stop offset="30%" stop-color="#f97316"/>
-              <stop offset="70%" stop-color="#dc2626"/>
-              <stop offset="100%" stop-color="#7f1d1d"/>
-            </radialGradient>
-            <!-- Metamorphic Heat Aura -->
-            <radialGradient id="metaAura" cx="0.5" cy="0.5" r="0.5">
-              <stop offset="0%" stop-color="#a855f7" stop-opacity="0.45"/>
-              <stop offset="65%" stop-color="#7e22ce" stop-opacity="0.2"/>
-              <stop offset="100%" stop-color="#581c87" stop-opacity="0"/>
-            </radialGradient>
-            <!-- Arrow markers -->
-            <marker id="arrOrange" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-              <path d="M0 1 L10 5 L0 9 z" fill="#f97316"/>
-            </marker>
-            <marker id="arrAmber" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-              <path d="M0 1 L10 5 L0 9 z" fill="#f59e0b"/>
-            </marker>
-            <marker id="arrPurple" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-              <path d="M0 1 L10 5 L0 9 z" fill="#c084fc"/>
-            </marker>
-            <marker id="arrRed" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-              <path d="M0 1 L10 5 L0 9 z" fill="#ef4444"/>
-            </marker>
-          </defs>
-
-          <!-- 1. SKY -->
-          <rect x="0" y="0" width="1200" height="310" fill="url(#skyGrad)"/>
-          <circle cx="1020" cy="75" r="65" fill="url(#sunGlow)"/>
-          <circle cx="1020" cy="75" r="28" fill="#fef08a"/>
-
-          <!-- Soft Clouds -->
-          <g fill="#ffffff" opacity="0.75">
-            <ellipse cx="620" cy="78" rx="48" ry="18"/>
-            <ellipse cx="655" cy="70" rx="34" ry="16"/>
-            <ellipse cx="585" cy="82" rx="28" ry="12"/>
-            <ellipse cx="890" cy="110" rx="42" ry="15"/>
-            <ellipse cx="920" cy="102" rx="26" ry="13"/>
-          </g>
-
-          <!-- 2. VOLCANIC ASH CLOUD (Animated) -->
-          <g class="ash-puff" fill="#64748b">
-            <circle cx="235" cy="70" r="40" opacity="0.82"/>
-            <circle cx="280" cy="58" r="48" opacity="0.88"/>
-            <circle cx="330" cy="64" r="38" opacity="0.8"/>
-            <circle cx="200" cy="86" r="28" opacity="0.75"/>
-            <circle cx="255" cy="98" r="30" opacity="0.9"/>
-            <circle cx="295" cy="92" r="26" opacity="0.85"/>
-          </g>
-          <!-- Glowing ash underside -->
-          <ellipse cx="268" cy="115" rx="34" ry="10" fill="#fb923c" opacity="0.65"/>
-
-          <!-- 3. DISTANT MOUNTAINS & RIGHT MOUNTAIN (Weathering/Erosion) -->
-          <path d="M 420 265 L 555 155 L 690 265 Z" fill="#94a3b8" opacity="0.55"/>
-          <path d="M 520 275 L 700 135 L 860 220 L 970 165 L 1140 275 L 1200 275 L 1200 320 L 490 320 Z" fill="url(#mtnGrad)"/>
-          <!-- Green vegetation strip on lower slope -->
-          <path d="M 520 275 Q 640 245 780 260 Q 900 268 1030 278 L 1030 300 L 520 300 Z" fill="#15803d" opacity="0.78"/>
-
-          <!-- 4. RIVER FLOWING DOWN MOUNTAIN TO OCEAN -->
-          <path d="M 700 190 Q 740 225 730 260 Q 722 285 775 292 L 1200 292 L 1200 302 L 760 302 Q 695 290 710 255 Q 720 225 690 195 Z" fill="#38bdf8"/>
-
-          <!-- 5. VOLCANO CONE (Left-Center) -->
-          <path d="M -20 330 L 180 185 L 228 118 L 308 118 L 365 190 L 545 310 L 545 340 L -20 340 Z" fill="url(#volcanoGrad)"/>
-          <!-- Crater Rim -->
-          <ellipse cx="268" cy="118" rx="40" ry="9" fill="#ea580c"/>
-
-          <!-- 6. LAVA FLOWS DOWN THE SLOPE -->
-          <g class="lava-glow">
-            <path d="M 248 118 Q 220 175 182 215 Q 150 245 110 275 L 130 282 Q 170 250 205 215 Q 242 178 260 120 Z" fill="#f97316"/>
-            <path d="M 278 120 Q 305 170 350 218 Q 395 258 442 290 L 420 295 Q 375 262 332 222 Q 290 176 266 120 Z" fill="#ef4444"/>
-            <path d="M 255 120 Q 260 155 245 182 L 258 185 Q 272 155 268 120 Z" fill="#fde047"/>
-          </g>
-
-          <!-- 7. DEEP EARTH CRUST LAYERS -->
-          <!-- Upper Crust -->
-          <rect x="0" y="305" width="1200" height="90" fill="#44403c"/>
-          <!-- Middle Crust -->
-          <rect x="0" y="395" width="1200" height="105" fill="#292524"/>
-          <!-- Deep Crust / Mantle Top -->
-          <rect x="0" y="500" width="1200" height="150" fill="#1c1917"/>
-
-          <!-- 8. OCEAN & LAYERED SEDIMENTARY BASIN (Right) -->
-          <path d="M 740 290 L 1200 290 L 1200 355 Q 1060 368 920 365 Q 800 360 740 315 Z" fill="url(#oceanGrad)"/>
-          <!-- Ocean waves -->
-          <path d="M 760 293 Q 810 286 860 293 T 960 293 T 1060 293 T 1160 293" stroke="#bae6fd" stroke-width="2.5" fill="none" opacity="0.7"/>
-
-          <!-- Layered Sedimentary Beds under Ocean -->
-          <path d="M 670 315 Q 820 345 1200 345 L 1200 375 Q 820 375 655 342 Z" fill="#d97706" opacity="0.88"/>
-          <path d="M 655 342 Q 820 375 1200 375 L 1200 405 Q 820 405 640 370 Z" fill="#b45309" opacity="0.92"/>
-          <path d="M 640 370 Q 820 405 1200 405 L 1200 435 Q 820 435 630 400 Z" fill="#92400e" opacity="0.95"/>
-          <path d="M 630 400 Q 820 435 1200 435 L 1200 462 Q 820 462 620 430 Z" fill="#78350f"/>
-
-          <!-- Sediment Particles falling in River Delta -->
-          <g fill="#fde68a">
-            <circle cx="760" cy="312" r="3"/>
-            <circle cx="785" cy="322" r="4"/>
-            <circle cx="812" cy="318" r="2.8"/>
-            <circle cx="840" cy="332" r="3.5"/>
-            <circle cx="735" cy="306" r="2.5"/>
-          </g>
-
-          <!-- 9. METAMORPHIC HEAT & PRESSURE AURA (Underground Center-Right) -->
-          <ellipse cx="640" cy="520" rx="230" ry="85" fill="url(#metaAura)"/>
-          <!-- Wavy foliated metamorphic lines inside crust -->
-          <path d="M 455 520 Q 520 505 585 525 T 715 515 T 820 528" stroke="#a855f7" stroke-width="3" fill="none" opacity="0.5"/>
-          <path d="M 445 540 Q 515 525 585 545 T 720 535 T 830 548" stroke="#c084fc" stroke-width="2.5" fill="none" opacity="0.45"/>
-
-          <!-- 10. MAGMA CHAMBER & CENTRAL CONDUIT -->
-          <g class="lava-glow">
-            <!-- Conduit up to crater -->
-            <path d="M 248 118 L 288 118 L 298 485 L 238 485 Z" fill="url(#magmaGrad)"/>
-            <!-- Main Underground Magma Chamber -->
-            <path d="M 40 650 Q 40 495 268 475 Q 495 495 495 650 Z" fill="url(#magmaGrad)"/>
-            <!-- Side cooling intrusive pocket (Intrusive Igneous location) -->
-            <path d="M 295 390 Q 405 370 430 420 Q 445 455 340 462 L 295 445 Z" fill="#ea580c" opacity="0.88"/>
-          </g>
-          <text x="268" y="595" text-anchor="middle" fill="#fef08a" font-family="Kanit" font-size="21" font-weight="700" stroke="#7f1d1d" stroke-width="0.6">
-            🔥 ห้องแมกมา / หินหนืด (Magma Chamber)
-          </text>
-
-          <!-- 11. PROCESS ARROWS & CLEAR THAI LABELS -->
-          <!-- Arrow: Weathering & Erosion (Volcano/Mtn -> River/Ocean) -->
-          <path d="M 520 155 Q 640 120 755 210" stroke="#f59e0b" stroke-width="4" fill="none" marker-end="url(#arrAmber)" class="flow-arrow"/>
-          <g transform="translate(625, 118)">
-            <rect x="-82" y="-16" width="164" height="32" rx="16" fill="#0f172a" fill-opacity="0.78" stroke="#f59e0b" stroke-width="1.5"/>
-            <text x="0" y="5" text-anchor="middle" fill="#fde68a" font-family="Kanit" font-size="13" font-weight="600">การผุพังและพัดพา</text>
-          </g>
-
-          <!-- Arrow: Cooling & Crystallization (Magma -> Igneous) -->
-          <path d="M 195 485 Q 115 415 110 315" stroke="#f97316" stroke-width="4" fill="none" marker-end="url(#arrOrange)" class="flow-arrow"/>
-          <g transform="translate(108, 415)">
-            <rect x="-78" y="-16" width="156" height="32" rx="16" fill="#0f172a" fill-opacity="0.78" stroke="#f97316" stroke-width="1.5"/>
-            <text x="0" y="5" text-anchor="middle" fill="#fed7aa" font-family="Kanit" font-size="13" font-weight="600">การเย็นตัวและตกผลึก</text>
-          </g>
-
-          <!-- Arrow: Deposition & Lithification (Ocean -> Sedimentary) -->
-          <path d="M 1110 310 L 1110 390" stroke="#f59e0b" stroke-width="4" fill="none" marker-end="url(#arrAmber)" class="flow-arrow"/>
-          <g transform="translate(1080, 325)">
-            <rect x="-84" y="-15" width="168" height="30" rx="15" fill="#0f172a" fill-opacity="0.78" stroke="#f59e0b" stroke-width="1.5"/>
-            <text x="0" y="5" text-anchor="middle" fill="#fef08a" font-family="Kanit" font-size="12.5" font-weight="600">ทับถมและเชื่อมประสาน</text>
-          </g>
-
-          <!-- Arrow: Heat & Pressure (Sedimentary -> Metamorphic) -->
-          <path d="M 960 468 Q 920 530 825 538" stroke="#c084fc" stroke-width="4" fill="none" marker-end="url(#arrPurple)" class="flow-arrow"/>
-          <g transform="translate(945, 535)">
-            <rect x="-78" y="-15" width="156" height="30" rx="15" fill="#0f172a" fill-opacity="0.82" stroke="#c084fc" stroke-width="1.5"/>
-            <text x="0" y="5" text-anchor="middle" fill="#e9d5ff" font-family="Kanit" font-size="12.5" font-weight="600">ความร้อนและความดัน</text>
-          </g>
-
-          <!-- Arrow: Melting (Metamorphic -> Magma) -->
-          <path d="M 540 580 Q 470 590 420 575" stroke="#ef4444" stroke-width="4" fill="none" marker-end="url(#arrRed)" class="flow-arrow"/>
-          <g transform="translate(495, 610)">
-            <rect x="-64" y="-14" width="128" height="28" rx="14" fill="#0f172a" fill-opacity="0.82" stroke="#ef4444" stroke-width="1.5"/>
-            <text x="0" y="5" text-anchor="middle" fill="#fecaca" font-family="Kanit" font-size="12.5" font-weight="600">การหลอมเหลว</text>
-          </g>
-        </svg>
-
-        <!-- ==================== OVERLAID INTERACTIVE DROP ZONES ==================== -->
-        <div class="relative z-10 w-full h-full grid grid-cols-1 sm:grid-cols-2 lg:block gap-3 p-3 lg:p-0">
-
-          <!-- ZONE 1: EXTRUSIVE IGNEOUS (On Volcano Lava Flow) -->
-          <div id="zone-extrusive"
-               data-zone="extrusive"
-               class="drop-zone-card lg:absolute lg:top-[17%] lg:left-[2%] lg:w-[27%] rounded-2xl border-2 border-orange-400/90 bg-slate-900/75 text-white p-2.5 shadow-xl">
-            <div class="flex items-center justify-between gap-1 mb-1.5 border-b border-orange-400/40 pb-1">
-              <div class="flex items-center gap-1.5">
-                <span class="text-base">🌋</span>
-                <span class="font-heading font-bold text-xs sm:text-sm text-orange-300">หินอัคนีพุ (Extrusive)</span>
-              </div>
-              <span class="text-[10px] bg-orange-500/30 border border-orange-400/50 px-1.5 py-0.5 rounded-full">0 / 4</span>
-            </div>
-            <p class="text-[10px] text-orange-100/85 mb-2 leading-tight">ลาวาเย็นตัวเร็วบนผิวโลก (เนื้อละเอียด/แก้ว/รูพรุน)</p>
-            <div class="zone-slots grid grid-cols-2 gap-1.5 min-h-[52px]"></div>
-          </div>
-
-          <!-- ZONE 2: INTRUSIVE IGNEOUS (Inside Crust / Cooling Pocket) -->
-          <div id="zone-intrusive"
-               data-zone="intrusive"
-               class="drop-zone-card lg:absolute lg:top-[52%] lg:left-[26%] lg:w-[22%] rounded-2xl border-2 border-amber-500/90 bg-slate-900/80 text-white p-2.5 shadow-xl">
-            <div class="flex items-center justify-between gap-1 mb-1.5 border-b border-amber-500/40 pb-1">
-              <div class="flex items-center gap-1.5">
-                <span class="text-base">🔥</span>
-                <span class="font-heading font-bold text-xs sm:text-sm text-amber-300">หินอัคนีแทรกซอน</span>
-              </div>
-              <span class="text-[10px] bg-amber-500/30 border border-amber-400/50 px-1.5 py-0.5 rounded-full">0 / 2</span>
-            </div>
-            <p class="text-[10px] text-amber-100/85 mb-2 leading-tight">แมกมาเย็นช้าใต้ผิวโลก (ผลึกหยาบใหญ่)</p>
-            <div class="zone-slots grid grid-cols-2 lg:grid-cols-1 gap-1.5 min-h-[52px]"></div>
-          </div>
-
-          <!-- ZONE 3: SEDIMENTARY (Ocean Layered Beds) -->
-          <div id="zone-sedimentary"
-               data-zone="sedimentary"
-               class="drop-zone-card lg:absolute lg:top-[48%] lg:right-[2%] lg:w-[30%] rounded-2xl border-2 border-yellow-400/90 bg-slate-900/78 text-white p-2.5 shadow-xl">
-            <div class="flex items-center justify-between gap-1 mb-1.5 border-b border-yellow-400/40 pb-1">
-              <div class="flex items-center gap-1.5">
-                <span class="text-base">🏜️</span>
-                <span class="font-heading font-bold text-xs sm:text-sm text-yellow-300">หินตะกอน (Sedimentary)</span>
-              </div>
-              <span class="text-[10px] bg-yellow-500/30 border border-yellow-400/50 px-1.5 py-0.5 rounded-full">0 / 4</span>
-            </div>
-            <p class="text-[10px] text-yellow-100/85 mb-2 leading-tight">แอ่งสะสมตะกอน แม่น้ำ &amp; ท้องทะเล</p>
-            <div class="zone-slots grid grid-cols-2 gap-1.5 min-h-[52px]"></div>
-          </div>
-
-          <!-- ZONE 4: METAMORPHIC (Deep Underground Heat & Pressure) -->
-          <div id="zone-metamorphic"
-               data-zone="metamorphic"
-               class="drop-zone-card lg:absolute lg:bottom-[4%] lg:left-[47%] lg:w-[31%] rounded-2xl border-2 border-purple-400/90 bg-slate-900/82 text-white p-2.5 shadow-xl">
-            <div class="flex items-center justify-between gap-1 mb-1.5 border-b border-purple-400/40 pb-1">
-              <div class="flex items-center gap-1.5">
-                <span class="text-base">💎</span>
-                <span class="font-heading font-bold text-xs sm:text-sm text-purple-300">หินแปร (Metamorphic)</span>
-              </div>
-              <span class="text-[10px] bg-purple-500/30 border border-purple-400/50 px-1.5 py-0.5 rounded-full">0 / 4</span>
-            </div>
-            <p class="text-[10px] text-purple-100/85 mb-2 leading-tight">ใต้เปลือกโลกลึก ความร้อนและแรงกดดันสูง</p>
-            <div class="zone-slots grid grid-cols-2 gap-1.5 min-h-[52px]"></div>
-          </div>
-
-        </div>
-      </div>
-    </section>
-
-    <!-- ==================== 3. FLOATING SMART HINT BOX ==================== -->
-    <section id="floatingHint" class="bg-gradient-to-r from-sky-900/90 to-indigo-900/90 border border-sky-400/60 rounded-2xl p-3 sm:p-4 text-white shadow-lg flex items-start gap-3">
-      <div class="w-9 h-9 rounded-xl bg-sky-400 text-slate-900 flex items-center justify-center text-lg font-bold shrink-0 shadow">
-        💡
-      </div>
-      <div class="flex-1 min-w-0">
-        <div class="flex items-center justify-between gap-2 flex-wrap">
-          <h3 id="hintTitle" class="font-heading font-bold text-sm sm:text-base text-sky-200">
-            คำใบ้แบบให้คิด (Smart Hint) — กดปุ่ม "?" บนการ์ดชื่อหิน
-          </h3>
-          <span class="text-[11px] bg-sky-400/20 text-sky-200 border border-sky-300/30 px-2 py-0.5 rounded-full">
-            ไม่เฉลยชื่อกลุ่มหินตรงๆ
+  <!-- ==================== STICKY PROGRESS BAR ==================== -->
+  <div class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-sm">
+    <div class="max-w-5xl mx-auto px-4 py-2.5">
+      <div class="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm font-heading">
+        <div class="flex items-center gap-3 sm:gap-5 flex-wrap">
+          <span class="text-slate-700 font-semibold">
+            ทำแล้ว: <span id="stat-answered" class="text-blue-700 font-bold text-base">0</span> / 50 ข้อ
+          </span>
+          <span class="text-emerald-700 font-semibold">
+            ✔ ถูก: <span id="stat-correct" class="font-bold text-base">0</span>
+          </span>
+          <span class="text-rose-600 font-semibold">
+            ✘ ผิด: <span id="stat-wrong" class="font-bold text-base">0</span>
           </span>
         </div>
-        <p id="hintText" class="text-xs sm:text-sm text-slate-100 mt-1 leading-relaxed">
-          คลิกปุ่ม <strong>?</strong> บนการ์ดหินแต่ละชนิด หรือเปิด <strong>"โหมดคำใบ้"</strong> เพื่อดูลักษณะเนื้อหิน สี และประโยชน์ใช้สอย แล้วลองวิเคราะห์ว่าหินก้อนนั้นควรอยู่ที่ตำแหน่งไหนในรูปภูเขาไฟครับ
-        </p>
-      </div>
-    </section>
-
-    <!-- ==================== 4. ROCK BANK DRAWER ==================== -->
-    <section class="bg-slate-800 border border-slate-600 rounded-2xl p-3.5 sm:p-4 shadow-xl">
-      <div class="flex items-center justify-between flex-wrap gap-2 mb-3">
         <div class="flex items-center gap-2">
-          <span class="text-lg">🪨</span>
-          <h2 class="font-heading text-sm sm:text-base font-bold text-white">คลังชื่อหิน (Rock Bank) — ลากขึ้นไปวางบนภูเขาไฟ</h2>
-          <span id="bankCount" class="text-xs font-heading font-semibold bg-slate-700 text-amber-300 border border-slate-500 px-2.5 py-0.5 rounded-full">
-            เหลือ 14 ชนิด
-          </span>
+          <button type="button" onclick="scrollToSummary()" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-medium transition cursor-pointer">
+            📖 สรุปเนื้อหา
+          </button>
+          <button type="button" onclick="showResultsDashboard(true)" class="px-3 py-1 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-sm transition cursor-pointer">
+            📊 สรุปผล &amp; วิเคราะห์จุดอ่อน
+          </button>
         </div>
-        <span class="text-xs text-slate-400">* มือถือ/แท็บเล็ต: แตะเลือกหิน แล้วแตะโซนบนแผนภาพ</span>
       </div>
-
-      <div id="rockBank" class="flex flex-wrap gap-2.5 min-h-[64px] p-3 bg-slate-900/70 rounded-xl border border-dashed border-slate-600">
-        <!-- Chips rendered by JS -->
+      <!-- Progress Bar -->
+      <div class="w-full h-2 bg-slate-200 rounded-full mt-2 overflow-hidden">
+        <div id="top-progress-bar" class="h-full bg-gradient-to-r from-blue-500 to-emerald-500 transition-all duration-300" style="width: 0%;"></div>
       </div>
-    </section>
+    </div>
+  </div>
 
-    <!-- ==================== 5. SUMMARY TABLE (SHOWN ON SHOW ANSWER / 100%) ==================== -->
-    <section id="summarySection" class="hidden bg-white rounded-2xl shadow-2xl border-2 border-emerald-400 p-4 sm:p-5 text-slate-800">
-      <div class="flex items-center justify-between border-b border-emerald-200 pb-2.5 mb-3 flex-wrap gap-2">
-        <div class="flex items-center gap-2">
-          <span class="text-2xl">🎓</span>
+  <!-- ==================== MAIN CONTENT ==================== -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-3 sm:px-4 py-6 space-y-6">
+
+    <!-- ==================== 2. COMPREHENSIVE SUMMARY SECTION ==================== -->
+    <section id="summary-section" class="bg-white rounded-2xl shadow-md border border-slate-200 overflow-hidden">
+      <div class="bg-gradient-to-r from-slate-800 to-slate-700 text-white px-5 py-3.5 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+          <span class="text-2xl">📚</span>
           <div>
-            <h2 class="font-heading text-base sm:text-lg font-bold text-emerald-900">สรุปจำแม่น: หินต้นกำเนิด → หินแปร (พระจอมเกล้าติวเตอร์)</h2>
-            <p class="text-xs text-slate-600">คู่หินออกสอบบ่อย + เทคนิคการจำทั้ง 3 กลุ่มหิน</p>
+            <h2 class="font-heading text-lg sm:text-xl font-bold">สรุปเข้มพิชิตข้อสอบ: วัฏจักรของหินและประเภทของหิน</h2>
+            <p class="text-xs text-slate-300">ทบทวนก่อนเริ่มทำข้อสอบ 50 ข้อ โดย พระจอมเกล้าติวเตอร์ (ครูตู่)</p>
+          </div>
+        </div>
+        <button id="toggle-summary-btn" type="button" onclick="toggleSummary()" class="font-heading text-xs sm:text-sm bg-white/15 hover:bg-white/25 border border-white/25 px-3 py-1.5 rounded-lg transition cursor-pointer shrink-0">
+          ย่อเนื้อหา ▲
+        </button>
+      </div>
+
+      <div id="summary-body" class="p-4 sm:p-6 space-y-5 text-sm sm:text-base leading-relaxed text-slate-700">
+        <!-- (a) ความหมายของวัฏจักรหิน -->
+        <div class="bg-sky-50 border-l-4 border-blue-600 p-4 rounded-r-xl">
+          <h3 class="font-heading font-bold text-base sm:text-lg text-blue-900 mb-1.5">
+            1. ความหมายของวัฏจักรของหิน (Rock Cycle)
+          </h3>
+          <p>
+            <strong>วัฏจักรของหิน</strong> คือ กระบวนการเปลี่ยนแปลงหมุนเวียนตามธรรมชาติของหินทั้ง 3 ประเภท ได้แก่ <strong>หินอัคนี หินตะกอน (หินชั้น) และหินแปร</strong> ซึ่งสามารถเปลี่ยนกลับไปกลับมาเป็นหินประเภทอื่นได้ตลอดเวลาอย่างไม่มีที่สิ้นสุด โดยอาศัยปัจจัยสำคัญทั้งจาก<strong>ภายในโลก</strong> (ความร้อนสูง ความดันสูง และการหลอมเหลวเป็นแมกมา) และ<strong>ภายนอกโลก</strong> (ลม น้ำ แสงแดด แรงโน้มถ่วง ทำให้เกิดการผุพัง กร่อน พัดพา ทับถม และแข็งตัวเป็นหิน) ทั้งนี้หินชนิดเดิมสามารถเปลี่ยนเป็นหินประเภทอื่นได้หลายเส้นทาง และสามารถกลับไปหลอมเหลวเป็นหินหนืด (แมกมา) เพื่อเริ่มต้นวัฏจักรใหม่ได้เสมอ
+          </p>
+        </div>
+
+        <!-- 3 Rock Types Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <!-- (b) หินอัคนี -->
+          <div class="bg-orange-50/80 border border-orange-200 rounded-xl p-4">
+            <h3 class="font-heading font-bold text-base text-orange-900 flex items-center gap-1.5 mb-2">
+              <span>🌋</span> 2. หินอัคนี (Igneous Rocks)
+            </h3>
+            <p class="text-xs sm:text-sm mb-2">
+              เกิดจากการ<strong>เย็นตัวและตกผลึก</strong>ของหินหนืด (Magma) ใต้ผิวโลก หรือลาวา (Lava) บนผิวโลก แบ่งเป็น 2 ชนิดตามตำแหน่งการเย็นตัว:
+            </p>
+            <ul class="space-y-2 text-xs sm:text-sm list-disc list-inside">
+              <li>
+                <strong>หินอัคนีแทรกซอน (Intrusive):</strong> แมกมาเย็นตัว<strong>ช้าๆ</strong> ใต้ผิวโลก ทำให้ผลึกแร่มีเวลาเจริญเติบโต จึงได้<strong>เนื้อหยาบ ผลึกขนาดใหญ่ มองเห็นชัดเจน</strong> แข็งแรงมาก เช่น <em>หินแกรนิต, หินแกบโบร, หินไดออไรต์</em>
+              </li>
+              <li>
+                <strong>หินอัคนีพุ / ภูเขาไฟ (Extrusive):</strong> ลาวาเย็นตัว<strong>เร็ว</strong> บนผิวโลก ได้<strong>เนื้อละเอียด</strong> หรือ<strong>เนื้อแก้ว</strong> หรือ<strong>มีรูพรุน</strong> เช่น <em>หินบะซอลต์</em> (สีดำ เนื้อละเอียด), <em>หินแอนดีไซต์</em>, <em>หินไรโอไลต์</em>, <em>หินออบซิเดียน</em> (เย็นตัวเร็วมากจนไม่มีผลึก เนื้อแก้วสีดำมันวาว), <em>หินพัมมิซ</em> (รูพรุนมาก <strong>ลอยน้ำได้</strong>) และ <em>หินสคอเรีย</em> (รูพรุนแต่เนื้อหนักกว่า <strong>จมน้ำ</strong>)
+              </li>
+            </ul>
+          </div>
+
+          <!-- (c) หินตะกอน -->
+          <div class="bg-amber-50/80 border border-amber-200 rounded-xl p-4">
+            <h3 class="font-heading font-bold text-base text-amber-900 flex items-center gap-1.5 mb-2">
+              <span>🏜️</span> 3. หินตะกอน / หินชั้น (Sedimentary)
+            </h3>
+            <p class="text-xs sm:text-sm mb-2">
+              เกิดจากกระบวนการต่อเนื่องตามลำดับ คือ <strong>การผุพัง (Weathering) → การกัดกร่อน (Erosion) → การพัดพา (Transportation) → การทับถม (Deposition) → การแข็งตัวเป็นหิน (Lithification)</strong> ซึ่งประกอบด้วยการอัดแน่น (Compaction) และการเชื่อมประสาน (Cementation) แบ่งเป็น:
+            </p>
+            <ul class="space-y-2 text-xs sm:text-sm list-disc list-inside">
+              <li>
+                <strong>หินตะกอนเนื้อเม็ด (Clastic):</strong> จำแนกตามขนาดตะกอน ได้แก่ <em>หินกรวดมน</em> (เม็ดใหญ่กลมมน), <em>หินทราย</em> (เม็ดทรายสากมือ) และ <em>หินดินดาน</em> (เนื้อละเอียดมาก แตกเป็นแผ่นบางได้)
+              </li>
+              <li>
+                <strong>หินตะกอนเคมี/ชีวเคมี (Chemical/Biochemical):</strong> เกิดจากการตกผลึกของสารละลายหรือการสะสมของซากสิ่งมีชีวิต เช่น <em>หินปูน</em> (ทำปฏิกิริยากับกรดเกิดฟองฟู่), <em>หินเชิร์ต</em> และ <em>หินเกลือ</em>
+              </li>
+              <li>
+                <strong>ลักษณะเด่นออกสอบบ่อย:</strong> มักเรียงตัวเป็นชั้นๆ และเป็นหินประเภทหลักที่<strong>พบซากดึกดำบรรพ์ (ฟอสซิล)</strong> เพราะการทับถมไม่ใช้ความร้อนสูงจนทำลายซากสิ่งมีชีวิต
+              </li>
+            </ul>
+          </div>
+
+          <!-- (d) หินแปร -->
+          <div class="bg-violet-50/80 border border-violet-200 rounded-xl p-4">
+            <h3 class="font-heading font-bold text-base text-violet-900 flex items-center gap-1.5 mb-2">
+              <span>💎</span> 4. หินแปร (Metamorphic Rocks)
+            </h3>
+            <p class="text-xs sm:text-sm mb-2">
+              เกิดจากหินเดิม (หินอัคนี หินตะกอน หรือหินแปรด้วยกันเอง) ได้รับ<strong>ความร้อนสูง ความดันสูง และปฏิกิริยาเคมีของสารละลาย</strong> ภายในเปลือกโลก โดยหิน<strong>ไม่หลอมเหลว</strong> แบ่งออกเป็น 2 กลุ่มตามเนื้อหิน:
+            </p>
+            <ul class="space-y-2 text-xs sm:text-sm list-disc list-inside">
+              <li>
+                <strong>หินแปรมีริ้วขนาน (Foliated):</strong> แร่เรียงตัวขนานกันเป็นแถบสีหรือแผ่นชัดเจน เนื่องจากได้รับความดันสูงในทิศทางเดียว เช่น <em>หินชนวน</em> (แตกเป็นแผ่นเรียบ), <em>หินชีสต์</em> (แวววาว มีเกล็ดแร่ไมกา) และ <em>หินไนส์</em> (มีแถบสีเข้มสลับสีอ่อนชัดเจน)
+              </li>
+              <li>
+                <strong>หินแปรไม่มีริ้วขนาน (Non-foliated):</strong> ผลึกแร่เกาะตัวประสานกันแน่น ไม่เรียงตัวเป็นริ้ว เช่น <em>หินอ่อน</em> (เนื้อแน่นเงางาม ทำปฏิกิริยากับกรดได้) และ <em>หินควอร์ตไซต์</em> (แข็งมาก ขีดกระจกเป็นรอยได้)
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- (e) Table + (f) Memory Tricks -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+          <div class="lg:col-span-6 overflow-x-auto">
+            <h3 class="font-heading font-bold text-sm sm:text-base text-slate-800 mb-2">
+              5. ตารางจับคู่ หินต้นกำเนิด → หินแปร (ออกสอบทุกปี!)
+            </h3>
+            <table class="w-full text-xs sm:text-sm border-collapse bg-white rounded-xl overflow-hidden shadow-sm border border-slate-200">
+              <thead class="bg-violet-700 text-white font-heading">
+                <tr>
+                  <th class="px-3 py-2 text-left">หินต้นกำเนิด (Parent Rock)</th>
+                  <th class="px-3 py-2 text-center">→</th>
+                  <th class="px-3 py-2 text-left">หินแปรที่ได้</th>
+                  <th class="px-3 py-2 text-left">ลักษณะเนื้อหิน</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200">
+                <tr class="hover:bg-violet-50/50">
+                  <td class="px-3 py-2 font-medium">หินแกรนิต (อัคนี)</td>
+                  <td class="px-3 py-2 text-center text-violet-600 font-bold">→</td>
+                  <td class="px-3 py-2 font-bold text-violet-900">หินไนส์</td>
+                  <td class="px-3 py-2">มีริ้วขนานแถบเข้ม-อ่อน</td>
+                </tr>
+                <tr class="hover:bg-violet-50/50">
+                  <td class="px-3 py-2 font-medium">หินดินดาน (ตะกอน)</td>
+                  <td class="px-3 py-2 text-center text-violet-600 font-bold">→</td>
+                  <td class="px-3 py-2 font-bold text-violet-900">หินชนวน → หินชีสต์</td>
+                  <td class="px-3 py-2">มีริ้วขนานเป็นแผ่น</td>
+                </tr>
+                <tr class="hover:bg-violet-50/50">
+                  <td class="px-3 py-2 font-medium">หินปูน (ตะกอน)</td>
+                  <td class="px-3 py-2 text-center text-violet-600 font-bold">→</td>
+                  <td class="px-3 py-2 font-bold text-violet-900">หินอ่อน</td>
+                  <td class="px-3 py-2">ไม่มีริ้วขนาน (ทำปฏิกิริยากรด)</td>
+                </tr>
+                <tr class="hover:bg-violet-50/50">
+                  <td class="px-3 py-2 font-medium">หินทราย (ตะกอน)</td>
+                  <td class="px-3 py-2 text-center text-violet-600 font-bold">→</td>
+                  <td class="px-3 py-2 font-bold text-violet-900">หินควอร์ตไซต์</td>
+                  <td class="px-3 py-2">ไม่มีริ้วขนาน (แข็งมาก)</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="lg:col-span-6 bg-amber-50 border border-amber-300 rounded-xl p-4 flex flex-col justify-between">
+            <div>
+              <h3 class="font-heading font-bold text-sm sm:text-base text-amber-950 mb-2 flex items-center gap-1.5">
+                <span>🧠</span> 6. เทคนิคการจำพิชิตข้อสอบเข้า ม.1 (ครูตู่แนะนำ)
+              </h3>
+              <ul class="space-y-1.5 text-xs sm:text-sm text-amber-950">
+                <li>• <strong>จำหินอัคนี:</strong> ท่องว่า <em>"แทรกซอน-ช้า-หยาบ / พุ-เร็ว-ละเอียด"</em> (เย็นเร็วจัด = ออบซิเดียนเนื้อแก้ว, ฟองแก๊สเยอะ = พัมมิซลอยน้ำได้ / สคอเรียจมน้ำ)</li>
+                <li>• <strong>จำคู่หินแปร:</strong> ท่องเป็นจังหวะ <em>"ดินดาน-ชนวน-ชีสต์ / ทราย-ควอร์ต / ปูน-อ่อน / แกรนิต-ไนส์"</em></li>
+                <li>• <strong>ฟอสซิล (ซากดึกดำบรรพ์):</strong> จำไว้เลยว่าพบใน <strong>หินตะกอน (หินชั้น)</strong> เป็นหลัก โดยเฉพาะหินดินดาน หินทราย และหินปูน</li>
+                <li>• <strong>จุดหลอกในข้อสอบ:</strong> หินแปร<strong>ไม่เคยหลอมเหลว</strong> ถ้าหลอมเหลวจะกลายเป็นแมกมาแล้วกลายเป็นหินอัคนีเมื่อเย็นตัว</li>
+              </ul>
+            </div>
+            <div class="mt-3 pt-2 border-t border-amber-200 text-xs text-amber-900 font-medium">
+              💡 <strong>วิธีคิดวิเคราะห์:</strong> อ่านโจทย์ให้เจอ "คีย์เวิร์ด" เช่น เย็นช้า/เร็ว, เป็นชั้น/ฟอสซิล, ความร้อนความดันสูง, หรือริ้วขนาน จะตัดช้อยส์ได้ทันที!
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 3. ALL 50 QUESTIONS CONTAINER ==================== -->
+    <div id="questions-container" class="space-y-8">
+      <!-- Categories and 50 questions are injected by JavaScript -->
+    </div>
+
+    <!-- ==================== 4. RESULTS & WEAKNESS ANALYSIS DASHBOARD ==================== -->
+    <section id="results-section" class="bg-white rounded-2xl shadow-lg border-2 border-blue-200 p-5 sm:p-7 space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200 pb-4">
+        <div>
+          <h2 class="font-heading text-xl sm:text-2xl font-bold text-[#0f2942] flex items-center gap-2">
+            <span>📊</span> สรุปผลคะแนนและวิเคราะห์จุดอ่อนรายหมวด
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-600">ระบบวิเคราะห์จุดแข็ง-จุดอ่อนอัตโนมัติ แยกตามหัวข้อที่ออกสอบเข้า ม.1</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" onclick="showResultsDashboard(false)" class="font-heading font-semibold text-xs sm:text-sm px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white shadow transition cursor-pointer">
+            สรุปผลคะแนนและวิเคราะห์จุดอ่อน
+          </button>
+          <button type="button" onclick="resetExam()" class="font-heading font-medium text-xs sm:text-sm px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-rose-50 hover:text-rose-700 hover:border-rose-300 border border-slate-300 text-slate-700 transition cursor-pointer">
+            🔄 ทำข้อสอบใหม่อีกครั้ง (รีเซ็ต)
+          </button>
+        </div>
+      </div>
+
+      <!-- Score Summary Cards -->
+      <div id="results-content" class="hidden space-y-6 fade-in">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div class="bg-gradient-to-br from-[#0f2942] to-[#1e40af] text-white rounded-2xl p-5 text-center shadow">
+            <div class="text-xs sm:text-sm text-sky-200 font-heading">คะแนนรวมของคุณ</div>
+            <div id="res-total-score" class="text-4xl sm:text-5xl font-heading font-bold my-1">0 / 50</div>
+            <div id="res-answered-note" class="text-xs text-sky-200">ตอบแล้ว 0 ข้อ</div>
+          </div>
+          <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-5 text-center flex flex-col justify-center">
+            <div class="text-xs sm:text-sm text-emerald-800 font-heading">คิดเป็นร้อยละ</div>
+            <div id="res-percent" class="text-4xl sm:text-5xl font-heading font-bold text-emerald-700 my-1">0%</div>
+            <div class="text-xs text-emerald-700">เกณฑ์ผ่านแข่งขันสูง: 75% ขึ้นไป</div>
+          </div>
+          <div class="bg-amber-50 border border-amber-200 rounded-2xl p-5 text-center flex flex-col justify-center">
+            <div class="text-xs sm:text-sm text-amber-800 font-heading">ระดับผลการประเมิน</div>
+            <div id="res-grade" class="text-2xl sm:text-3xl font-heading font-bold text-amber-700 my-1">-</div>
+            <div id="res-grade-desc" class="text-xs text-amber-800">กรุณาทำข้อสอบให้ครบเพื่อประเมินผลแม่นยำ</div>
+          </div>
+        </div>
+
+        <!-- Category Breakdown -->
+        <div>
+          <h3 class="font-heading font-bold text-base sm:text-lg text-slate-800 mb-3">
+            ผลการวิเคราะห์แยกรายหมวดหมู่ทั้ง 4 หมวด
+          </h3>
+          <div id="category-breakdown" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <!-- Injected by JS -->
+          </div>
+        </div>
+
+        <!-- Personalized Recommendations -->
+        <div id="weakness-advice" class="rounded-2xl bg-slate-50 border border-slate-200 p-4 sm:p-5">
+          <h3 class="font-heading font-bold text-base text-slate-800 mb-2 flex items-center gap-2">
+            <span>🎯</span> คำแนะนำการทบทวนจากครูตู่ (พระจอมเกล้าติวเตอร์)
+          </h3>
+          <div id="advice-list" class="space-y-2 text-xs sm:text-sm text-slate-700 leading-relaxed">
+            <!-- Injected by JS -->
           </div>
         </div>
       </div>
 
-      <div class="overflow-x-auto">
-        <table class="w-full text-xs sm:text-sm border-collapse rounded-xl overflow-hidden">
-          <thead>
-            <tr class="bg-slate-800 text-white font-heading">
-              <th class="p-2.5 text-left">หินต้นกำเนิด (Parent Rock)</th>
-              <th class="p-2.5 text-center">กระบวนการ</th>
-              <th class="p-2.5 text-left">หินแปรที่เกิดขึ้น (Metamorphic)</th>
-              <th class="p-2.5 text-left">จุดสังเกตจำง่าย</th>
-            </tr>
-          </thead>
-          <tbody class="divide-y divide-slate-200">
-            <tr class="bg-purple-50/50">
-              <td class="p-2.5 font-semibold">หินดินดาน (Shale)</td>
-              <td class="p-2.5 text-center text-purple-700 font-bold">ความร้อน+ความดัน →</td>
-              <td class="p-2.5 font-bold text-purple-900">หินชนวน (Slate)</td>
-              <td class="p-2.5">มีริ้วขนาน แซะเป็นแผ่นเรียบ มุงหลังคา/กระดานดำ</td>
-            </tr>
-            <tr>
-              <td class="p-2.5 font-semibold">หินแกรนิต (Granite)</td>
-              <td class="p-2.5 text-center text-purple-700 font-bold">ความร้อน+ความดันสูงมาก →</td>
-              <td class="p-2.5 font-bold text-purple-900">หินไนส์ (Gneiss)</td>
-              <td class="p-2.5">ลายแถบสีเข้มสลับสีอ่อนชัดเจน</td>
-            </tr>
-            <tr class="bg-purple-50/50">
-              <td class="p-2.5 font-semibold">หินปูน (Limestone)</td>
-              <td class="p-2.5 text-center text-purple-700 font-bold">ความร้อน+ความดัน →</td>
-              <td class="p-2.5 font-bold text-purple-900">หินอ่อน (Marble)</td>
-              <td class="p-2.5">ไม่มีริ้วขนาน เนื้อแน่นเงางาม ทำประติมากรรม</td>
-            </tr>
-            <tr>
-              <td class="p-2.5 font-semibold">หินทราย (Sandstone)</td>
-              <td class="p-2.5 text-center text-purple-700 font-bold">ความร้อน+ความดัน →</td>
-              <td class="p-2.5 font-bold text-purple-900">หินควอร์ตไซต์ (Quartzite)</td>
-              <td class="p-2.5">ไม่มีริ้วขนาน แข็งมาก ขีดกระจกเป็นรอยได้</td>
-            </tr>
-          </tbody>
-        </table>
+      <!-- Placeholder before clicking button -->
+      <div id="results-placeholder" class="text-center py-6 text-slate-500 text-sm">
+        ทำข้อสอบเสร็จแล้ว (หรือทำไปบางส่วน) กดปุ่ม <strong>"สรุปผลคะแนนและวิเคราะห์จุดอ่อน"</strong> ด้านบนเพื่อดูคะแนนและคำแนะนำเฉพาะจุดได้เลยครับ
       </div>
     </section>
 
   </main>
 
-  <footer class="bg-slate-950 text-slate-400 text-center py-2.5 text-xs border-t border-slate-800">
-    © 2027 <strong class="text-amber-400">พระจอมเกล้าติวเตอร์</strong> — สื่อการเรียนรู้ Interactive เรื่องวัฏจักรของหิน (Rock Cycle)
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="bg-[#0f2942] text-slate-300 py-5 mt-8">
+    <div class="max-w-5xl mx-auto px-4 text-center space-y-1">
+      <div class="font-heading font-bold text-white text-base">สถาบันกวดวิชา พระจอมเกล้าติวเตอร์ (ครูตู่)</div>
+      <p class="text-xs text-sky-200/80">ข้อสอบเข้า ม.1 ออนไลน์ เรื่อง วัฏจักรของหิน (50 ข้อ) — ออกแบบเพื่อการเรียนรู้และเตรียมสอบวิทยาศาสตร์ ป.6 เข้า ม.1</p>
+    </div>
   </footer>
 
-  <!-- ==================== VANILLA JS LOGIC ==================== -->
+  <!-- ==================== JAVASCRIPT: DATA & LOGIC ==================== -->
   <script>
-    // 1. All 14 Rocks mapped to their exact geological zone
-    const ROCKS = [
-      // Extrusive Igneous (4)
-      { id: 'basalt', name: 'หินบะซอลต์', en: 'Basalt', zone: 'extrusive', hint: 'สีดำหรือเทาเข้ม เนื้อละเอียดแน่นแข็ง มักพบตามพื้นมหาสมุทรหรือลานภูเขาไฟเก่า เย็นตัวเร็วมากเมื่อโผล่พ้นดิน' },
-      { id: 'andesite', name: 'หินแอนดีไซต์', en: 'Andesite', zone: 'extrusive', hint: 'สีเทาปานกลาง เนื้อละเอียด มีจุดผลึกแร่เล็กๆ กระจายอยู่ พบตามแนวภูเขาไฟที่ปะทุบนทวีป' },
-      { id: 'obsidian', name: 'หินออบซิเดียน', en: 'Obsidian', zone: 'extrusive', hint: 'สีดำมันวาวคล้ายแก้วหรือกระจก แตกเป็นรอยโค้งคม ไม่มีผลึกเลยเพราะเย็นตัวเร็วฉับพลันกลางอากาศ' },
-      { id: 'pumice', name: 'หินพัมมิซ', en: 'Pumice', zone: 'extrusive', hint: 'มีรูพรุนเต็มก้อน น้ำหนักเบาจนลอยน้ำได้! เกิดจากฟองแก๊สที่หนีไม่ทันตอนของเหลวร้อนพุ่งขึ้นมา' },
-      // Intrusive Igneous (2)
-      { id: 'granite', name: 'หินแกรนิต', en: 'Granite', zone: 'intrusive', hint: 'ผลึกแร่ขนาดใหญ่เห็นชัดเป็นจุดขาว-ดำ-เทา แข็งแรงมาก นิยมทำท็อปเคาน์เตอร์ครัว เพราะค่อยๆ เย็นตัวลึกใต้ดิน' },
-      { id: 'gabbro', name: 'หินแกบโบร', en: 'Gabbro', zone: 'intrusive', hint: 'สีเข้มเกือบดำคล้ายหินบะซอลต์ แต่มีผลึกหยาบกว่ามากเพราะแข็งตัวอยู่ลึกใต้เปลือกโลก ไม่ได้พุ่งออกมา' },
-      // Sedimentary (4)
-      { id: 'conglomerate', name: 'หินกรวดมน', en: 'Conglomerate', zone: 'sedimentary', hint: 'ประกอบด้วยก้อนกรวดกลมมนขนาดใหญ่หลายก้อนเชื่อมติดกันด้วยดินทราย เหมือนคอนกรีตตามลำธาร' },
-      { id: 'sandstone', name: 'หินทราย', en: 'Sandstone', zone: 'sedimentary', hint: 'จับแล้วรู้สึกสากมือ ประกอบด้วยเม็ดขนาดเล็กอัดแน่นกัน บางครั้งเห็นเป็นชั้นๆ ตามแนวชายฝั่งหรือท้องน้ำ' },
-      { id: 'shale', name: 'หินดินดาน', en: 'Shale', zone: 'sedimentary', hint: 'เนื้อละเอียดมาก แตกเป็นแผ่นบางๆ ได้ง่าย มักพบฟอสซิลซากพืชหรือสัตว์โบราณแทรกอยู่ด้านใน' },
-      { id: 'limestone', name: 'หินปูน', en: 'Limestone', zone: 'sedimentary', hint: 'หยดกรดแล้วเกิดฟองแก๊สฟู่ มักเกิดจากซากเปลือกหอย ปะการัง หรือแคลเซียมคาร์บอเนตที่สะสมตัวในท้องทะเล' },
-      // Metamorphic (4)
-      { id: 'slate', name: 'หินชนวน', en: 'Slate', zone: 'metamorphic', hint: 'สีเทาเข้ม เนื้อละเอียด แซะเป็นแผ่นเรียบบางๆ ได้ นิยมใช้ทำกระดานดำหรือมุงหลังคา เกิดจากแรงบีบอัดใต้ดินลึก' },
-      { id: 'marble', name: 'หินอ่อน', en: 'Marble', zone: 'metamorphic', hint: 'สีขาวหรือมีลวดลายสวยงาม เนื้อแน่นเงางาม นิยมใช้แกะสลักและตกแต่งอาคาร เปลี่ยนสภาพมาจากหินที่ทำปฏิกิริยากับกรดได้' },
-      { id: 'quartzite', name: 'หินควอร์ตไซต์', en: 'Quartzite', zone: 'metamorphic', hint: 'แข็งมากจนขีดกระจกเป็นรอยได้ เนื้อแน่นเชื่อมเป็นเนื้อเดียวกัน เปลี่ยนสภาพมาจากหินที่สัมผัสแล้วสากมือ' },
-      { id: 'gneiss', name: 'หินไนส์', en: 'Gneiss', zone: 'metamorphic', hint: 'มีแถบสีเข้มและสีอ่อนสลับกันเป็นริ้วลายชัดเจน เกิดจากความร้อนและความดันสูงมากในระดับลึกใต้เปลือกโลก' }
+    // 1. CATEGORIES DEFINITION
+    const CATEGORIES = [
+      {
+        id: 'igneous',
+        title: 'หมวดที่ 1: หินอัคนีและกระบวนการเกิด',
+        subtitle: 'หินอัคนีแทรกซอน, หินอัคนีพุ, อัตราการเย็นตัว และขนาดผลึกแร่',
+        total: 13,
+        color: 'orange',
+        badgeBg: 'bg-orange-100 text-orange-800 border-orange-200',
+        headerBg: 'from-orange-600 to-amber-600',
+        adviceWeak: 'ควรทบทวนหลักการ "แทรกซอน-เย็นช้า-เนื้อหยาบ (แกรนิต/แกบโบร/ไดออไรต์)" กับ "พุ-เย็นเร็ว-เนื้อละเอียด/แก้ว/รูพรุน (บะซอลต์/ออบซิเดียน/พัมมิซ/สคอเรีย)" ให้แม่นยำ'
+      },
+      {
+        id: 'sedimentary',
+        title: 'หมวดที่ 2: หินตะกอน ซากดึกดำบรรพ์ และแหล่งกำเนิด',
+        subtitle: 'กระบวนการผุพัง-ทับถม-แข็งตัว, เนื้อเม็ด, เคมี/ชีวเคมี และฟอสซิล',
+        total: 13,
+        color: 'amber',
+        badgeBg: 'bg-amber-100 text-amber-800 border-amber-200',
+        headerBg: 'from-amber-600 to-yellow-600',
+        adviceWeak: 'ควรทบทวนลำดับการเกิดหินตะกอน (ผุพัง→กร่อน→พัดพา→ทับถม→แข็งตัว) การจำแนกขนาดเม็ดตะกอน (กรวดมน→ทราย→ดินดาน) หินปูนกับกรด และเหตุผลที่ฟอสซิลพบในหินตะกอน'
+      },
+      {
+        id: 'metamorphic',
+        title: 'หมวดที่ 3: หินแปรและคู่หินต้นกำเนิด',
+        subtitle: 'การแปรสภาพด้วยความร้อน-ความดัน, ริ้วขนาน และคู่หินต้นกำเนิด→หินแปร',
+        total: 12,
+        color: 'violet',
+        badgeBg: 'bg-violet-100 text-violet-800 border-violet-200',
+        headerBg: 'from-violet-700 to-purple-600',
+        adviceWeak: 'ควรท่องตารางคู่หินต้นกำเนิด→หินแปรให้ขึ้นใจ (แกรนิต→ไนส์, ดินดาน→ชนวน→ชีสต์, ปูน→อ่อน, ทราย→ควอร์ตไซต์) และแยกกลุ่มมีริ้วขนาน vs ไม่มีริ้วขนานให้ได้'
+      },
+      {
+        id: 'cycle',
+        title: 'หมวดที่ 4: วัฏจักรหินและประโยชน์ของหินในชีวิตประจำวัน',
+        subtitle: 'ความเชื่อมโยงของวัฏจักรหิน การเปลี่ยนแปลงสถานะ และการนำหินไปใช้ประโยชน์',
+        total: 12,
+        color: 'blue',
+        badgeBg: 'bg-blue-100 text-blue-800 border-blue-200',
+        headerBg: 'from-[#0f2942] to-blue-700',
+        adviceWeak: 'ควรฝึกดูแผนภาพวัฏจักรหินและเชื่อมโยงการนำหินไปใช้ประโยชน์ในชีวิตประจำวัน เช่น หินแกรนิต (ก่อสร้าง/ท็อปครัว), หินอ่อน (แกะสลัก), หินปูน (ผลิตปูนซีเมนต์), หินชนวน (มุงหลังคา/กระดานดำ)'
+      }
     ];
 
-    const ZONE_LIMITS = {
-      extrusive: 4,
-      intrusive: 2,
-      sedimentary: 4,
-      metamorphic: 4
-    };
+    // 2. ALL 50 MULTIPLE-CHOICE QUESTIONS (accurate M.1 entrance exam level)
+    const QUESTIONS = [
+      // ==================== CATEGORY 1: หินอัคนีและกระบวนการเกิด (13 ข้อ) ====================
+      {
+        id: 1, cat: 'igneous',
+        q: 'หินอัคนีชนิดใดต่อไปนี้เกิดจากการเย็นตัวของแมกมาอย่างช้าๆ ใต้เปลือกโลก ทำให้มีผลึกแร่ขนาดใหญ่และเนื้อหยาบ?',
+        choices: ['ก. หินบะซอลต์', 'ข. หินแกรนิต', 'ค. หินออบซิเดียน', 'ง. หินพัมมิซ'],
+        ans: 1,
+        exp: 'หินแกรนิตเป็นหินอัคนีแทรกซอน (Intrusive) เกิดจากแมกมาเย็นตัวช้าๆ ใต้ผิวโลก จึงมีเวลาให้ผลึกแร่เจริญเติบโตเป็นผลึกใหญ่และเนื้อหยาบ ส่วนบะซอลต์ ออบซิเดียน และพัมมิซเป็นหินอัคนีพุที่เย็นตัวเร็วบนผิวโลก'
+      },
+      {
+        id: 2, cat: 'igneous',
+        q: 'ข้อใดกล่าวถึงความแตกต่างระหว่าง "แมกมา (Magma)" และ "ลาวา (Lava)" ได้ถูกต้องที่สุด?',
+        choices: [
+          'ก. แมกมาเย็นตัวเร็วกว่าลาวาเสมอ',
+          'ข. แมกมาอยู่ใต้ผิวโลก ส่วนลาวาคือหินหนืดที่ปะทุขึ้นมาบนผิวโลก',
+          'ค. แมกมามีองค์ประกอบเป็นโลหะล้วน ส่วนลาวาเป็นหินตะกอนหลอมเหลว',
+          'ง. ลาวาทำให้เกิดหินเนื้อหยาบ ส่วนแมกมาทำให้เกิดหินเนื้อแก้ว'
+        ],
+        ans: 1,
+        exp: 'แมกมา (Magma) คือหินหนืดร้อนที่อยู่ใต้เปลือกโลก เมื่อปะทุหรือไหลออกมาสู่ผิวโลกจะเรียกว่า ลาวา (Lava) ซึ่งจะเย็นตัวเร็วกว่าและกลายเป็นหินอัคนีพุ'
+      },
+      {
+        id: 3, cat: 'igneous',
+        q: 'หินชนิดใดมีลักษณะสีดำมันวาวคล้ายแก้ว ไม่มีผลึกแร่ และมีรอยแตกโค้งเว้าเป็นขอบคม?',
+        choices: ['ก. หินออบซิเดียน', 'ข. หินบะซอลต์', 'ค. หินแกบโบร', 'ง. หินแอนดีไซต์'],
+        ans: 0,
+        exp: 'หินออบซิเดียน (Obsidian) หรือหินแก้วภูเขาไฟ เกิดจากการที่ลาวาเย็นตัวลงอย่างรวดเร็วมากบนผิวโลก จนอะตอมของแร่ไม่มีเวลาจัดเรียงตัวเป็นผลึก จึงมีเนื้อแก้วสีดำมันวาว'
+      },
+      {
+        id: 4, cat: 'igneous',
+        q: 'เหตุใดหินพัมมิซ (Pumice) จึงสามารถลอยน้ำได้?',
+        choices: [
+          'ก. เพราะมีองค์ประกอบของน้ำมันแทรกอยู่',
+          'ข. เพราะเย็นตัวช้าๆ ใต้ท้องทะเล',
+          'ค. เพราะมีรูพรุนขนาดเล็กจำนวนมากจากฟองแก๊ส ทำให้ความหนาแน่นน้อยกว่าน้ำ',
+          'ง. เพราะเป็นหินตะกอนที่มีเปลือกหอยเบาๆ ผสมอยู่'
+        ],
+        ans: 2,
+        exp: 'ขณะลาวาเย็นตัวเร็ว ฟองแก๊สที่อยู่ในลาวาพยายามหนีออกแต่ถูกกักไว้ ทำให้หินพัมมิซมีรูพรุนมากทั่วทั้งก้อน จึงมีความหนาแน่นน้อยกว่าน้ำและลอยน้ำได้'
+      },
+      {
+        id: 5, cat: 'igneous',
+        q: 'หินสคอเรีย (Scoria) และหินพัมมิซ (Pumice) มีลักษณะที่เหมือนกันคือมีรูพรุน แต่แตกต่างกันอย่างไร?',
+        choices: [
+          'ก. หินสคอเรียสีเข้มกว่า เนื้อหนักกว่า และจมน้ำ ส่วนหินพัมมิซสีอ่อนกว่าและลอยน้ำได้',
+          'ข. หินสคอเรียเป็นหินตะกอน ส่วนหินพัมมิซเป็นหินอัคนี',
+          'ค. หินสคอเรียมีผลึกขนาดใหญ่มาก ส่วนหินพัมมิซไม่มีรูพรุน',
+          'ง. หินสคอเรียลอยน้ำได้ ส่วนหินพัมมิซจมน้ำ'
+        ],
+        ans: 0,
+        exp: 'ทั้งคู่เป็นหินอัคนีพุที่มีรูพรุน แต่หินพัมมิซสีอ่อนกว่า มีรูพรุนละเอียดกว่าและลอยน้ำได้ ส่วนหินสคอเรียสีเข้ม (น้ำตาลแดง/ดำ) มีแร่สีเข้มและผนังรูพรุนหนากว่า จึงมีความหนาแน่นมากกว่าน้ำและจมน้ำ'
+      },
+      {
+        id: 6, cat: 'igneous',
+        q: 'ถ้าเรียงลำดับหินอัคนีจาก "เย็นตัวเร็วที่สุด" ไป "เย็นตัวช้าที่สุด" ข้อใดถูกต้อง?',
+        choices: [
+          'ก. หินแกรนิต → หินบะซอลต์ → หินออบซิเดียน',
+          'ข. หินออบซิเดียน → หินบะซอลต์ → หินแกรนิต',
+          'ค. หินบะซอลต์ → หินแกรนิต → หินออบซิเดียน',
+          'ง. หินแกบโบร → หินไดออไรต์ → หินพัมมิซ'
+        ],
+        ans: 1,
+        exp: 'ออบซิเดียนเย็นตัวเร็วที่สุด (เนื้อแก้วไม่มีผลึก) → บะซอลต์เย็นตัวเร็ว (เนื้อละเอียด) → แกรนิตเย็นตัวช้าที่สุดใต้ผิวโลก (เนื้อหยาบผลึกใหญ่)'
+      },
+      {
+        id: 7, cat: 'igneous',
+        q: 'หินอัคนีแทรกซอนที่มีสีเข้มและมีองค์ประกอบแร่คล้ายกับหินบะซอลต์ แต่มีผลึกหยาบกว่าคือหินชนิดใด?',
+        choices: ['ก. หินไรโอไลต์', 'ข. หินแกบโบร', 'ค. หินแอนดีไซต์', 'ง. หินพัมมิซ'],
+        ans: 1,
+        exp: 'หินแกบโบร (Gabbro) มีองค์ประกอบแร่สีเข้มเหมือนหินบะซอลต์ แต่เย็นตัวช้าใต้ผิวโลกจึงมีเนื้อหยาบ ส่วนบะซอลต์เย็นตัวเร็วบนผิวโลกจึงมีเนื้อละเอียด'
+      },
+      {
+        id: 8, cat: 'igneous',
+        q: 'ข้อใดจัดเป็นกลุ่มของ "หินอัคนีพุ (Extrusive Igneous Rocks)" ทั้งหมด?',
+        choices: [
+          'ก. แกรนิต, แกบโบร, ไดออไรต์',
+          'ข. บะซอลต์, แอนดีไซต์, ไรโอไลต์',
+          'ค. แกรนิต, บะซอลต์, ออบซิเดียน',
+          'ง. ไดออไรต์, พัมมิซ, สคอเรีย'
+        ],
+        ans: 1,
+        exp: 'บะซอลต์ แอนดีไซต์ และไรโอไลต์ ล้วนเป็นหินอัคนีพุที่เย็นตัวบนผิวโลก ส่วนแกรนิต แกบโบร และไดออไรต์ เป็นหินอัคนีแทรกซอน'
+      },
+      {
+        id: 9, cat: 'igneous',
+        q: 'ปัจจัยสำคัญที่สุดที่ควบคุม "ขนาดของผลึกแร่" ในหินอัคนีคือข้อใด?',
+        choices: [
+          'ก. ปริมาณแสงแดดที่ส่องถึง',
+          'ข. อัตราเร็วในการเย็นตัวของแมกมาหรือลาวา',
+          'ค. ปริมาณซากพืชซากสัตว์ในบริเวณนั้น',
+          'ง. ความสูงของภูเขาจากระดับน้ำทะเลปานกลาง'
+        ],
+        ans: 1,
+        exp: 'อัตราการเย็นตัวเป็นตัวกำหนดขนาดผลึก ถ้าเย็นช้า (ใต้ดิน) อะตอมมีเวลาเรียงตัวนานได้ผลึกใหญ่ ถ้าเย็นเร็ว (ผิวโลก) ผลึกจะมีขนาดเล็กหรือไม่มีผลึกเลย'
+      },
+      {
+        id: 10, cat: 'igneous',
+        q: 'หินไดออไรต์ (Diorite) จัดเป็นหินอัคนีประเภทใด และมีลักษณะเนื้อหินอย่างไร?',
+        choices: [
+          'ก. หินอัคนีแทรกซอน เนื้อหยาบ',
+          'ข. หินอัคนีพุ เนื้อละเอียด',
+          'ค. หินอัคนีพุ เนื้อแก้ว',
+          'ง. หินอัคนีแทรกซอน เนื้อมีรูพรุน'
+        ],
+        ans: 0,
+        exp: 'หินไดออไรต์เป็นหินอัคนีแทรกซอนที่มีสีปานกลาง (ลายเกลือพริกไทย ขาวสลับดำ) เกิดใต้ผิวโลกจึงมีเนื้อหยาบ'
+      },
+      {
+        id: 11, cat: 'igneous',
+        q: 'เสาหินบะซอลต์ที่สวยงาม เช่น ที่จังหวัดบุรีรัมย์หรือศรีสะเกษ จัดเป็นหินที่เกิดจากกระบวนการใด?',
+        choices: [
+          'ก. การทับถมของตะกอนดินในแม่น้ำ',
+          'ข. การแปรสภาพของหินปูนด้วยความดันสูง',
+          'ค. การเย็นตัวและหดตัวของลาวาบนผิวโลก',
+          'ง. การกัดเซาะของน้ำทะเลเป็นเวลานาน'
+        ],
+        ans: 2,
+        exp: 'หินบะซอลต์เป็นหินอัคนีพุ เมื่อลาวาไหลออกมาและเย็นตัวหดตัวอย่างรวดเร็ว จะเกิดรอยแตกเป็นแท่งเสาเหลี่ยม (Columnar Jointing) ได้สวยงาม'
+      },
+      {
+        id: 12, cat: 'igneous',
+        q: 'ข้อใดเป็นหินอัคนีที่มีสีอ่อน เนื้อละเอียด และมีองค์ประกอบแร่เหมือนหินแกรนิต?',
+        choices: ['ก. หินไรโอไลต์', 'ข. หินบะซอลต์', 'ค. หินแกบโบร', 'ง. หินสคอเรีย'],
+        ans: 0,
+        exp: 'หินไรโอไลต์ (Rhyolite) มีองค์ประกอบแร่สีอ่อน (ซิลิกาสูง) เหมือนหินแกรนิต แต่เป็นหินอัคนีพุที่เย็นตัวเร็วบนผิวโลกจึงมีเนื้อละเอียด'
+      },
+      {
+        id: 13, cat: 'igneous',
+        q: 'เพราะเหตุใดเราจึงแทบไม่พบซากดึกดำบรรพ์ (ฟอสซิล) ในหินอัคนี?',
+        choices: [
+          'ก. เพราะหินอัคนีอยู่ลึกเกินกว่าสิ่งมีชีวิตจะลงไปได้',
+          'ข. เพราะความร้อนสูงมากของแมกมาหรือลาวาจะเผาทำลายซากสิ่งมีชีวิตจนหมด',
+          'ค. เพราะหินอัคนีมีเนื้อนิ่มเกินไปที่จะเก็บรักษาซากได้',
+          'ง. เพราะหินอัคนีละลายน้ำได้ง่าย'
+        ],
+        ans: 1,
+        exp: 'หินอัคนีเกิดจากหินหนืดที่มีอุณหภูมิสูงมาก (ประมาณ 700–1,200 °C) จึงทำลายซากสิ่งมีชีวิตให้สลายไปหมด ไม่สามารถคงสภาพเป็นฟอสซิลได้'
+      },
 
-    // 2. Game State
-    let placements = {}; // { rockId: zoneId }
-    let selectedRockId = null;
-    let hintMode = false;
-    let isChecked = false;
-    let bankOrder = shuffle(ROCKS.map(r => r.id));
+      // ==================== CATEGORY 2: หินตะกอน ซากดึกดำบรรพ์ และแหล่งกำเนิด (13 ข้อ) ====================
+      {
+        id: 14, cat: 'sedimentary',
+        q: 'ข้อใดเรียงลำดับกระบวนการเกิดหินตะกอน (หินชั้น) ได้ถูกต้องที่สุด?',
+        choices: [
+          'ก. ผุพัง → ทับถม → กัดกร่อน → แข็งตัวเป็นหิน',
+          'ข. ผุพัง → กัดกร่อนและพัดพา → ทับถม → อัดแน่นและเชื่อมประสานเป็นหิน',
+          'ค. หลอมเหลว → กัดกร่อน → ทับถม → แข็งตัวเป็นหิน',
+          'ง. กัดกร่อน → ความร้อนและความดัน → ทับถม → เย็นตัว'
+        ],
+        ans: 1,
+        exp: 'ลำดับการเกิดหินตะกอนคือ: ผุพังอยู่กับที่ (Weathering) → กัดกร่อนและพัดพา (Erosion & Transportation) → ทับถม (Deposition) → แข็งตัวเป็นหินด้วยการอัดแน่นและเชื่อมประสาน (Lithification)'
+      },
+      {
+        id: 15, cat: 'sedimentary',
+        q: 'หากเรียงลำดับหินตะกอนเนื้อเม็ดจาก "ขนาดตะกอนใหญ่ที่สุด" ไป "ขนาดตะกอนละเอียดที่สุด" ข้อใดถูกต้อง?',
+        choices: [
+          'ก. หินดินดาน → หินทราย → หินกรวดมน',
+          'ข. หินทราย → หินกรวดมน → หินดินดาน',
+          'ค. หินกรวดมน → หินทราย → หินดินดาน',
+          'ง. หินปูน → หินทราย → หินกรวดมน'
+        ],
+        ans: 2,
+        exp: 'หินกรวดมนมีตะกอนขนาดใหญ่ (กรวด/หินก้อนมน) > หินทราย (เม็ดทรายขนาดกลาง) > หินดินดาน (โคลน/ดินเหนียวขนาดละเอียดมาก)'
+      },
+      {
+        id: 16, cat: 'sedimentary',
+        q: 'เมื่อนักเรียนหยดสารละลายกรดไฮโดรคลอริกเจือจาง (หรือน้ำมะนาวเข้มข้น) ลงบนหินก้อนหนึ่งแล้วเกิด "ฟองแก๊สฟู่" หินก้อนนั้นน่าจะเป็นหินชนิดใด?',
+        choices: ['ก. หินทราย', 'ข. หินปูน', 'ค. หินกรวดมน', 'ง. หินเชิร์ต'],
+        ans: 1,
+        exp: 'หินปูนมีองค์ประกอบหลักเป็นแร่แคลไซต์ (แคลเซียมคาร์บอเนต, CaCO₃) เมื่อทำปฏิกิริยากับกรดจะเกิดฟองแก๊สคาร์บอนไดออกไซด์ (CO₂) พุ่งออกมา'
+      },
+      {
+        id: 17, cat: 'sedimentary',
+        q: 'ข้อใดคือลักษณะเด่นของ "หินดินดาน (Shale)"?',
+        choices: [
+          'ก. ประกอบด้วยเม็ดกรวดกลมมนเชื่อมติดกัน',
+          'ข. เนื้อละเอียดมาก สีเทาหรือดำ สามารถกะเทาะออกเป็นแผ่นบางๆ ได้ และมักพบฟอสซิล',
+          'ค. มีรูพรุนมาก ลอยน้ำได้',
+          'ง. มีความแข็งมากจนขีดกระจกเป็นรอยได้'
+        ],
+        ans: 1,
+        exp: 'หินดินดานเกิดจากตะกอนโคลนหรือดินเหนียวทับถมกัน เนื้อละเอียดมาก เรียงตัวเป็นชั้นบางๆ กระเทาะเป็นแผ่นได้ และเป็นแหล่งพบซากดึกดำบรรพ์ที่สำคัญ'
+      },
+      {
+        id: 18, cat: 'sedimentary',
+        q: 'หินกรวดมน (Conglomerate) มีลักษณะเป็นก้อนกรวดที่ "กลมมน" แสดงว่าตะกอนเหล่านั้นผ่านกระบวนการใดมาก่อน?',
+        choices: [
+          'ก. ถูกพัดพาโดยกระแสน้ำเป็นระยะทางไกล จนขอบเหลี่ยมสึกกร่อนโค้งมน',
+          'ข. ถูกหลอมเหลวในปล่องภูเขาไฟ',
+          'ค. ถูกบีบอัดด้วยความร้อนสูงใต้เปลือกโลก',
+          'ง. เกิดจากการระเหยของน้ำทะเล'
+        ],
+        ans: 0,
+        exp: 'ก้อนกรวดที่มีความกลมมนบ่งบอกว่าถูกกระแสน้ำพัดพาและกลิ้งเสียดสีกันเป็นระยะทางไกล ทำให้มุมเหลี่ยมถูกขัดเกลาจนกลมมน'
+      },
+      {
+        id: 19, cat: 'sedimentary',
+        q: 'ข้อใดจัดเป็น "หินตะกอนเนื้อเคมีหรือชีวเคมี (Chemical / Biochemical Sedimentary Rocks)" ทั้งหมด?',
+        choices: [
+          'ก. หินกรวดมน, หินทราย, หินดินดาน',
+          'ข. หินปูน, หินเชิร์ต, หินเกลือ',
+          'ค. หินทราย, หินปูน, หินดินดาน',
+          'ง. หินบะซอลต์, หินเกลือ, หินกรวดมน'
+        ],
+        ans: 1,
+        exp: 'หินปูน หินเชิร์ต และหินเกลือ เกิดจากการตกผลึกทางเคมีของสารละลาย หรือการสะสมตัวของซากสิ่งมีชีวิต (เช่น เปลือกหอย ปะการัง แพลงก์ตอนซิลิกา) ส่วนกรวดมน ทราย ดินดาน เป็นหินตะกอนเนื้อเม็ด'
+      },
+      {
+        id: 20, cat: 'sedimentary',
+        q: 'ถ่านหิน (Coal) ซึ่งเป็นเชื้อเพลิงซากดึกดำบรรพ์ เกิดจากการทับถมของสิ่งใดเป็นหลัก?',
+        choices: [
+          'ก. ซากไดโนเสาร์ในทะเลทราย',
+          'ข. ซากพืชในแอ่งน้ำหรือป่าพรุที่ขาดออกซิเจนเป็นเวลานานนับล้านปี',
+          'ค. เปลือกหอยและปะการังในทะเลลึก',
+          'ง. เถ้าถ่านจากภูเขาไฟใต้ทะเล'
+        ],
+        ans: 1,
+        exp: 'ถ่านหินเป็นหินตะกอนอินทรีย์ เกิดจากซากพืชตายทับถมกันในสภาพแวดล้อมที่ขาดออกซิเจน (เช่น หนองบึง/ป่าพรุ) แล้วถูกความร้อนและความดันเปลี่ยนสภาพไปเรื่อยๆ'
+      },
+      {
+        id: 21, cat: 'sedimentary',
+        q: 'ข้อใดอธิบายความหมายของ "การเชื่อมประสาน (Cementation)" ในการเกิดหินตะกอนได้ถูกต้อง?',
+        choices: [
+          'ก. การที่หินแตกออกเป็นชิ้นเล็กๆ จากแสงแดด',
+          'ข. การที่แร่จากน้ำบาดาลตกผลึกตามช่องว่างระหว่างเม็ดตะกอน ทำหน้าที่เป็นกาวเชื่อมตะกอนให้ติดกัน',
+          'ค. การที่ลมพัดพาเม็ดทรายไปตกในทะเลทราย',
+          'ง. การที่หินละลายกลายเป็นแมกมา'
+        ],
+        ans: 1,
+        exp: 'การเชื่อมประสาน (Cementation) คือกระบวนการที่สารละลายแร่ (เช่น ซิลิกา แคลไซต์ เหล็กออกไซด์) แทรกตัวและตกผลึกในช่องว่างระหว่างตะกอน ยึดตะกอนให้แข็งตัวเป็นหิน'
+      },
+      {
+        id: 22, cat: 'sedimentary',
+        q: 'ซากดึกดำบรรพ์ (ฟอสซิล) ไดโนเสาร์และรอยเท้าสัตว์โบราณในประเทศไทย ส่วนใหญ่มักพบในหินประเภทใด?',
+        choices: ['ก. หินอัคนีพุ', 'ข. หินอัคนีแทรกซอน', 'ค. หินตะกอน (เช่น หินทรายและหินดินดาน)', 'ง. หินแปรที่มีริ้วขนาน'],
+        ans: 2,
+        exp: 'ฟอสซิลพบมากที่สุดในหินตะกอน (โดยเฉพาะหินดินดาน หินทราย และหินปูน) เพราะเกิดจากการทับถมที่อุณหภูมิไม่สูงจนเกินไป ทำให้ซากหรือรอยประทับยังคงสภาพอยู่ได้'
+      },
+      {
+        id: 23, cat: 'sedimentary',
+        q: 'หินเกลือ (Rock Salt / Halite) เกิดขึ้นจากกระบวนการทางธรรมชาติข้อใด?',
+        choices: [
+          'ก. การระเหยของน้ำทะเลหรือน้ำในทะเลสาบน้ำเค็ม ทำให้เกลือตกผลึกสะสมตัว',
+          'ข. การเย็นตัวของลาวาใต้ทะเลลึก',
+          'ค. การแปรสภาพของหินทรายด้วยความร้อน',
+          'ง. การทับถมของซากพืชในป่าดงดิบ'
+        ],
+        ans: 0,
+        exp: 'หินเกลือเป็นหินตะกอนเคมี (Evaporite) เกิดเมื่อแอ่งน้ำเค็มได้รับความร้อนและระเหยไปเรื่อยๆ จนแร่เกลือ (แฮไลต์) ตกผลึกสะสมหนาขึ้น'
+      },
+      {
+        id: 24, cat: 'sedimentary',
+        q: 'หากนักเรียนลูบผิวหน้าของก้อนหินแล้วรู้สึก "สากมือเหมือนกระดาษทราย" และมีสีน้ำตาลแดงหรือเหลืองนวล น่าจะเป็นหินชนิดใด?',
+        choices: ['ก. หินทราย', 'ข. หินปูน', 'ค. หินดินดาน', 'ง. หินออบซิเดียน'],
+        ans: 0,
+        exp: 'หินทราย (Sandstone) ประกอบด้วยเม็ดแร่ควอตซ์ขนาดเม็ดทรายอัดแน่นกัน เมื่อสัมผัสจึงรู้สึกสากมือคล้ายกระดาษทราย'
+      },
+      {
+        id: 25, cat: 'sedimentary',
+        q: 'หินตะกอนที่มักพบซากเปลือกหอย ปะการัง และเป็นแหล่งกำเนิดของ "ถ้ำหินงอกหินย้อย" คือหินชนิดใด?',
+        choices: ['ก. หินกรวดมน', 'ข. หินปูน', 'ค. หินทราย', 'ง. หินดินดาน'],
+        ans: 1,
+        exp: 'ถ้ำหินงอกหินย้อยเกิดในภูมิประเทศหินปูน (Karst) เพราะน้ำฝนที่มีฤทธิ์เป็นกรดอ่อนสามารถละลายหินปูนจนเกิดโพรงถ้ำ แล้วตกตะกอนกลับเป็นหินงอกหินย้อยได้'
+      },
+      {
+        id: 26, cat: 'sedimentary',
+        q: 'หินเชิร์ต (Chert) มีลักษณะเนื้อหินละเอียดมาก แข็ง และมีรอยแตกโค้งเว้าคม เกิดจากการสะสมตัวของสารใดเป็นหลัก?',
+        choices: ['ก. แคลเซียมคาร์บอเนต', 'ข. ซิลิกา (SiO₂)', 'ค. เกลือแกง (NaCl)', 'ง. คาร์บอน'],
+        ans: 1,
+        exp: 'หินเชิร์ตเป็นหินตะกอนเคมี/ชีวเคมีที่ประกอบด้วยซิลิกา (SiO₂) เป็นหลัก จึงมีความแข็งมากและขอบคมคล้ายหินเหล็กไฟในสมัยโบราณ'
+      },
 
-    function shuffle(arr) {
-      const a = [...arr];
-      for (let i = a.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [a[i], a[j]] = [a[j], a[i]];
+      // ==================== CATEGORY 3: หินแปรและคู่หินต้นกำเนิด (12 ข้อ) ====================
+      {
+        id: 27, cat: 'metamorphic',
+        q: 'ปัจจัยสำคัญที่ทำให้หินเดิมเกิดการ "แปรสภาพ" เป็นหินแปร โดยที่หินยังไม่หลอมเหลว คือข้อใด?',
+        choices: [
+          'ก. ลม น้ำ และแสงแดด',
+          'ข. ความร้อนสูง ความดันสูง และสารละลายทางเคมี',
+          'ค. การเย็นตัวและตกผลึกของลาวา',
+          'ง. การทับถมของซากพืชซากสัตว์'
+        ],
+        ans: 1,
+        exp: 'หินแปรเกิดจากการเปลี่ยนแปลงเนื้อหินและแร่เดิมด้วยความร้อนสูง ความดันสูง และสารละลายทางเคมีภายในเปลือกโลก โดยหินยังคงอยู่ในสถานะของแข็ง (ไม่หลอมเหลว)'
+      },
+      {
+        id: 28, cat: 'metamorphic',
+        q: 'เมื่อหินปูนได้รับความร้อนและความดันสูงจะแปรสภาพกลายเป็นหินชนิดใด?',
+        choices: ['ก. หินชนวน', 'ข. หินอ่อน', 'ค. หินควอร์ตไซต์', 'ง. หินไนส์'],
+        ans: 1,
+        exp: 'หินปูน (หินตะกอนเคมี) เมื่อได้รับความร้อนและความดันสูงจะแปรสภาพเป็น "หินอ่อน (Marble)" ซึ่งเป็นหินแปรไม่มีริ้วขนานและยังทำปฏิกิริยากับกรดได้'
+      },
+      {
+        id: 29, cat: 'metamorphic',
+        q: 'คู่ของ "หินต้นกำเนิด → หินแปร" ในข้อใดจับคู่ได้ถูกต้องที่สุด?',
+        choices: [
+          'ก. หินแกรนิต → หินอ่อน',
+          'ข. หินทราย → หินควอร์ตไซต์',
+          'ค. หินดินดาน → หินไนส์',
+          'ง. หินปูน → หินชนวน'
+        ],
+        ans: 1,
+        exp: 'จับคู่ที่ถูกต้องคือ: หินทราย → หินควอร์ตไซต์, หินแกรนิต → หินไนส์, หินดินดาน → หินชนวน → หินชีสต์, หินปูน → หินอ่อน'
+      },
+      {
+        id: 30, cat: 'metamorphic',
+        q: 'หินแปรชนิดใดมี "ริ้วขนานเป็นแถบสีเข้มสลับสีอ่อน" ชัดเจน และแปรสภาพมาจากหินแกรนิต?',
+        choices: ['ก. หินอ่อน', 'ข. หินควอร์ตไซต์', 'ค. หินไนส์', 'ง. หินชนวน'],
+        ans: 2,
+        exp: 'หินไนส์ (Gneiss) แปรสภาพมาจากหินแกรนิตภายใต้ความร้อนและความดันสูงมาก ทำให้แร่สีเข้มและสีอ่อนแยกเรียงตัวเป็นแถบริ้วขนานชัดเจน'
+      },
+      {
+        id: 31, cat: 'metamorphic',
+        q: 'ข้อใดจัดเป็นกลุ่มของ "หินแปรมีริ้วขนาน (Foliated Metamorphic Rocks)" ทั้งหมด?',
+        choices: [
+          'ก. หินอ่อน, หินควอร์ตไซต์',
+          'ข. หินชนวน, หินชีสต์, หินไนส์',
+          'ค. หินชนวน, หินอ่อน, หินไนส์',
+          'ง. หินชีสต์, หินควอร์ตไซต์, หินแกรนิต'
+        ],
+        ans: 1,
+        exp: 'หินแปรมีริ้วขนาน (Foliated) ได้แก่ หินชนวน หินชีสต์ และหินไนส์ ส่วนหินอ่อนและหินควอร์ตไซต์เป็นหินแปรไม่มีริ้วขนาน (Non-foliated)'
+      },
+      {
+        id: 32, cat: 'metamorphic',
+        q: 'หินดินดานเมื่อแปรสภาพระดับต่ำจะกลายเป็นหินชนวน และหากได้รับความร้อนและความดันสูงขึ้นอีกจะแปรสภาพเป็นหินชนิดใด?',
+        choices: ['ก. หินอ่อน', 'ข. หินชีสต์', 'ค. หินควอร์ตไซต์', 'ง. หินบะซอลต์'],
+        ans: 1,
+        exp: 'ลำดับการแปรสภาพจากต่ำไปสูงของหินดินดานคือ: หินดินดาน → หินชนวน (Slate) → หินชีสต์ (Schist) → หินไนส์ (Gneiss)'
+      },
+      {
+        id: 33, cat: 'metamorphic',
+        q: 'หินอ่อนและหินปูนมีสมบัติทางเคมีที่เหมือนกันคือข้อใด?',
+        choices: [
+          'ก. สามารถลอยน้ำได้ทั้งคู่',
+          'ข. ทำปฏิกิริยากับกรดแล้วเกิดฟองแก๊สฟู่ทั้งคู่',
+          'ค. มีความแข็งมากกว่ากระจกทั้งคู่',
+          'ง. มีริ้วขนานแถบเข้มสลับอ่อนทั้งคู่'
+        ],
+        ans: 1,
+        exp: 'เนื่องจากหินอ่อนแปรสภาพมาจากหินปูน จึงยังคงมีแร่แคลเซียมคาร์บอเนต (CaCO₃) เป็นองค์ประกอบหลัก ทำให้ทำปฏิกิริยากับกรดเกิดฟองแก๊สได้เหมือนกัน'
+      },
+      {
+        id: 34, cat: 'metamorphic',
+        q: 'หินแปรชนิดใดมีความแข็งมากที่สุดในกลุ่มหินแปรทั่วไป สามารถขีดกระจกเป็นรอยได้ และไม่มีริ้วขนาน?',
+        choices: ['ก. หินอ่อน', 'ข. หินชนวน', 'ค. หินควอร์ตไซต์', 'ง. หินชีสต์'],
+        ans: 2,
+        exp: 'หินควอร์ตไซต์ (Quartzite) แปรสภาพมาจากหินทรายที่มีแร่ควอตซ์ (ความแข็ง 7 ตามสเกลโมส์) ทำให้เนื้อหินประสานแน่นและแข็งมากจนขีดกระจก (ความแข็ง ~5.5) เป็นรอยได้'
+      },
+      {
+        id: 35, cat: 'metamorphic',
+        q: 'สาเหตุใดที่ทำให้หินแปรบางชนิดเกิดลักษณะ "ริ้วขนาน (Foliation)"?',
+        choices: [
+          'ก. เกิดจากความดันสูงที่กดทับในทิศทางหนึ่ง ทำให้ผลึกแร่เรียงตัวขนานตั้งฉากกับทิศทางของแรงดัน',
+          'ข. เกิดจากกระแสน้ำพัดพาตะกอนมาตกเป็นชั้น',
+          'ค. เกิดจากฟองแก๊สในลาวา',
+          'ง. เกิดจากการเย็นตัวอย่างช้าๆ ในปล่องภูเขาไฟ'
+        ],
+        ans: 0,
+        exp: 'เมื่อได้รับแรงดันมหาศาลในทิศทางใดทิศทางหนึ่ง (Directed Pressure) แร่แผ่นหรือแร่รูปแท่งจะหมุนและตกผลึกใหม่ให้เรียงตัวขนานกันเป็นริ้วหรือเป็นแผ่น'
+      },
+      {
+        id: 36, cat: 'metamorphic',
+        q: 'หินชีสต์ (Schist) มักมีลักษณะเด่นที่มองเห็นด้วยตาเปล่าได้ชัดเจนคือข้อใด?',
+        choices: [
+          'ก. มีผิวเรียบดำมันเหมือนกระจก',
+          'ข. มีเกล็ดแร่ไมกาเรียงตัวเป็นแผ่นสะท้อนแสงแวววาว',
+          'ค. มีก้อนกรวดกลมมนขนาดใหญ่ฝังอยู่',
+          'ง. มีรูพรุนจำนวนมากจนลอยน้ำได้'
+        ],
+        ans: 1,
+        exp: 'หินชีสต์มีแร่ไมกาขนาดใหญ่พอที่มองเห็นด้วยตาเปล่า เรียงตัวเป็นแผ่นขนานกัน จึงดูเป็นประกายแวววาวเมื่อต้องแสง'
+      },
+      {
+        id: 37, cat: 'metamorphic',
+        q: 'ข้อใดกล่าว "ไม่ถูกต้อง" เกี่ยวกับหินแปร?',
+        choices: [
+          'ก. หินอัคนีสามารถเปลี่ยนเป็นหินแปรได้',
+          'ข. หินตะกอนสามารถเปลี่ยนเป็นหินแปรได้',
+          'ค. หินแปรต้องเกิดจากการหลอมเหลวเป็นแมกมาก่อนเสมอ',
+          'ง. หินแปรสามารถถูกกัดกร่อนกลายเป็นตะกอนได้'
+        ],
+        ans: 2,
+        exp: 'หินแปรเกิดในสถานะของแข็งโดย "ไม่หลอมเหลว" หากหินหลอมเหลวจะกลายเป็นแมกมา ซึ่งเมื่อเย็นตัวจะกลายเป็นหินอัคนี ไม่ใช่หินแปร'
+      },
+      {
+        id: 38, cat: 'metamorphic',
+        q: 'ถ้าพบหินเนื้อละเอียด สีเทาเข้ม สามารถผ่าออกเป็นแผ่นเรียบบางๆ ได้ ใช้ทำกระดานดำและมุงหลังคา หินนี้แปรสภาพมาจากหินชนิดใด?',
+        choices: ['ก. หินทราย', 'ข. หินปูน', 'ค. หินดินดาน', 'ง. หินแกรนิต'],
+        ans: 2,
+        exp: 'หินที่ผ่าเป็นแผ่นเรียบใช้ทำกระดานดำและมุงหลังคาคือ "หินชนวน (Slate)" ซึ่งแปรสภาพมาจาก "หินดินดาน (Shale)"'
+      },
+
+      // ==================== CATEGORY 4: วัฏจักรหินและประโยชน์ (12 ข้อ) ====================
+      {
+        id: 39, cat: 'cycle',
+        q: 'ในวัฏจักรของหิน หาก "หินอัคนี" ถูกกระทำโดยลม ฝน และน้ำไหล จนแตกสลายและพัดพาไปสะสมตัว แล้วอัดแน่นเชื่อมประสานกัน จะกลายเป็นหินประเภทใด?',
+        choices: ['ก. หินตะกอน', 'ข. หินแปร', 'ค. แมกมา', 'ง. หินอัคนีพุ'],
+        ans: 0,
+        exp: 'การผุพัง กร่อน พัดพา ทับถม และแข็งตัวเป็นหิน คือกระบวนการสร้าง "หินตะกอน (Sedimentary Rock)"'
+      },
+      {
+        id: 40, cat: 'cycle',
+        q: 'หาก "หินตะกอน" และ "หินแปร" จมตัวลึกลงไปในชั้นเนื้อโลกที่มีอุณหภูมิสูงมากจน "หลอมเหลว" จะเปลี่ยนไปเป็นสิ่งใด?',
+        choices: ['ก. ตะกอน', 'ข. หินอัคนีทันที', 'ค. แมกมา (หินหนืด)', 'ง. หินดินดาน'],
+        ans: 2,
+        exp: 'เมื่อหินชนิดใดก็ตามหลอมเหลว (Melting) จะกลายเป็นแมกมา (Magma) จากนั้นเมื่อแมกมาเย็นตัวและตกผลึกจึงจะกลายเป็นหินอัคนี'
+      },
+      {
+        id: 41, cat: 'cycle',
+        q: 'ข้อใดกล่าวถึง "วัฏจักรของหิน (Rock Cycle)" ได้ถูกต้องที่สุด?',
+        choices: [
+          'ก. หินต้องเปลี่ยนเรียงลำดับจากอัคนี → ตะกอน → แปร เท่านั้น ห้ามย้อนกลับ',
+          'ข. หินทั้ง 3 ประเภทสามารถเปลี่ยนแปลงกลับไปกลับมาเป็นหินประเภทใดก็ได้ตามเงื่อนไขและกระบวนการธรรมชาติ',
+          'ค. หินแปรเป็นหินขั้นสุดท้ายที่ไม่สามารถเปลี่ยนแปลงต่อไปได้อีก',
+          'ง. หินตะกอนไม่สามารถหลอมเหลวเป็นแมกมาได้'
+        ],
+        ans: 1,
+        exp: 'วัฏจักรของหินไม่มีลำดับตายตัว หินทุกประเภทสามารถเปลี่ยนเป็นหินประเภทอื่น หรือเปลี่ยนกลับเป็นหินประเภทเดิม หรือหลอมเหลวเป็นแมกมาได้เสมอขึ้นอยู่กับสภาพแวดล้อมที่กระทำต่อหิน'
+      },
+      {
+        id: 42, cat: 'cycle',
+        q: 'หินชนิดใดนิยมนำมาใช้ทำ "ท็อปเคาน์เตอร์ครัว ปูพื้น และสร้างอนุสาวรีย์" เนื่องจากมีความแข็งแรงทนทานและมีผลึกสวยงาม?',
+        choices: ['ก. หินพัมมิซ', 'ข. หินดินดาน', 'ค. หินแกรนิต', 'ง. หินเกลือ'],
+        ans: 2,
+        exp: 'หินแกรนิตเป็นหินอัคนีแทรกซอนที่มีความแข็งแรงสูง ทนต่อการขูดขีดและความร้อน มีลวดลายผลึกแร่สวยงาม จึงนิยมใช้ในงานก่อสร้างและตกแต่ง'
+      },
+      {
+        id: 43, cat: 'cycle',
+        q: 'หินชนิดใดเป็นวัตถุดิบสำคัญที่สุดในการนำไปเผาเพื่อผลิต "ปูนซีเมนต์"?',
+        choices: ['ก. หินปูน', 'ข. หินทราย', 'ค. หินบะซอลต์', 'ง. หินออบซิเดียน'],
+        ans: 0,
+        exp: 'หินปูน (แคลเซียมคาร์บอเนต) เป็นวัตถุดิบหลักในอุตสาหกรรมผลิตปูนซีเมนต์ ปูนขาว และยังใช้ปรับสภาพดินเปรี้ยวในการเกษตรได้'
+      },
+      {
+        id: 44, cat: 'cycle',
+        q: 'เพราะเหตุใดมนุษย์จึงนิยมนำ "หินพัมมิซ" มาใช้เป็นหินขัดส้นเท้าหรือผสมทำคอนกรีตมวลเบา?',
+        choices: [
+          'ก. เพราะมีน้ำหนักเบา มีรูพรุนมาก และผิวหยาบขัดถูได้ดี',
+          'ข. เพราะแข็งมากจนขีดกระจกเป็นรอยได้',
+          'ค. เพราะทำปฏิกิริยากับกรดได้',
+          'ง. เพราะเป็นหินที่นำไฟฟ้าได้ดีเยี่ยม'
+        ],
+        ans: 0,
+        exp: 'รูพรุนจำนวนมากทำให้หินพัมมิซมีน้ำหนักเบาและมีผิวหยาบละเอียด จึงเหมาะสำหรับนำมาทำหินขัดผิว และผสมทำวัสดุก่อสร้างน้ำหนักเบาหรือวัสดุปลูกต้นไม้'
+      },
+      {
+        id: 45, cat: 'cycle',
+        q: 'ในสมัยโบราณ มนุษย์ยุคหินนิยมนำหินชนิดใดมาทำเป็น "มีดหรือหัวธนู" เพราะมีความคมคล้ายกระจก?',
+        choices: ['ก. หินออบซิเดียน', 'ข. หินอ่อน', 'ค. หินดินดาน', 'ง. หินปูน'],
+        ans: 0,
+        exp: 'หินออบซิเดียนมีเนื้อแก้ว เมื่อกะเทาะแตกจะมีรอยแตกโค้งเว้าเป็นขอบคมกริบ จึงถูกนำไปทำเครื่องมือมีดและหัวลูกศรในสมัยโบราณ'
+      },
+      {
+        id: 46, cat: 'cycle',
+        q: 'หินชนิดใดนิยมนำมาใช้ทำ "หินโรยทางรถไฟและวัสดุก่อสร้างถนน" เพราะมีความแข็งแรง ทนต่อแรงกระแทกและการสึกกร่อนสูง?',
+        choices: ['ก. หินบะซอลต์', 'ข. หินดินดาน', 'ค. หินพัมมิซ', 'ง. หินเกลือ'],
+        ans: 0,
+        exp: 'หินบะซอลต์มีเนื้อละเอียด แน่นแข็ง และทนทานต่อการเสียดสีสูง จึงนิยมนำไปย่อยใช้เป็นหินโรยทางรถไฟและงานก่อสร้างถนน'
+      },
+      {
+        id: 47, cat: 'cycle',
+        q: 'หินอ่อนนิยมนำมาใช้แกะสลักพระพุทธรูปและตกแต่งอาคารเพราะเหตุใด?',
+        choices: [
+          'ก. เพราะเนื้อแน่น มีลวดลายสวยงาม และขัดมันได้ง่าย แต่ไม่แข็งเกินไปจนแกะสลักยาก',
+          'ข. เพราะทนต่อฝนกรดได้สมบูรณ์แบบ',
+          'ค. เพราะมีน้ำหนักเบาและลอยน้ำได้',
+          'ง. เพราะเป็นหินที่เกิดจากการเย็นตัวของลาวา'
+        ],
+        ans: 0,
+        exp: 'หินอ่อนมีเนื้อแน่น สม่ำเสมอ ลวดลายสวยงาม ขัดเงาได้ และแกะสลักได้ง่าย (ความแข็งประมาณ 3) แต่ควรระวังฝนกรดเพราะจะกัดกร่อนผิวหินได้'
+      },
+      {
+        id: 48, cat: 'cycle',
+        q: 'เหตุใดอนุสาวรีย์หรือรูปปั้นที่ทำจาก "หินปูนหรือหินอ่อน" จึงผุกร่อนได้เร็วเมื่อตั้งอยู่กลางแจ้งในเมืองใหญ่ที่มีมลพิษทางอากาศ?',
+        choices: [
+          'ก. เพราะฝนกรดทำปฏิกิริยาเคมีกัดกร่อนแคลเซียมคาร์บอเนตในเนื้อหิน',
+          'ข. เพราะหินปูนและหินอ่อนละลายในน้ำบริสุทธิ์ได้ทันที',
+          'ค. เพราะแสงแดดทำให้หินปูนหลอมเหลวเป็นแมกมา',
+          'ง. เพราะลมพัดให้หินกลายเป็นหินแปร'
+        ],
+        ans: 0,
+        exp: 'มลพิษทางอากาศ (เช่น แก๊ส SO₂, NOₓ) รวมกับน้ำฝนกลายเป็น "ฝนกรด" ซึ่งจะทำปฏิกิริยากับแคลเซียมคาร์บอเนตในหินปูนและหินอ่อน ทำให้ผิวหินผุกร่อนเร็วขึ้น'
+      },
+      {
+        id: 49, cat: 'cycle',
+        q: 'หินตะกอนชนิดใดที่มักนำไปใช้ทำ "หินลับมีด" และวัสดุก่อสร้าง เช่น ปราสาทหินพิมายหรือปราสาทหินพนมรุ้ง?',
+        choices: ['ก. หินทราย', 'ข. หินดินดาน', 'ค. หินเกลือ', 'ง. หินพัมมิซ'],
+        ans: 0,
+        exp: 'หินทรายมีความแข็งสากมือ เหมาะสำหรับทำหินลับมีด และเป็นหินที่คนสมัยโบราณนิยมตัดมาใช้ก่อสร้างปราสาทหิน (เช่น ปราสาทหินพิมาย)'
+      },
+      {
+        id: 50, cat: 'cycle',
+        q: 'หากหินแกรนิต (หินอัคนี) เปลี่ยนเป็นหินไนส์ (หินแปร) แล้วต่อมาถูกกัดกร่อนจนกลายเป็นตะกอน และอัดแน่นเป็นหินทราย (หินตะกอน) ลำดับกระบวนการที่เกิดขึ้นคือข้อใด?',
+        choices: [
+          'ก. เย็นตัว → ทับถม → ความร้อนความดันสูง',
+          'ข. ความร้อนและความดันสูง → ผุพัง/กร่อน/พัดพา → ทับถมและแข็งตัว',
+          'ค. หลอมเหลว → เย็นตัว → ผุพัง',
+          'ง. ทับถม → หลอมเหลว → ความร้อนและความดันสูง'
+        ],
+        ans: 1,
+        exp: 'หินแกรนิต → หินไนส์ ใช้ "ความร้อนและความดันสูง" จากนั้นหินไนส์ → ตะกอน ใช้ "ผุพัง/กร่อน/พัดพา" และตะกอน → หินทราย ใช้ "ทับถมและแข็งตัวเป็นหิน"'
       }
-      return a;
+    ];
+
+    // 3. STATE
+    let userAnswers = {}; // { questionId: selectedChoiceIndex }
+
+    // 4. RENDER ALL 50 QUESTIONS
+    function renderAllQuestions() {
+      const container = document.getElementById('questions-container');
+      container.innerHTML = '';
+
+      CATEGORIES.forEach(cat => {
+        const catQuestions = QUESTIONS.filter(q => q.cat === cat.id);
+        const section = document.createElement('section');
+        section.className = 'space-y-4';
+        section.id = `cat-${cat.id}`;
+
+        section.innerHTML = `
+          <div class="bg-gradient-to-r ${cat.headerBg} text-white rounded-2xl p-4 sm:p-5 shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h2 class="font-heading text-lg sm:text-xl font-bold">${cat.title}</h2>
+              <p class="text-xs sm:text-sm text-white/90 mt-0.5">${cat.subtitle}</p>
+            </div>
+            <span class="font-heading text-xs sm:text-sm font-semibold bg-white/20 border border-white/30 px-3 py-1 rounded-full self-start sm:self-center shrink-0">
+              ${catQuestions.length} ข้อ
+            </span>
+          </div>
+          <div class="space-y-4" id="list-${cat.id}"></div>
+        `;
+
+        container.appendChild(section);
+        const listEl = section.querySelector(`#list-${cat.id}`);
+
+        catQuestions.forEach(item => {
+          const card = document.createElement('article');
+          card.id = `q-card-${item.id}`;
+          card.className = 'bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 transition-all';
+
+          const choicesHtml = item.choices.map((text, idx) => `
+            <button
+              type="button"
+              id="opt-${item.id}-${idx}"
+              onclick="selectAnswer(${item.id}, ${idx})"
+              class="option-btn w-full text-left px-4 py-3 rounded-xl border-2 border-slate-200 bg-slate-50/70 text-slate-800 text-sm sm:text-base font-medium flex items-start gap-2.5 cursor-pointer"
+            >
+              <span class="flex-1 leading-snug">${text}</span>
+              <span id="icon-${item.id}-${idx}" class="shrink-0 font-bold text-base"></span>
+            </button>
+          `).join('');
+
+          card.innerHTML = `
+            <div class="flex items-start justify-between gap-3 mb-3">
+              <h3 class="font-heading text-sm sm:text-base font-semibold text-slate-800 leading-relaxed">
+                <span class="inline-flex items-center justify-center min-w-[2.2rem] h-7 px-2 mr-1.5 rounded-lg bg-[#0f2942] text-white text-xs font-bold">
+                  ข้อ ${item.id}
+                </span>
+                ${item.q}
+              </h3>
+              <span id="badge-${item.id}" class="hidden shrink-0 text-xs font-heading font-bold px-2.5 py-1 rounded-full"></span>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+              ${choicesHtml}
+            </div>
+            <div id="exp-${item.id}" class="hidden mt-3.5 p-3.5 rounded-xl border text-xs sm:text-sm leading-relaxed fade-in"></div>
+          `;
+
+          listEl.appendChild(card);
+        });
+      });
     }
 
-    function getRock(id) {
-      return ROCKS.find(r => r.id === id);
-    }
+    // 5. HANDLE ANSWER SELECTION (INSTANT FEEDBACK + LOCK)
+    function selectAnswer(questionId, choiceIndex) {
+      if (userAnswers[questionId] !== undefined) return; // Already locked
 
-    // 3. Render Zones & Rock Bank
-    function renderAll() {
-      // Render each zone
-      Object.keys(ZONE_LIMITS).forEach(zoneId => {
-        const card = document.getElementById(`zone-${zoneId}`);
-        const slotsEl = card.querySelector('.zone-slots');
-        const badge = card.querySelector('span.rounded-full');
+      const question = QUESTIONS.find(q => q.id === questionId);
+      if (!question) return;
 
-        const placedIds = Object.keys(placements).filter(rid => placements[rid] === zoneId);
-        badge.textContent = `${placedIds.length} / ${ZONE_LIMITS[zoneId]}`;
+      userAnswers[questionId] = choiceIndex;
+      const isCorrect = (choiceIndex === question.ans);
 
-        if (selectedRockId) card.classList.add('waiting-click');
-        else card.classList.remove('waiting-click');
+      // Lock all choices for this question and apply visual highlight
+      question.choices.forEach((_, idx) => {
+        const btn = document.getElementById(`opt-${questionId}-${idx}`);
+        const icon = document.getElementById(`icon-${questionId}-${idx}`);
+        btn.disabled = true;
+        btn.classList.remove('bg-slate-50/70', 'border-slate-200');
 
-        slotsEl.innerHTML = '';
-        if (placedIds.length === 0) {
-          slotsEl.innerHTML = `<div class="col-span-full flex items-center justify-center border border-dashed border-white/30 rounded-lg py-2.5 text-[11px] text-white/55">ลากชื่อหินมาวางที่นี่</div>`;
+        if (idx === question.ans) {
+          btn.classList.add('bg-emerald-50', 'border-emerald-500', 'text-emerald-900', 'font-semibold');
+          icon.textContent = '✔';
+          icon.classList.add('text-emerald-600');
+        } else if (idx === choiceIndex && !isCorrect) {
+          btn.classList.add('bg-rose-50', 'border-rose-500', 'text-rose-900');
+          icon.textContent = '✘';
+          icon.classList.add('text-rose-600');
         } else {
-          placedIds.forEach(rid => {
-            const rock = getRock(rid);
-            let statusCls = 'bg-white/95 text-slate-900 border-sky-400';
-            let icon = '';
-            if (isChecked) {
-              if (rock.zone === zoneId) {
-                statusCls = 'correct border-emerald-500';
-                icon = '<span class="mr-0.5">✔</span>';
-              } else {
-                statusCls = 'wrong border-red-500';
-                icon = '<span class="mr-0.5">✘</span>';
-              }
-            }
-
-            const el = document.createElement('div');
-            el.draggable = true;
-            el.className = `placed-chip flex items-center justify-between gap-1 px-2 py-1 rounded-lg border-2 shadow text-left cursor-grab active:cursor-grabbing ${statusCls}`;
-            el.innerHTML = `
-              <div class="truncate leading-tight">
-                <div class="font-heading font-bold text-[11px] truncate">${icon}${rock.name}</div>
-                <div class="text-[9px] opacity-70 truncate">${rock.en}</div>
-              </div>
-              <div class="flex items-center gap-0.5 shrink-0">
-                <button type="button" onclick="event.stopPropagation(); showHint('${rock.id}')" title="ดูคำใบ้" class="w-4 h-4 rounded-full bg-sky-100 hover:bg-sky-300 text-sky-800 text-[9px] font-bold flex items-center justify-center">?</button>
-                <button type="button" onclick="event.stopPropagation(); removeRock('${rock.id}')" title="นำออก" class="w-4 h-4 rounded-full bg-slate-200 hover:bg-red-200 text-slate-700 hover:text-red-700 text-[10px] font-bold flex items-center justify-center">×</button>
-              </div>
-            `;
-            el.addEventListener('dragstart', e => {
-              e.dataTransfer.setData('text/plain', rock.id);
-              e.dataTransfer.effectAllowed = 'move';
-            });
-            slotsEl.appendChild(el);
-          });
+          btn.classList.add('bg-slate-50', 'border-slate-200', 'text-slate-400', 'opacity-75');
         }
       });
 
-      // Render Rock Bank
-      const bankEl = document.getElementById('rockBank');
-      const remaining = bankOrder.filter(rid => !placements[rid]);
-      document.getElementById('bankCount').textContent = `เหลือ ${remaining.length} ชนิด`;
-
-      if (remaining.length === 0) {
-        bankEl.innerHTML = `<div class="w-full text-center py-2.5 text-emerald-300 font-heading font-semibold text-sm">🎉 วางครบทั้ง 14 ชนิดแล้ว! กดปุ่ม "ตรวจคำตอบ" ด้านบนได้เลยครับ</div>`;
+      // Badge on question card
+      const badge = document.getElementById(`badge-${questionId}`);
+      badge.classList.remove('hidden');
+      if (isCorrect) {
+        badge.textContent = 'ตอบถูก ✓';
+        badge.className = 'shrink-0 text-xs font-heading font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300';
       } else {
-        bankEl.innerHTML = '';
-        remaining.forEach(rid => {
-          const rock = getRock(rid);
-          const chip = document.createElement('div');
-          chip.draggable = true;
-          chip.className = `rock-chip inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border-2 bg-white border-slate-300 text-slate-800 shadow cursor-grab active:cursor-grabbing ${selectedRockId === rock.id ? 'selected' : ''}`;
-          chip.innerHTML = `
-            <div class="leading-tight">
-              <div class="font-heading font-bold text-xs sm:text-sm">${rock.name}</div>
-              <div class="text-[10px] text-slate-500">${rock.en}</div>
-            </div>
-            <button type="button" onclick="event.stopPropagation(); showHint('${rock.id}')" title="ดูคำใบ้ ${rock.name}" class="w-6 h-6 rounded-full bg-sky-100 hover:bg-sky-500 hover:text-white text-sky-700 text-xs font-bold flex items-center justify-center transition">?</button>
-          `;
-          chip.addEventListener('dragstart', e => {
-            e.dataTransfer.setData('text/plain', rock.id);
-            e.dataTransfer.effectAllowed = 'move';
-          });
-          chip.addEventListener('click', () => handleChipSelect(rock.id));
-          bankEl.appendChild(chip);
-        });
+        badge.textContent = 'ตอบผิด ✕';
+        badge.className = 'shrink-0 text-xs font-heading font-bold px-2.5 py-1 rounded-full bg-rose-100 text-rose-800 border border-rose-300';
       }
 
-      // Live badge if not checked yet
-      if (!isChecked) {
-        const count = Object.keys(placements).length;
-        document.getElementById('scoreBadge').textContent = `วางแล้ว: ${count} / 14`;
+      // Reveal Explanation Box
+      const expBox = document.getElementById(`exp-${questionId}`);
+      expBox.classList.remove('hidden');
+      if (isCorrect) {
+        expBox.className = 'mt-3.5 p-3.5 rounded-xl border border-emerald-300 bg-emerald-50/80 text-emerald-950 text-xs sm:text-sm leading-relaxed fade-in';
+        expBox.innerHTML = `<strong class="font-heading text-emerald-800">✅ เฉลยละเอียด:</strong> ${question.exp}`;
+      } else {
+        const correctLetter = question.choices[question.ans].split('.')[0];
+        expBox.className = 'mt-3.5 p-3.5 rounded-xl border border-amber-300 bg-amber-50/90 text-amber-950 text-xs sm:text-sm leading-relaxed fade-in';
+        expBox.innerHTML = `<strong class="font-heading text-rose-700">❌ คำตอบที่ถูกคือ ${correctLetter}</strong> — <strong class="font-heading text-amber-900">คำอธิบาย:</strong> ${question.exp}`;
+      }
+
+      updateProgressStats();
+
+      // Auto-show & scroll to results when all 50 are answered
+      if (Object.keys(userAnswers).length === QUESTIONS.length) {
+        showResultsDashboard(true);
       }
     }
 
-    // 4. Drag & Drop + Click-to-Place Handlers
-    function setupZoneEvents() {
-      document.querySelectorAll('.drop-zone-card').forEach(card => {
-        const zoneId = card.dataset.zone;
+    // 6. UPDATE STICKY PROGRESS TRACKER
+    function updateProgressStats() {
+      const answeredIds = Object.keys(userAnswers).map(Number);
+      const answeredCount = answeredIds.length;
+      let correctCount = 0;
 
-        card.addEventListener('dragover', e => {
-          e.preventDefault();
-          e.dataTransfer.dropEffect = 'move';
-          card.classList.add('drag-over');
-        });
-        card.addEventListener('dragleave', () => {
-          card.classList.remove('drag-over');
-        });
-        card.addEventListener('drop', e => {
-          e.preventDefault();
-          card.classList.remove('drag-over');
-          const rockId = e.dataTransfer.getData('text/plain');
-          if (!rockId || !getRock(rockId)) return;
-          placeRockInZone(rockId, zoneId);
-        });
+      answeredIds.forEach(id => {
+        const q = QUESTIONS.find(item => item.id === id);
+        if (q && userAnswers[id] === q.ans) correctCount++;
+      });
 
-        card.addEventListener('click', () => {
-          if (selectedRockId) {
-            placeRockInZone(selectedRockId, zoneId);
+      const wrongCount = answeredCount - correctCount;
+      const pct = Math.round((answeredCount / QUESTIONS.length) * 100);
+
+      document.getElementById('stat-answered').textContent = answeredCount;
+      document.getElementById('stat-correct').textContent = correctCount;
+      document.getElementById('stat-wrong').textContent = wrongCount;
+      document.getElementById('top-progress-bar').style.width = `${pct}%`;
+    }
+
+    // 7. RESULTS & WEAKNESS ANALYSIS DASHBOARD
+    function showResultsDashboard(shouldScroll) {
+      const totalQ = QUESTIONS.length;
+      const answeredIds = Object.keys(userAnswers).map(Number);
+      const answeredCount = answeredIds.length;
+
+      let totalCorrect = 0;
+      answeredIds.forEach(id => {
+        const q = QUESTIONS.find(item => item.id === id);
+        if (q && userAnswers[id] === q.ans) totalCorrect++;
+      });
+
+      const percent = Math.round((totalCorrect / totalQ) * 100);
+
+      // Show results area
+      document.getElementById('results-placeholder').classList.add('hidden');
+      document.getElementById('results-content').classList.remove('hidden');
+
+      document.getElementById('res-total-score').textContent = `${totalCorrect} / ${totalQ}`;
+      document.getElementById('res-answered-note').textContent = `ตอบไปแล้ว ${answeredCount} / ${totalQ} ข้อ`;
+      document.getElementById('res-percent').textContent = `${percent}%`;
+
+      // Grade assessment
+      let grade = '';
+      let gradeDesc = '';
+      if (percent >= 85) {
+        grade = 'ดีเยี่ยม (พร้อมสอบ!)';
+        gradeDesc = 'พื้นฐานแน่นมาก มีโอกาสสูงในการสอบติดห้องพิเศษ/แข่งขันสูง';
+      } else if (percent >= 70) {
+        grade = 'ดีมาก';
+        gradeDesc = 'เข้าใจภาพรวมดี เก็บจุดอ่อนที่เหลืออีกนิดจะทำคะแนนได้เต็ม!';
+      } else if (percent >= 50) {
+        grade = 'ปานกลาง';
+        gradeDesc = 'พอจับหลักได้ แต่ยังมีจุดสับสน แนะนำทบทวนหมวดสีเหลือง/แดงด้านล่าง';
+      } else {
+        grade = 'ควรทบทวนเพิ่มเติม';
+        gradeDesc = 'แนะนำอ่านสรุปด้านบนของหน้าอีกครั้ง แล้วลองฝึกทำใหม่นะครับ';
+      }
+
+      document.getElementById('res-grade').textContent = grade;
+      document.getElementById('res-grade-desc').textContent = gradeDesc;
+
+      // Category breakdown
+      const breakdownEl = document.getElementById('category-breakdown');
+      breakdownEl.innerHTML = '';
+      const adviceItems = [];
+
+      CATEGORIES.forEach(cat => {
+        const catQs = QUESTIONS.filter(q => q.cat === cat.id);
+        let catCorrect = 0;
+        let catAnswered = 0;
+        catQs.forEach(q => {
+          if (userAnswers[q.id] !== undefined) {
+            catAnswered++;
+            if (userAnswers[q.id] === q.ans) catCorrect++;
           }
         });
-      });
-    }
 
-    function placeRockInZone(rockId, zoneId) {
-      isChecked = false;
-      placements[rockId] = zoneId;
-      selectedRockId = null;
-      if (hintMode) showHint(rockId);
-      setStatus('✅', `วาง <strong>${getRock(rockId).name}</strong> แล้ว — ลองวางหินที่เหลือให้ครบนะครับ`);
-      renderAll();
-    }
+        const catPct = Math.round((catCorrect / catQs.length) * 100);
+        let barColor = 'bg-rose-500';
+        let statusText = 'ควรทบทวนด่วน';
+        let statusClass = 'text-rose-700 bg-rose-100';
 
-    function removeRock(rockId) {
-      isChecked = false;
-      delete placements[rockId];
-      setStatus('↩️', `นำ <strong>${getRock(rockId).name}</strong> กลับเข้าคลังแล้ว`);
-      renderAll();
-    }
+        if (catPct >= 80) {
+          barColor = 'bg-emerald-500';
+          statusText = 'แม่นยำมาก ✓';
+          statusClass = 'text-emerald-800 bg-emerald-100';
+        } else if (catPct >= 60) {
+          barColor = 'bg-amber-500';
+          statusText = 'พอใช้ (ทบทวนเพิ่ม)';
+          statusClass = 'text-amber-800 bg-amber-100';
+          adviceItems.push(`<li><strong class="text-amber-800">${cat.title} (${catPct}%):</strong> ${cat.adviceWeak}</li>`);
+        } else {
+          adviceItems.push(`<li><strong class="text-rose-700">${cat.title} (${catPct}%):</strong> ${cat.adviceWeak}</li>`);
+        }
 
-    function handleChipSelect(rockId) {
-      if (hintMode || selectedRockId !== rockId) {
-        showHint(rockId);
-      }
-      if (selectedRockId === rockId) {
-        selectedRockId = null;
-        setStatus('ℹ️', 'ยกเลิกการเลือกหินแล้ว');
-      } else {
-        selectedRockId = rockId;
-        setStatus('👉', `เลือก <strong>${getRock(rockId).name}</strong> แล้ว — คลิกที่โซนบนภูเขาไฟเพื่อวางได้เลย!`);
-      }
-      renderAll();
-    }
-
-    // 5. Hints, Check, Show Answer, Reset
-    function showHint(rockId) {
-      const rock = getRock(rockId);
-      if (!rock) return;
-      document.getElementById('hintTitle').innerHTML = `คำใบ้สำหรับ: <span class="text-amber-300">${rock.name} (${rock.en})</span>`;
-      document.getElementById('hintText').textContent = rock.hint;
-
-      const box = document.getElementById('floatingHint');
-      box.classList.add('ring-2', 'ring-amber-300');
-      setTimeout(() => box.classList.remove('ring-2', 'ring-amber-300'), 420);
-    }
-
-    function toggleHintMode() {
-      hintMode = !hintMode;
-      const btn = document.getElementById('btnHintToggle');
-      const lbl = document.getElementById('hintModeLabel');
-      if (hintMode) {
-        lbl.textContent = 'โหมดคำใบ้: เปิด';
-        btn.classList.add('bg-sky-400', 'text-slate-900', 'font-bold');
-        btn.classList.remove('bg-sky-500/25', 'text-white');
-        setStatus('💡', 'เปิดโหมดคำใบ้แล้ว: แตะหรือลากหินใดก็ได้เพื่ออ่านลักษณะเด่นของหินนั้น');
-      } else {
-        lbl.textContent = 'โหมดคำใบ้: ปิด';
-        btn.classList.remove('bg-sky-400', 'text-slate-900', 'font-bold');
-        btn.classList.add('bg-sky-500/25', 'text-white');
-        setStatus('ℹ️', 'ปิดโหมดคำใบ้อัตโนมัติแล้ว (ยังกด "?" บนการ์ดหินเพื่อดูคำใบ้ได้ตลอด)');
-      }
-    }
-
-    function checkAnswers() {
-      isChecked = true;
-      let correct = 0;
-      const totalPlaced = Object.keys(placements).length;
-      Object.keys(placements).forEach(rid => {
-        if (getRock(rid).zone === placements[rid]) correct++;
+        const box = document.createElement('div');
+        box.className = 'p-4 rounded-xl border border-slate-200 bg-slate-50/70';
+        box.innerHTML = `
+          <div class="flex items-start justify-between gap-2 mb-2">
+            <div>
+              <div class="font-heading font-bold text-sm text-slate-800">${cat.title}</div>
+              <div class="text-xs text-slate-500">ตอบถูก ${catCorrect} / ${catQs.length} ข้อ (ทำแล้ว ${catAnswered} ข้อ)</div>
+            </div>
+            <span class="shrink-0 text-[11px] font-heading font-bold px-2 py-0.5 rounded-full ${statusClass}">${statusText}</span>
+          </div>
+          <div class="w-full h-3 bg-slate-200 rounded-full overflow-hidden">
+            <div class="h-full ${barColor} transition-all duration-500" style="width: ${catPct}%;"></div>
+          </div>
+          <div class="text-right text-xs font-heading font-bold text-slate-700 mt-1">${catPct}%</div>
+        `;
+        breakdownEl.appendChild(box);
       });
 
-      document.getElementById('scoreBadge').textContent = `คะแนน: ${correct} / 14`;
-
-      if (totalPlaced === 0) {
-        setStatus('⚠️', 'ยังไม่ได้วางชื่อหินเลยครับ ลองลากหินขึ้นไปวางบนภูเขาไฟก่อนนะ');
-      } else if (correct === 14) {
-        setStatus('🏆', 'ยอดเยี่ยมมาก! ตอบถูกครบทั้ง <strong>14 / 14 ชนิด</strong> คุณเข้าใจวัฏจักรของหินอย่างสมบูรณ์แล้ว!');
-        document.getElementById('summarySection').classList.remove('hidden');
+      const adviceListEl = document.getElementById('advice-list');
+      if (adviceItems.length === 0) {
+        adviceListEl.innerHTML = `<p class="text-emerald-800 font-medium">🎉 สุดยอดมากครับ! คุณทำคะแนนได้มากกว่า 80% ครบทุกหมวดหมู่ แสดงว่าเข้าใจเรื่องวัฏจักรของหินอย่างถ่องแท้แล้ว พร้อมลุยสนามสอบเข้า ม.1 ได้อย่างมั่นใจครับ!</p>`;
       } else {
-        setStatus('🔍', `ตรวจแล้ว: ถูกต้อง <strong>${correct} / 14</strong> ชนิด (สีเขียว = ถูก, สีแดง = ลองกด "?" ดูคำใบ้แล้วย้ายใหม่ได้ครับ)`);
+        adviceListEl.innerHTML = `<ul class="space-y-2 list-disc list-inside">${adviceItems.join('')}</ul>`;
       }
-      renderAll();
+
+      if (shouldScroll) {
+        document.getElementById('results-section').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
     }
 
-    function showAllAnswers() {
-      isChecked = true;
-      ROCKS.forEach(r => { placements[r.id] = r.zone; });
-      selectedRockId = null;
-      document.getElementById('scoreBadge').textContent = 'คะแนน: 14 / 14 (เฉลย)';
-      document.getElementById('summarySection').classList.remove('hidden');
-      setStatus('📖', 'แสดงเฉลยครบทั้ง 14 ชนิดบนตำแหน่งภูเขาไฟแล้ว พร้อมตารางสรุป <strong>หินต้นกำเนิด → หินแปร</strong> ด้านล่าง');
-      renderAll();
+    // 8. TOGGLE SUMMARY & RESET
+    function toggleSummary() {
+      const body = document.getElementById('summary-body');
+      const btn = document.getElementById('toggle-summary-btn');
+      if (body.classList.contains('hidden')) {
+        body.classList.remove('hidden');
+        btn.textContent = 'ย่อเนื้อหา ▲';
+      } else {
+        body.classList.add('hidden');
+        btn.textContent = 'ขยายอ่านสรุป ▼';
+      }
     }
 
-    function resetGame() {
-      placements = {};
-      selectedRockId = null;
-      isChecked = false;
-      bankOrder = shuffle(ROCKS.map(r => r.id));
-      document.getElementById('scoreBadge').textContent = 'คะแนน: 0 / 14';
-      document.getElementById('summarySection').classList.add('hidden');
-      document.getElementById('hintTitle').textContent = 'คำใบ้แบบให้คิด (Smart Hint) — กดปุ่ม "?" บนการ์ดชื่อหิน';
-      document.getElementById('hintText').innerHTML = 'คลิกปุ่ม <strong>?</strong> บนการ์ดหินแต่ละชนิด หรือเปิด <strong>"โหมดคำใบ้"</strong> เพื่อดูลักษณะเนื้อหิน สี และประโยชน์ใช้สอย แล้วลองวิเคราะห์ว่าหินก้อนนั้นควรอยู่ที่ตำแหน่งไหนในรูปภูเขาไฟครับ';
-      setStatus('🔄', 'รีเซ็ตเกมเรียบร้อยแล้ว ลองจัดวางใหม่ได้เลยครับ');
-      renderAll();
+    function scrollToSummary() {
+      const body = document.getElementById('summary-body');
+      if (body.classList.contains('hidden')) toggleSummary();
+      document.getElementById('summary-section').scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
 
-    function setStatus(icon, html) {
-      document.getElementById('statusIcon').textContent = icon;
-      document.getElementById('statusMsg').innerHTML = html;
+    function resetExam() {
+      userAnswers = {};
+      renderAllQuestions();
+      updateProgressStats();
+      document.getElementById('results-content').classList.add('hidden');
+      document.getElementById('results-placeholder').classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
+    // Initialize on load
     window.addEventListener('DOMContentLoaded', () => {
-      setupZoneEvents();
-      renderAll();
+      renderAllQuestions();
+      updateProgressStats();
     });
   </script>
 </body>
